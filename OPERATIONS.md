@@ -65,3 +65,13 @@ POLICY_01 — Static checks and hashes are not malware certification or proof ag
 POLICY_02 — Reports, human review, permission decisions and revocation remain necessary.
 
 References: [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [API quotas](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api), [repository limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits). Standard macOS runners in public repos remain free; larger runners are billed even there. Private usage depends on plan allowances and runner rates.
+
+## Incremental installation proofs
+
+`verification-records.json` in the catalog repository is generated, disposable state, not an append-only identity lock. Keys hash `[plugin id, version, contentHash, verifier fingerprint]`; each record also binds the locked commit. The fingerprint hashes every actual vendored file and both verification scripts. Locks remain the source of truth. Only the trusted proof publisher writes records; plugin code is never executed.
+
+Unchanged releases install zero times. Normal runs verify at most 32 missing entries in four matrix shards of eight. Each shard has 10 minutes of work, two minutes per fetch, 25 MiB packed Git objects and 25 MiB materialized content; aggregate ceilings are 100 MiB each. Each temporary repository/profile is removed after its release. Fetches use only that release tag with `--depth=1 --no-tags`; no whole-mirror clone. Git protocol overhead is not included in the pack-byte counter.
+
+Missing/malformed records or fingerprint changes require a full review. Scheduled runs report this state and do not launch full review. A workflow-file push (including an engine pin change) or manual `full_verify` dispatch starts/resumes a bounded four-shard batch; repeat manual dispatches until pending reaches zero. A lost record therefore never causes one unbounded job. Successful proofs persist even if another shard/release fails; failed entries remain pending. To force verification with an unchanged fingerprint, delete the derived record in a reviewed commit and dispatch `full_verify`. Do not alter locks.
+
+Revocation publication depends only on catalog generation, never on planning, installing, or publishing proofs. Failed verification is visible as a red verification job without blocking the independent revocation publisher. Job timeouts: generation/planning/publication/proof persistence 5 minutes; verification 15 minutes. Robots remain disabled until owner approval.
