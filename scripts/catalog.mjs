@@ -15,14 +15,18 @@ export function generate(snapshot,kills,delisted=[]){
  return {'unity-catalog.json':catalog,'unity-marketplace.json':marketplace,'identities.json':snapshot.identities,'releases.lock.json':snapshot.locks,'status.json':status,'directory.json':{...snapshot.directory,plugins:snapshot.directory.plugins.filter(p=>catalog.plugins.some(x=>x.id===p.id))}};
 }
 if(process.argv[1]===new URL(import.meta.url).pathname){
+ const kills=JSON.parse(await fs.readFile('kill-list.json','utf8'));
+ const delisted=JSON.parse(await fs.readFile('delisted.json','utf8'));
+ const previous=JSON.parse(await fs.readFile('last-snapshot.json','utf8'));
  let snapshot;
  try{
   const r=await fetch('https://raw.githubusercontent.com/orbty-ai/unity-community-mirror/main/snapshot.json',{signal:AbortSignal.timeout(60000)});
   if(!r.ok)throw Error('Mirror HTTP '+r.status);
   const text=await r.text();if(text.length>32*1024*1024)throw Error('Snapshot too large');snapshot=JSON.parse(text);
- }catch(e){console.error('Mirror unavailable; independently apply local revocations:',e.message);snapshot=JSON.parse(await fs.readFile('last-snapshot.json','utf8'));}
- const kills=JSON.parse(await fs.readFile('kill-list.json','utf8'));
- const delisted=JSON.parse(await fs.readFile('delisted.json','utf8'));
+  for(const [key,lock] of Object.entries(previous.locks))if(JSON.stringify(snapshot.locks[key])!==JSON.stringify(lock))throw Error('Release lock rollback or rewrite');
+  for(const [key,identity] of Object.entries(previous.identities))if(snapshot.identities[key]?.repoId!==identity.repoId||snapshot.identities[key]?.ownerId!==identity.ownerId)throw Error('Numeric identity rollback or rewrite');
+  generate(snapshot,kills,delisted);
+ }catch(e){console.error('Mirror unavailable or invalid; independently apply local revocations:',e.message);snapshot=previous;}
  const files=generate(snapshot,kills,delisted);
  for(const [name,value] of Object.entries(files))await fs.writeFile(name,JSON.stringify(value,null,2)+'\n');
  await fs.writeFile('last-snapshot.json',JSON.stringify(snapshot,null,2)+'\n');
