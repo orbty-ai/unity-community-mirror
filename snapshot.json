@@ -15,6 +15,25 @@
         "categories": [],
         "releases": [
           {
+            "version": "1.1.0",
+            "commit": "73c2aaaa656328cda700e82c21f0f3f88c938abe",
+            "contentHash": "6cadc026f974dd643e3a77144cc6389734bc187defc4a8c1e80e2b109eb6b1c9",
+            "execution": "data",
+            "minimumUnity": "1.4.246",
+            "name": "Intake Test Fixture",
+            "contributes": [
+              {
+                "kind": "syntaxes",
+                "name": "Fixture",
+                "detail": ".weunityfixture"
+              }
+            ],
+            "fileTypes": [
+              "weunityfixture"
+            ],
+            "license": "MIT"
+          },
+          {
             "version": "1.0.0",
             "commit": "68e547557bafbae385fd2438bfbdc04bf1b06aee",
             "contentHash": "4160f27f1a0761ca5c0dbb0e4e228f18d778fe9e070d37e2ab197129bd2a01fa",
@@ -54,6 +73,15 @@
       "commit": "68e547557bafbae385fd2438bfbdc04bf1b06aee",
       "contentHash": "4160f27f1a0761ca5c0dbb0e4e228f18d778fe9e070d37e2ab197129bd2a01fa",
       "firstSeen": "2026-12-05T14:44:52.305Z"
+    },
+    "acardozzo/weunity-plugin-fixture@v1.1.0": {
+      "pluginId": "acardozzo.intake-test-fixture",
+      "version": "1.1.0",
+      "repoId": 1484777840,
+      "sourceCommit": "c9882d749ce7f6c5bb9b93ac70080478e420b26d",
+      "commit": "73c2aaaa656328cda700e82c21f0f3f88c938abe",
+      "contentHash": "6cadc026f974dd643e3a77144cc6389734bc187defc4a8c1e80e2b109eb6b1c9",
+      "firstSeen": "2026-12-05T14:48:09.589Z"
     }
   },
   "status": {
@@ -63,6 +91,11 @@
       "releases": [
         {
           "tag": "v1.0.0",
+          "state": "listed",
+          "pluginId": "acardozzo.intake-test-fixture"
+        },
+        {
+          "tag": "v1.1.0",
           "state": "listed",
           "pluginId": "acardozzo.intake-test-fixture"
         }
