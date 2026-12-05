@@ -31,7 +31,7 @@ export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
  };
 }
 export async function discover(api,{pendingRanges=[]}={}){
- const result=new Map(),ranges=pendingRanges.length?structuredClone(pendingRanges):[[Date.UTC(2007,0,1),Math.floor(Date.now()/1000)*1000]];
+ const result=new Map(),heldRanges=[],ranges=pendingRanges.length?structuredClone(pendingRanges):[[Date.UTC(2007,0,1),Math.floor(Date.now()/1000)*1000]];
  let queries=0;
  while(ranges.length&&result.size<4000&&queries<80){
   const [start,end]=ranges.shift();
@@ -40,7 +40,7 @@ export async function discover(api,{pendingRanges=[]}={}){
   const first=await api(route+'1');queries++;
   if(first.incomplete_results)throw Error('Incomplete GitHub search; no publication');
   if(first.total_count>1000){
-   if(end-start<1000)throw Error('Search exceeds 1000 repositories in one second; maintainer intervention required');
+   if(end-start<1000){heldRanges.push([start,end]);continue;}
    const mid=Math.floor((start+end)/2/1000)*1000;
    ranges.unshift([start,mid],[mid+1000,end]);continue;
   }
@@ -50,7 +50,7 @@ export async function discover(api,{pendingRanges=[]}={}){
    for(const r of data.items)result.set(r.id,r);
   }
  }
- const found=[...result.values()].sort((a,b)=>a.id-b.id);found.pendingRanges=ranges;return found;
+ const found=[...result.values()].sort((a,b)=>a.id-b.id);found.pendingRanges=ranges;found.heldRanges=heldRanges;return found;
 }
 async function tags(api,repo){
  const all=[];
@@ -92,10 +92,11 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
  const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
  const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
  const found=state.discoveryPending?.length?state.discoveryPending:await discover(api,{pendingRanges:state.discoveryRanges||[]});if(found.pendingRanges)state.discoveryRanges=found.pendingRanges;
+ if(found.heldRanges?.length)state.status.__discovery__={state:'held',reason:'Search saturation within one second; other ranges continue',ranges:found.heldRanges};
  const candidates=new Map(Object.values(state.identities).map(x=>[x.repoId,{id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}]));for(const hit of found)candidates.set(hit.id,hit);
  const discovered=[...candidates.values()],ordered=fairOrder(discovered,state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
  const selectedIds=new Set(selected.map(r=>r.id));
- state.discoveryPending=found.filter(r=>!selectedIds.has(r.id));
+ state.discoveryPending=found.filter(r=>!selectedIds.has(r.id)).map(r=>({id:r.id,full_name:r.full_name,owner:{id:r.owner?.id??r.id}}));
  for(const id of state.active||[])if(discovered.some(r=>r.id===state.identities[id]?.repoId)&&!selectedIds.has(state.identities[id]?.repoId))active.add(id);
  state.cursor=(state.cursor||0)+limits.repos;
  const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));

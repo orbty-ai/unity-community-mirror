@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './intake.test.mjs';
-import {intake,materialize,discover} from './intake.mjs';
+import {intake,materialize,discover,apiClient} from './intake.mjs';
 import {budget,LIMITS,fairOrder} from './budgets.mjs';
 test('release and repository selection budgets enforced through intake',async()=>{
  const f=await fixture();try{f.add('1.0.0');assert.equal((await intake({...f,limits:{...LIMITS,releases:0}})).active.length,0);const s=await intake(f);assert.deepEqual((await intake({...f,limits:{...LIMITS,repos:0}})).active,s.active);}finally{await f.cleanup();}
@@ -15,6 +15,12 @@ test('a different repository cannot claim another community identity',async()=>{
 test('global byte, release and time ceilings are hard boundaries',()=>{
  let clock=0;const q=budget({...LIMITS,bytes:10,releases:1,milliseconds:10},()=>clock);
  q.bytes(10);assert.throws(()=>q.bytes(1),/byte budget/);q.release();assert.throws(()=>q.release(),/release budget/);clock=10;assert.throws(()=>q.check(),/time budget/);
+});
+test('API enforces streamed download ceiling before parsing JSON',async()=>{
+ const previous=globalThis.fetch;try{globalThis.fetch=async()=>new Response('12345678901');const api=apiClient('',budget({...LIMITS,bytes:10}));await assert.rejects(api('/test'),/download byte budget/);}finally{globalThis.fetch=previous;}
+});
+test('saturated one-second shard cannot block other discovery shards',async()=>{
+ const found=await discover(async route=>({total_count:route.includes('2007')?1001:1,incomplete_results:false,items:[{id:9,full_name:'valid/plugin'}]}),{pendingRanges:[[Date.UTC(2007,0,1),Date.UTC(2007,0,1)],[Date.UTC(2026,0,1),Date.UTC(2026,0,1)]]});assert.equal(found.length,1);assert.equal(found.heldRanges.length,1);assert.equal(found.pendingRanges.length,0);
 });
 test('numeric owner round robin and rotation defeat repository floods',()=>{
  const repos=Array.from({length:1000},(_,i)=>({id:i+1,owner:{id:1}}));repos.push({id:2000,owner:{id:2}});
