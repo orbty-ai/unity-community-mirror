@@ -23,7 +23,7 @@ export function entries(catalog,locks){
 export function plan(catalog,locks,state,fp,{event='schedule',full=false}={}){
  const all=entries(catalog,locks),valid=state?.version===1&&state.fingerprint===fp&&state.records&&typeof state.records==='object';
  const records=valid?state.records:{};
- const pending=all.filter(e=>records[key(e,fp)]?.commit!==e.release.commit);
+ const pending=all.filter(e=>records[key(e,fp)]?.commit!==e.release.commit).sort((a,b)=>key(a,fp).localeCompare(key(b,fp)));
  const needsFull=full||!valid||state.fullPending===true,allowed=!needsFull||event!=='schedule';
  const offset=valid&&state.cursor?pending.findIndex(e=>key(e,fp)>state.cursor):0;
  const ordered=offset>0?[...pending.slice(offset),...pending.slice(0,offset)]:pending;
