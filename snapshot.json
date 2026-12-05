@@ -91,8 +91,8 @@
       "releases": [
         {
           "tag": "v1.0.0",
-          "state": "listed",
-          "pluginId": "acardozzo.intake-test-fixture"
+          "state": "rejected",
+          "reason": "Moved tag refused: first seen wins"
         },
         {
           "tag": "v1.1.0",
@@ -109,6 +109,11 @@
           "tag": "v1.0.0",
           "state": "rejected",
           "reason": "orbty-ai.intake-test-fixture uses a name reserved for official Unity plugins; only Unity's official catalog may list it"
+        },
+        {
+          "tag": "v2.0.0",
+          "state": "rejected",
+          "reason": "Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted"
         }
       ]
     }
