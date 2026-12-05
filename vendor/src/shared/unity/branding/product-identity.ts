@@ -131,16 +131,19 @@ export function devDockTitle(label: string): string {
  * native sources (Package.swift, binding.gyp, Cargo.toml) and every mapped upstream literal use.
  * Only the names a user or another product can run into (CLI command, directories) use the command.
  */
+const NATIVE_HELPER_NAMES: Readonly<Record<string, string>> = identity.nativeHelpers
+const NATIVE_ADDON_NAMES: Readonly<Record<string, string>> = identity.nativeAddons
+
 export const PRODUCT_FILE_PREFIX: string = PRODUCT_NAME.toLowerCase()
 
 /** File name of a native helper the package ships (`unity-keyboard-layout`, ...). */
 export function productHelperName(suffix: string): string {
-  return `${PRODUCT_FILE_PREFIX}-${suffix}`
+  return NATIVE_HELPER_NAMES[suffix] ?? `${PRODUCT_FILE_PREFIX}-${suffix}`
 }
 
 /** File name of a native Node addon the package ships (`unity_menu_dead_key`, ...). */
 export function productAddonName(suffix: string): string {
-  return `${PRODUCT_FILE_PREFIX}_${suffix}`
+  return NATIVE_ADDON_NAMES[suffix] ?? `${PRODUCT_FILE_PREFIX}_${suffix}`
 }
 
 export const PRODUCT_TERMINAL_HOST_APP_BUNDLE = `${identity.terminalHostAppName}.app`

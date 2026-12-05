@@ -1,5 +1,18 @@
 {
   "name": "Unity",
+  "nativeHelpers": {
+    "computer-use-macos": "unity-computer-use-macos",
+    "notification-status": "unity-notification-status",
+    "keyboard-layout": "unity-keyboard-layout",
+    "process-footprint": "unity-process-footprint",
+    "socket-owner": "unity-socket-owner",
+    "wayland-clipboard": "unity-wayland-clipboard"
+  },
+  "nativeAddons": {
+    "menu_dead_key": "unity_menu_dead_key",
+    "shipit_scheduling": "unity_shipit_scheduling",
+    "windows_registry": "unity_windows_registry"
+  },
   "appId": "com.forge.unity",
   "command": "weunity",
   "executableName": "weunity",

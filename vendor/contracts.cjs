@@ -29544,6 +29544,19 @@ function pluginFieldDoc(description, since, examples) {
 // src/shared/unity/branding/product-identity.json
 var product_identity_default = {
   name: "Unity",
+  nativeHelpers: {
+    "computer-use-macos": "unity-computer-use-macos",
+    "notification-status": "unity-notification-status",
+    "keyboard-layout": "unity-keyboard-layout",
+    "process-footprint": "unity-process-footprint",
+    "socket-owner": "unity-socket-owner",
+    "wayland-clipboard": "unity-wayland-clipboard"
+  },
+  nativeAddons: {
+    menu_dead_key: "unity_menu_dead_key",
+    shipit_scheduling: "unity_shipit_scheduling",
+    windows_registry: "unity_windows_registry"
+  },
   appId: "com.forge.unity",
   command: "weunity",
   executableName: "weunity",
@@ -29643,6 +29656,8 @@ function productUrl(path = "") {
   return `${PRODUCT_URL_SCHEME}://${path}`;
 }
 var PRODUCT_URL_PREFIX = productUrl();
+var NATIVE_HELPER_NAMES = product_identity_default.nativeHelpers;
+var NATIVE_ADDON_NAMES = product_identity_default.nativeAddons;
 var PRODUCT_FILE_PREFIX = PRODUCT_NAME.toLowerCase();
 var PRODUCT_TERMINAL_HOST_APP_BUNDLE = `${product_identity_default.terminalHostAppName}.app`;
 
