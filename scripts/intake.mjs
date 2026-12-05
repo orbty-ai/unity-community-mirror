@@ -126,7 +126,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       if(!raw.engines?.weunity||raw.engines?.orca)throw Error('Unity engines.weunity required; Orca format is not converted');
       const manifest=c.manifest.pluginManifestSchema.parse(raw);
       id=manifest.publisher+'.'+manifest.id;
-      if(manifest.publisher.toLowerCase()!==repo.owner.login.toLowerCase())throw Error('Publisher must equal GitHub repository owner');
+      if(manifest.publisher&&manifest.publisher.toLowerCase()!==repo.owner.login.toLowerCase())throw Error('Publisher must equal GitHub repository owner');
       id=repo.owner.login.toLowerCase()+'.'+manifest.id;
       if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
       if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
@@ -170,7 +170,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
     }
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
-    if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0});
+    if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
    }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}
   }
   // Keep immutable history, but publish only repositories that still opt in.
