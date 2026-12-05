@@ -13,16 +13,17 @@ const objectBytes=root=>{const counts=Object.fromEntries(git(root,'count-objects
 const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
 const write=(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
 export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
- return async function api(route){
+ return async function api(route,{deadline=Infinity}={}){
   if(!route.startsWith('/')||route.startsWith('//'))throw Error('Invalid API route');
   for(let attempt=0;attempt<5;attempt++){
    quota.check();
-   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining())))});
+   if(Date.now()>=deadline)throw Error('Repository time budget exceeded');
+   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining(),deadline-Date.now())))});
    if(r.ok){const chunks=[];try{for await(const chunk of r.body){quota.bytes(chunk.length);chunks.push(chunk);}}catch(e){await r.body.cancel().catch(()=>{});throw e;}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
    if([403,429,502,503].includes(r.status)){
     const reset=Number(r.headers.get('x-ratelimit-reset'))*1000-Date.now();
     const delay=Math.max(2000,Number(r.headers.get('retry-after'))*1000||0,r.headers.get('x-ratelimit-remaining')==='0'?reset:0);
-    if(delay>Math.min(15000,quota.remaining()))throw Error('API rate limit: retry next scheduled run');
+    if(delay>Math.min(15000,quota.remaining(),deadline-Date.now()))throw Error('API rate limit: retry next scheduled run');
     await new Promise(resolve=>setTimeout(resolve,delay));continue;
    }
    throw Error('GitHub API '+r.status+' '+route);
@@ -107,10 +108,12 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
    const name=hit.full_name;
    let id;
    const repoTemp=await fs.mkdtemp(path.join(temp,'repo-'));
+   const deadline=Date.now()+limits.repoMilliseconds;
+   const repoApi=async route=>{if(Date.now()>=deadline)throw Error('Repository time budget exceeded');return api(route,{deadline});};
    try{
     if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(name))throw Error('Invalid repository name');
     quota.check();
-    const repo=await api('/repos/'+name);
+    const repo=await repoApi('/repos/'+name);
     if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with weunity-plugin topic required'};continue;}
     if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
@@ -118,9 +121,9 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
      const confirmed=confirmations[boundId];
      if(!confirmed||confirmed.repoId!==repo.id||confirmed.repository!==name||confirmed.ownerId!==repo.owner.id)throw Error('Repository rename/transfer held for maintainer confirmation');
     }
-    const releases=await tags(api,name);if(releases.filter(t=>!Object.values(state.locks).some(x=>x.repoId===repo.id&&x.version===t.name.slice(1))).length>32)throw Error('Repository new-release budget exceeded: 32; maintainer review required');if(!releases.length)throw Error('No vX.Y.Z version tag');
-    const states=[];let repoBytes=0;const deadline=Date.now()+120000;
-    const boundedApi=async route=>{if(Date.now()>deadline)throw Error('Repository time budget exceeded');const result=await api(route);if(route.includes('/git/trees/')){repoBytes+=(result.tree||[]).reduce((n,e)=>n+(e.size||0),0);if(repoBytes>50*1024*1024)throw Error('Repository byte budget exceeded: 50 MiB');}return result;};
+    const releases=await tags(repoApi,name);if(releases.filter(t=>!Object.values(state.locks).some(x=>x.repoId===repo.id&&x.version===t.name.slice(1))).length>32)throw Error('Repository new-release budget exceeded: 32; maintainer review required');if(!releases.length)throw Error('No vX.Y.Z version tag');
+    const states=[];let repoBytes=0;
+    const boundedApi=async route=>{const result=await repoApi(route);if(route.includes('/git/trees/')){repoBytes+=(result.tree||[]).reduce((n,e)=>n+(e.size||0),0);if(repoBytes>limits.repoBytes)throw Error('Repository byte budget exceeded: 50 MiB');}return result;};
     for(const tag of releases){
      const key=name+'@'+tag.name;
      try{
