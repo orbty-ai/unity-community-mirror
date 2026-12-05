@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {intake} from './intake.mjs';
+import {intake,discover} from './intake.mjs';
 import {generate} from './catalog.mjs';
 const git=(root,...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8'}).trim();
 async function fixture(owner='fixture-author'){
@@ -74,4 +74,14 @@ test('catalog CLI revokes from previous snapshot when mirror rewrites immutable 
   assert.equal(JSON.parse(await fs.readFile(path.join(f.root,'unity-catalog.json'))).plugins.length,0);
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.root,'releases.lock.json'))),s.locks);
  }finally{await f.cleanup();}
+});
+test('discovery paginates beyond 100 and refuses incomplete search',async()=>{
+ const routes=[];
+ const found=await discover(async route=>{
+  routes.push(route);assert.match(decodeURIComponent(route),/topic:weunity-plugin is:public fork:true/);
+  const page=Number(new URL('https://api.github.com'+route).searchParams.get('page'));
+  return {total_count:101,incomplete_results:false,items:Array.from({length:page===1?100:1},(_,i)=>({id:(page-1)*100+i,full_name:'author/repo-'+((page-1)*100+i)}))};
+ });
+ assert.equal(routes.length,2);assert.equal(found.length,101);
+ await assert.rejects(discover(async()=>({total_count:1,incomplete_results:true,items:[]})),/Incomplete/);
 });

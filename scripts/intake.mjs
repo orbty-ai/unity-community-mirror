@@ -30,7 +30,7 @@ export function apiClient(token=process.env.GH_TOKEN){
 export async function discover(api){
  const result=new Map();
  async function range(start,end){
-  const q=encodeURIComponent('topic:'+TOPIC+' is:public archived:false created:'+new Date(start).toISOString().slice(0,10)+'..'+new Date(end).toISOString().slice(0,10));
+  const q=encodeURIComponent('topic:'+TOPIC+' is:public fork:true created:'+new Date(start).toISOString().slice(0,10)+'..'+new Date(end).toISOString().slice(0,10));
   const first=await api('/search/repositories?q='+q+'&per_page=100&page=1');
   if(first.incomplete_results)throw Error('Incomplete GitHub search; no publication');
   if(first.total_count>1000){
@@ -92,7 +92,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
    let id;
    try{
     const repo=await api('/repos/'+name);
-    if(repo.private||repo.archived||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public, unarchived repository with weunity-plugin topic required'};continue;}
+    if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with weunity-plugin topic required'};continue;}
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
     if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
     for(const [boundId,bound] of Object.entries(state.identities))if(bound.repoId===repo.id&&(bound.repository!==name||bound.ownerId!==repo.owner.id)){
