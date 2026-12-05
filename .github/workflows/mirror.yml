@@ -1,8 +1,6 @@
-name: Community mirror
-run-name: Community mirror - ${{ inputs.validation_id }}
+name: Community opt-in intake
+run-name: Intake ${{ inputs.validation_id }}
 on:
-  schedule:
-    - cron: '15 3 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -13,84 +11,36 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: community-mirror
+  group: community-intake
   cancel-in-progress: false
 jobs:
-  convert:
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  validate:
     runs-on: ubuntu-latest
-    env:
-      UNITY_SYNC_SOURCE: community
-      SHARD_COUNT: '16'
-      SHARD_INDEX: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: orbty-ai/unity-plugins
-          ref: f7faefc6e5474719943e04c51bbffb019e42bcb1
-          path: _engine
-          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - run: node --test scripts/intake.test.mjs
       - run: |
-          sudo apt-get update && sudo apt-get install -y tesseract-ocr
-          git config user.name 'Unity Plugin Sync'
-          git config user.email 'unity-plugin-sync@users.noreply.github.com'
-          printf '_engine/\nscripts\nvendor\nimage-review.json\n' >> .git/info/exclude
-          ln -s _engine/scripts scripts
-          ln -s _engine/vendor vendor
-          ln -s _engine/image-review.json image-review.json
-          node scripts/community-prepare.mjs
-          node scripts/sync.mjs
-          git bundle create /tmp/shard.bundle HEAD
+          git config user.name 'Unity Intake'
+          git config user.email 'unity-intake@users.noreply.github.com'
+          node scripts/intake.mjs
+          git add snapshot.json
+          if ! git diff --cached --quiet; then git commit -m 'Update opt-in snapshot'; fi
+          git bundle create /tmp/intake.bundle HEAD --tags
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: shard-${{ matrix.shard }}
-          path: /tmp/shard.bundle
-          retention-days: 3
-  assemble:
-    needs: convert
-    runs-on: ubuntu-latest
-    env:
-      SHARD_COUNT: '16'
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: orbty-ai/unity-plugins
-          ref: f7faefc6e5474719943e04c51bbffb019e42bcb1
-          path: _engine
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: shard-*
-          path: artifacts
-      - run: |
-          git config user.name 'Unity Plugin Sync'
-          git config user.email 'unity-plugin-sync@users.noreply.github.com'
-          node _engine/scripts/community-assemble.mjs
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: community-validated
-          path: /tmp/community.bundle
-          retention-days: 3
+          name: validated-intake
+          path: /tmp/intake.bundle
   publish:
-    needs: assemble
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
+    needs: validate
+    if: github.ref == 'refs/heads/main' && inputs.dry_run == false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,13 +51,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: community-validated
+          name: validated-intake
           path: /tmp/validated
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git bundle verify /tmp/validated/community.bundle
-          git fetch /tmp/validated/community.bundle HEAD 'refs/tags/releases/*:refs/tags/releases/*'
+      - run: |
+          git bundle verify /tmp/validated/intake.bundle
+          git fetch /tmp/validated/intake.bundle HEAD 'refs/tags/*:refs/tags/*'
           git merge-base --is-ancestor HEAD FETCH_HEAD
           gh auth setup-git
-          git push --atomic origin FETCH_HEAD:main 'refs/tags/releases/*:refs/tags/releases/*'
+          git push --atomic origin FETCH_HEAD:main --tags
+        env:
+          GH_TOKEN: ${{ github.token }}

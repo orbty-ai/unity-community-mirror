@@ -1,0 +1,170 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
+import c from '../vendor/contracts.cjs';
+export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
+export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
+export const TOPIC='weunity-plugin';
+const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:64*1024*1024}).trim();
+const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
+const write=(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
+export function apiClient(token=process.env.GH_TOKEN){
+ return async function api(route){
+  if(!route.startsWith('/')||route.startsWith('//'))throw Error('Invalid API route');
+  for(let attempt=0;attempt<5;attempt++){
+   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(60000)});
+   if(r.ok)return r.json();
+   if([403,429,502,503].includes(r.status)){
+    const reset=Number(r.headers.get('x-ratelimit-reset'))*1000-Date.now();
+    const delay=Math.max(2000,Number(r.headers.get('retry-after'))*1000||0,r.headers.get('x-ratelimit-remaining')==='0'?reset:0);
+    if(delay>15*60*1000)throw Error('API rate limit: retry next scheduled run');
+    await new Promise(resolve=>setTimeout(resolve,delay));continue;
+   }
+   throw Error('GitHub API '+r.status+' '+route);
+  }
+  throw Error('GitHub API retry budget exhausted');
+ };
+}
+export async function discover(api){
+ const result=new Map();
+ async function range(start,end){
+  const q=encodeURIComponent('topic:'+TOPIC+' is:public archived:false created:'+new Date(start).toISOString().slice(0,10)+'..'+new Date(end).toISOString().slice(0,10));
+  const first=await api('/search/repositories?q='+q+'&per_page=100&page=1');
+  if(first.incomplete_results)throw Error('Incomplete GitHub search; no publication');
+  if(first.total_count>1000){
+   if(end-start<86400000)throw Error('Search exceeds GitHub limit within one day; no publication');
+   const mid=Math.floor((start+end)/2/86400000)*86400000;
+   await range(start,mid);await range(mid+86400000,end);return;
+  }
+  for(let page=1;page<=Math.ceil(first.total_count/100);page++){
+   const data=page===1?first:await api('/search/repositories?q='+q+'&per_page=100&page='+page);
+   if(data.incomplete_results)throw Error('Incomplete search page');
+   for(const r of data.items)result.set(r.id,r);
+  }
+ }
+ await range(Date.UTC(2007,0,1),Math.floor(Date.now()/86400000)*86400000);
+ return [...result.values()].sort((a,b)=>a.full_name.localeCompare(b.full_name));
+}
+async function tags(api,repo){
+ const all=[];
+ for(let page=1;;page++){
+  const batch=await api('/repos/'+repo+'/tags?per_page=100&page='+page);
+  all.push(...batch.filter(t=>/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(t.name)));
+  if(batch.length<100)break;
+  if(page>=100)throw Error('Tag budget exceeded');
+ }
+ return all.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+}
+export async function materialize(api,repo,commit,dir){
+ if(!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid commit');
+ const tree=await api('/repos/'+repo+'/git/trees/'+commit+'?recursive=1');
+ if(tree.truncated||tree.tree.length>10000)throw Error('Tree truncated or exceeds 10000 entries');
+ const blobs=tree.tree.filter(e=>e.type!=='tree');
+ let total=0;
+ for(const e of blobs){
+  if(e.type!=='blob'||!['100644','100755'].includes(e.mode))throw Error('Symlinks and submodules are not accepted');
+  if(e.path.split('/').some(p=>!p||p==='.'||p==='..'||p.toLowerCase()==='.git')||e.path.includes('\\')||/[\x00-\x1f\x7f]/.test(e.path)||e.path.length>512)throw Error('Unsafe file path');
+  if(!Number.isSafeInteger(e.size)||e.size<0||e.size>5*1024*1024||(total+=e.size)>50*1024*1024)throw Error('Size limit: 5 MiB per file, 50 MiB per release');
+ }
+ // Download bounded batches; no author process, package script or build is executed.
+ for(let offset=0;offset<blobs.length;offset+=12)await Promise.all(blobs.slice(offset,offset+12).map(async e=>{
+  const b=await api('/repos/'+repo+'/git/blobs/'+e.sha);
+  if(b.encoding!=='base64')throw Error('Unsupported blob encoding');
+  const bytes=Buffer.from(b.content,'base64');
+  if(bytes.length!==e.size)throw Error('Blob size mismatch');
+  const {createHash}=await import('node:crypto');
+  if(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==e.sha)throw Error('Git blob hash mismatch');
+  const file=path.join(dir,e.path);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,bytes,{mode:e.mode==='100755'?0o755:0o644});
+ }));
+ return blobs;
+}
+export async function intake({root=process.cwd(),api=apiClient()}={}){
+ const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
+ const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
+ const discovered=await discover(api),active=new Set();
+ const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
+ try{
+  for(const hit of discovered){
+   const name=hit.full_name;
+   if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(name))throw Error('Invalid repository name');
+   let id;
+   try{
+    const repo=await api('/repos/'+name);
+    if(repo.private||repo.archived||!repo.topics?.includes(TOPIC))continue;
+    if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
+    const releases=await tags(api,name);if(!releases.length)throw Error('No vX.Y.Z version tag');
+    const states=[];
+    for(const tag of releases){
+     const key=name+'@'+tag.name;
+     try{
+      const old=state.locks[key];
+      if(old){
+       id=old.pluginId;
+       if(old.repoId!==repo.id)throw Error('Deleted-and-recreated repository refused');
+       if(old.sourceCommit!==tag.commit.sha)throw Error('Moved tag refused: first seen wins');
+       const ident=state.identities[id];
+       if(ident.ownerId!==repo.owner.id||ident.repository!==repo.full_name)throw Error('Repository rename/transfer held for maintainer confirmation');
+       active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});continue;
+      }
+      const dir=await fs.mkdtemp(path.join(temp,'tree-'));
+      const blobs=await materialize(api,name,tag.commit.sha,dir);
+      const raw=await json(path.join(dir,'unity-plugin.json'),null);
+      if(!raw)throw Error('Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted');
+      if(!raw.engines?.weunity||raw.engines?.orca)throw Error('Unity engines.weunity required; Orca format is not converted');
+      const manifest=c.manifest.pluginManifestSchema.parse(raw);
+      id=manifest.publisher+'.'+manifest.id;
+      if(manifest.publisher!==repo.owner.login)throw Error('Publisher must equal GitHub repository owner');
+      if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
+      if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
+      if(!manifest.repository||manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Manifest repository must equal the public GitHub source');
+      const source={kind:'git',url:MIRROR,ref:repo.owner.login+'/'+repo.name+'/'+manifest.version};
+      c.provenance.validateMarketplaceProvenance({source:{url:CATALOG}},{marketplace:{owner:'orbty-ai',plugins:[{id,source}]}});
+      const previous=state.identities[id];
+      if(previous){
+       if(previous.repoId!==repo.id)throw Error('Identity already bound to another numeric repository id; recreated repository refused');
+       if(previous.ownerId!==repo.owner.id||previous.repository!==name){
+        const confirm=confirmations[id];
+        if(!confirm||confirm.repoId!==repo.id||confirm.ownerId!==repo.owner.id||confirm.repository!==name)throw Error('Repository rename/transfer held for maintainer confirmation');
+       }
+      }
+      if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
+      if(Object.values(state.locks).some(x=>x.pluginId===id&&x.version===manifest.version))throw Error('Version already frozen');
+      const hashed=await c.hash.hashPluginTree(dir);if(!hashed.ok)throw Error(hashed.error);
+      // Build a Git tree from exact blobs, bypassing .gitattributes, filters and hooks.
+      const index=path.join(temp,'index-'+Math.random().toString(16).slice(2));
+      const env={...process.env,GIT_INDEX_FILE:index};
+      const run=(args,input)=>execFileSync('git',['-C',root,...args],{env,input,encoding:'utf8'}).trim();
+      run(['read-tree','--empty']);
+      for(const b of blobs){const hash=run(['hash-object','-w','--stdin'],await fs.readFile(path.join(dir,b.path)));run(['update-index','--add','--cacheinfo',b.mode+','+hash+','+b.path]);}
+      const tree=run(['write-tree']);
+      const commit=run(['commit-tree',tree,'-m','Freeze '+name+' '+tag.name]);
+      const record={...c.release.pluginCatalogReleaseEntry(manifest,{commit,contentHash:hashed.hash}),license:manifest.license};
+      const result=await c.installer.installStagedPluginTree({pluginsDir:path.join(temp,'profile-'+commit,'plugins'),stagingDir:dir,hostVersion:'1.5.2',identity:{pluginKey:id},resolvedCommit:commit,release:record,source:{kind:'marketplace',marketplace:{url:CATALOG,ref:'main',resolvedCommit:git(root,'rev-parse','HEAD')},plugin:source}});
+      if(!result.ok)throw Error(result.error);
+      const entry={id,source,description:manifest.description||manifest.name,categories:[],releases:[record]};
+      const check=c.catalog.pluginCatalogSchema.parse({...state.catalog,plugins:[entry]});
+      if(check.plugins.length!==1||check.plugins[0].releases.length!==1)throw Error('Catalog parser dropped release');
+      git(root,'check-ref-format','refs/tags/'+source.ref);
+      try{git(root,'show-ref','--verify','refs/tags/'+source.ref);throw Error('Mirror tag already exists');}catch(e){if(!e.status)throw e;}
+      git(root,'update-ref','refs/tags/'+source.ref,commit,'0000000000000000000000000000000000000000');
+      const existing=state.catalog.plugins.find(p=>p.id===id);
+      if(existing)existing.releases.unshift(record);else state.catalog.plugins.push(entry);
+      state.identities[id]={repoId:repo.id,ownerId:repo.owner.id,repository:name,firstSeen:previous?.firstSeen||new Date().toISOString()};
+      state.locks[key]={pluginId:id,version:manifest.version,repoId:repo.id,sourceCommit:tag.commit.sha,commit,contentHash:hashed.hash,firstSeen:new Date().toISOString()};
+      active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});
+     }catch(e){states.push({tag:tag.name,state:'rejected',reason:e.message.slice(0,3000)});}
+    }
+    state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
+    state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
+    if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0});
+   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}
+  }
+  // Keep immutable history, but publish only repositories that still opt in.
+  state.active=[...active].sort();state.catalog.plugins.sort((a,b)=>a.id.localeCompare(b.id));
+  state.directory.plugins.sort((a,b)=>a.id.localeCompare(b.id));
+  await write(path.join(root,'snapshot.json'),state);
+  return state;
+ }finally{await fs.rm(temp,{recursive:true,force:true});}
+}
+if(process.argv[1]===new URL(import.meta.url).pathname)await intake();
