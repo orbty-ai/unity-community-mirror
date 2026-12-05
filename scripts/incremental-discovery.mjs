@@ -17,7 +17,7 @@ export async function recent(api,control,now){
 }
 export async function incrementalCandidates(api,state,control,discover,now=Date.now()){
  const day=new Date(now).toISOString().slice(0,10);
- if(control.day!==day){control.day=day;control.reconcile=Object.values(state.identities).map(x=>({id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}));control.fullRanges=[];control.fullPending=true;}
+ if(control.day!==day){control.day=day;control.reconcile=Object.values(state.identities).map(x=>({id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}));if(!control.fullPending)control.fullRanges=[];control.fullPending=true;}
  const found=await recent(api,control,now);
  if(control.fullPending){const full=await discover(api,{pendingRanges:control.fullRanges||[],maxQueries:15});found.push(...full);control.fullRanges=full.pendingRanges||[];control.fullPending=control.fullRanges.length>0;if(full.heldRanges?.length)control.heldRanges=full.heldRanges;}
  const candidates=new Map((control.pending||[]).map(x=>[x.id,x]));

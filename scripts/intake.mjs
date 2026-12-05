@@ -207,7 +207,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
     if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
-   }catch(e){if(incremental&&/budget|rate limit/.test(e.message))control.pending.push(hit);state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
+   }catch(e){if(incremental&&/budget|rate limit/.test(e.message))control.pending.push(hit);else if(incremental&&hit.signature)(control.seen??={})[hit.id]=hit.signature;state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
   }
   // Keep immutable history, but publish only repositories that still opt in.
   // Existing bindings are checked directly, even when a discovery slice omits them.
@@ -224,6 +224,6 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
   // Disposable cache is bounded; immutable locks and identities always stay in Git.
   if(JSON.stringify(control.etags||{}).length>8*1024*1024)control.etags={};
   if(Object.keys(control.seen||{}).length>5000)control.seen={};
-  await write(file,control);
+  await write(file,control);console.log(JSON.stringify({intakeMetrics:control.metrics,discoveryPending:control.pending?.length,reconciliationPending:control.reconcile?.length}));
  }
 }

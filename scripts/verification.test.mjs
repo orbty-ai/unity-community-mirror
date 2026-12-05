@@ -33,3 +33,4 @@ test('real shallow tag fetch and installer, moved tag/failure, independent revoc
   git('commit','--allow-empty','-m','moved');git('tag','-f','author/repo/1.0.0');const moved=await verifyShard(p,0,{remote:'file://'+root});assert.match(moved.failures[0].error,/Moved/);
  }finally{await fs.rm(root,{recursive:true,force:true});}
 });
+test('failed releases rotate instead of starving later full-verification shards',()=>{const f=fixture(100),p=plan(f.catalog,f.locks,null,'fp',{event:'workflow_dispatch'});const state=merge(f.catalog,f.locks,null,p,[]);const next=plan(f.catalog,f.locks,state,'fp',{event:'workflow_dispatch'});const before=new Set(p.shards.flatMap(s=>s.entries).map(e=>key(e,'fp')));assert.ok(next.shards.flatMap(s=>s.entries).every(e=>!before.has(key(e,'fp'))));});

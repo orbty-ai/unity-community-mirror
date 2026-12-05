@@ -98,3 +98,4 @@ test('incremental unchanged snapshot is byte-identical; new push and daily topic
   f.repo.topics=[];control.day='previous-day';const removed=await intake({...f,incremental:true,control});assert.equal(removed.active.length,0);
  }finally{await f.cleanup();}
 });
+test('unchanged rejected author is not re-read every fast tick',async()=>{const f=await fixture();const control={};let reads=0;const api=async r=>{if(r==='/repos/'+f.repo.full_name)reads++;return f.api(r);};try{await intake({...f,api,incremental:true,control});await intake({...f,api,incremental:true,control});assert.equal(reads,1);}finally{await f.cleanup();}});
