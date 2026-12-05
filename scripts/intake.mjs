@@ -62,6 +62,7 @@ export async function materialize(api,repo,commit,dir){
  const tree=await api('/repos/'+repo+'/git/trees/'+commit+'?recursive=1');
  if(tree.truncated||tree.tree.length>10000)throw Error('Tree truncated or exceeds 10000 entries');
  const blobs=tree.tree.filter(e=>e.type!=='tree');
+ if(blobs.length>2000)throw Error('File budget exceeded: 2000');
  let total=0;
  for(const e of blobs){
   if(e.type!=='blob'||!['100644','100755'].includes(e.mode))throw Error('Symlinks and submodules are not accepted');
@@ -99,8 +100,9 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
      const confirmed=confirmations[boundId];
      if(!confirmed||confirmed.repoId!==repo.id||confirmed.repository!==name||confirmed.ownerId!==repo.owner.id)throw Error('Repository rename/transfer held for maintainer confirmation');
     }
-    const releases=await tags(api,name);if(!releases.length)throw Error('No vX.Y.Z version tag');
-    const states=[];
+    const releases=await tags(api,name);if(releases.filter(t=>!Object.values(state.locks).some(x=>x.repoId===repo.id&&x.version===t.name.slice(1))).length>32)throw Error('Repository new-release budget exceeded: 32; maintainer review required');if(!releases.length)throw Error('No vX.Y.Z version tag');
+    const states=[];let repoBytes=0;const deadline=Date.now()+120000;
+    const boundedApi=async route=>{if(Date.now()>deadline)throw Error('Repository time budget exceeded');const result=await api(route);if(route.includes('/git/trees/')){repoBytes+=(result.tree||[]).reduce((n,e)=>n+(e.size||0),0);if(repoBytes>50*1024*1024)throw Error('Repository byte budget exceeded: 50 MiB');}return result;};
     for(const tag of releases){
      const key=name+'@'+tag.name;
      try{
@@ -119,7 +121,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
        active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});continue;
       }
       const dir=await fs.mkdtemp(path.join(temp,'tree-'));
-      const blobs=await materialize(api,name,tag.commit.sha,dir);
+      const blobs=await materialize(boundedApi,name,tag.commit.sha,dir);
       await checkPolicy(dir,blobs);
       const raw=await json(path.join(dir,'unity-plugin.json'),null);
       if(!raw)throw Error('Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted');

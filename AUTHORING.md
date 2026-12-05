@@ -22,3 +22,6 @@ The catalog and mirror preserve public append-only records: names and numeric ID
 - No credentials beyond each repository's own GITHUB_TOKEN. The catalog reads the public mirror; neither job pushes to the other repository. Publication uses a fresh runner that only imports a Git bundle and pushes it; it never checks out author trees.
 
 Report abuse through the catalog's report-plugin issue template; sensitive vulnerabilities through its private security advisories.
+
+## Intake resource budgets
+Each repository may propose at most 32 previously unseen versions per scan, totaling at most 50 MiB of tree bytes. Larger batches require maintainer review and are rejected with a status reason. Each tree has at most 2,000 files. New-release processing stops requesting API data after a two-minute repository budget (an in-flight API retry may complete later). These limits do not certify code safety.

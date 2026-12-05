@@ -88,3 +88,5 @@ test('discovery paginates beyond 100 and refuses incomplete search',async()=>{
  assert.equal(routes.length,2);assert.equal(found.length,101);
  await assert.rejects(discover(async()=>({total_count:1,incomplete_results:true,items:[]})),/Incomplete/);
 });
+
+test('repository release flood is rejected before downloading trees',async()=>{const f=await fixture();try{for(let i=0;i<33;i++)f.add('1.0.'+i);const s=await intake(f);assert.equal(s.active.length,0);assert.match(s.status[f.repo.full_name].reason,/new-release budget/);}finally{await f.cleanup();}});
