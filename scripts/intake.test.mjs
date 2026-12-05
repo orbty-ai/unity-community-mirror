@@ -24,7 +24,7 @@ async function fixture(owner='fixture-author'){
   if(route.includes('/tags?'))return releases;
   const key=route.split('/').at(-1).split('?')[0];if(objects.has(key))return objects.get(key);throw Error('Unexpected route '+route);
  };
- return {root,repo,releases,add,api,cleanup:()=>fs.rm(root,{recursive:true,force:true})};
+ return {root,repo,releases,objects,add,api,cleanup:()=>fs.rm(root,{recursive:true,force:true})};
 }
 test('positive pipeline: exact mirror bytes, real installer, new tag, idempotence, moved tag, revoke',async()=>{
  const f=await fixture();try{
@@ -51,5 +51,27 @@ test('numeric identity survives rename confirmation and refuses recreation',asyn
   await fs.writeFile(path.join(f.root,'identity-confirmations.json'),JSON.stringify({[id]:{repoId:f.repo.id,ownerId:f.repo.owner.id,repository:f.repo.full_name}}));
   assert.deepEqual((await intake(f)).active,[id]);
   f.repo.id=999;const recreated=await intake(f);assert.equal(recreated.active.length,0);assert.match(recreated.status[f.repo.full_name].reason,/Deleted-and-recreated/);
+ }finally{await f.cleanup();}
+});
+test('untrusted paths and altered blob bytes fail closed',async()=>{
+ await Promise.all(['path','hash'].map(async kind=>{
+  const f=await fixture();try{
+   const commit=f.add('1.0.0'),entry=f.objects.get(commit).tree[0];
+   if(kind==='path')entry.path='../../outside';else f.objects.get(entry.sha).content=Buffer.from('tampered').toString('base64');
+   const s=await intake(f);assert.equal(s.active.length,0);assert.match(s.status[f.repo.full_name].releases[0].reason,kind==='path'?/Unsafe file path/:/Blob size mismatch|hash mismatch/);
+  }finally{await f.cleanup();}
+ }));
+});
+test('catalog CLI revokes from previous snapshot when mirror rewrites immutable locks',async()=>{
+ const f=await fixture();try{
+  f.add('1.0.0');const s=await intake(f),id=s.active[0];
+  await fs.writeFile(path.join(f.root,'last-snapshot.json'),JSON.stringify(s));
+  await fs.writeFile(path.join(f.root,'kill-list.json'),JSON.stringify({version:1,generatedAt:new Date().toISOString(),plugins:[{pluginKey:id,reason:'Revoke despite mirror failure'}]}));
+  await fs.writeFile(path.join(f.root,'delisted.json'),'[]');
+  const loader=path.join(f.root,'fetch-fixture.mjs');
+  await fs.writeFile(loader,'globalThis.fetch=async()=>({ok:true,text:async()=>'+JSON.stringify(JSON.stringify({...s,locks:{}}))+'});');
+  execFileSync(process.execPath,['--import',loader,new URL('./catalog.mjs',import.meta.url).pathname],{cwd:f.root});
+  assert.equal(JSON.parse(await fs.readFile(path.join(f.root,'unity-catalog.json'))).plugins.length,0);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.root,'releases.lock.json'))),s.locks);
  }finally{await f.cleanup();}
 });
