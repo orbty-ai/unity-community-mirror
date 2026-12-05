@@ -1,6 +1,8 @@
 name: Community opt-in intake
 run-name: Intake ${{ inputs.validation_id }}
 on:
+  schedule:
+    - cron: '15 3 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -40,7 +42,7 @@ jobs:
           path: /tmp/intake.bundle
   publish:
     needs: validate
-    if: github.ref == 'refs/heads/main' && inputs.dry_run == false
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
     runs-on: ubuntu-latest
     permissions:
       contents: write
