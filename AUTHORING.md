@@ -1,0 +1,24 @@
+# Publish a Unity community plugin
+
+1. Keep the plugin in your own public GitHub repository. The repository owner is the publisher.
+2. Commit `unity-plugin.json` at the root, with manifest version 2, `engines.weunity`, `license`, and a `LICENSE` file. Commit all runtime/build output; the robot never installs dependencies or runs author code. Orca manifests are rejected, never converted.
+3. Follow Unity's listing policy: free to install/use, no paywalls or license keys, no impersonation, malware, hidden/obfuscated code, analytics or tracking, or explicit names/artwork. Bundles must include their source. Connections to the user's own paid service account are allowed.
+4. Add the **`weunity-plugin`** GitHub topic. `unity-plugin` is NOT accepted: it belongs to the crowded Unity game-engine namespace.
+5. Commit the manifest version and push a matching `vX.Y.Z` tag, for example `v1.0.0`. Never move a published tag; publish a new version instead.
+6. Read [status.json](https://github.com/orbty-ai/unity-community-plugins/blob/main/status.json) for acceptance or the rejection reason. Rejected releases can be corrected before acceptance; accepted versions are immutable.
+
+The scheduled robot discovers repositories by topic, validates the manifest and committed files with Unity's actual parser and installer, and freezes exact bytes under mirror tags `owner/repo/version`. Limits: 5 MiB per file, 50 MiB total, 10,000 tree entries; no symlinks/submodules. No human approval queue. Checks are automatic, not a security certification: static signals cannot establish every semantic policy condition (malware intent, tracking through unknown endpoints, payment logic, impersonation, or image content). Reports and revocation remain necessary.
+
+IDs beginning with the reserved official identity are rejected by the community catalog, including `orbty-ai.*`; our own plugins belong in the official catalog. Numeric repository and owner IDs are recorded. Rename/transfer is held; a maintainer confirms the exact numeric IDs and new repository in `identity-confirmations.json` in the mirror. Deleted/recreated repository IDs cannot take over history.
+
+The catalog and mirror preserve public append-only records: names and numeric IDs, accepted version/commit/hash locks, rejection reasons, and frozen source bytes remain after a repository is deleted or opts out. Removing the topic delists on the next successful discovery, without deleting history.
+
+## Maintainers
+
+- Delist: add the qualified plugin ID to the catalog's `delisted.json`, then dispatch `catalog.yml`. One file edit; locks remain.
+- Revoke installed copies as well: add `{ "pluginKey": "owner.id", "reason": "Reason" }` to catalog `kill-list.json.plugins`, update its `generatedAt` ISO timestamp, and dispatch `catalog.yml`. The catalog applies it even if the mirror is unavailable. The app consumes that kill-list independently.
+- Confirm rename/transfer: edit mirror `identity-confirmations.json` with `"owner.id": { "repoId": 123, "ownerId": 456, "repository": "owner/repo" }`; never change locks or mirror tags. A publisher change can create a new identity only after confirmation of the old binding.
+- Contract updates: regenerate `vendor/contracts.cjs` using the official engine's vendor script against a reviewed Unity checkout; compare every source hash in `vendor/sources.json` to that checkout. The public robot cannot read the private app repository.
+- No credentials beyond each repository's own GITHUB_TOKEN. The catalog reads the public mirror; neither job pushes to the other repository. Publication uses a fresh runner that only imports a Git bundle and pushes it; it never checks out author trees.
+
+Report abuse through the catalog's report-plugin issue template; sensitive vulnerabilities through its private security advisories.

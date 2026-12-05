@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import c from '../vendor/contracts.cjs';
+import {checkPolicy} from './policy.mjs';
 export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
 export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
 export const TOPIC='weunity-plugin';
@@ -93,6 +94,10 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
     const repo=await api('/repos/'+name);
     if(repo.private||repo.archived||!repo.topics?.includes(TOPIC))continue;
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
+    for(const [boundId,bound] of Object.entries(state.identities))if(bound.repoId===repo.id&&(bound.repository!==name||bound.ownerId!==repo.owner.id)){
+     const confirmed=confirmations[boundId];
+     if(!confirmed||confirmed.repoId!==repo.id||confirmed.repository!==name||confirmed.ownerId!==repo.owner.id)throw Error('Repository rename/transfer held for maintainer confirmation');
+    }
     const releases=await tags(api,name);if(!releases.length)throw Error('No vX.Y.Z version tag');
     const states=[];
     for(const tag of releases){
@@ -109,12 +114,14 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       }
       const dir=await fs.mkdtemp(path.join(temp,'tree-'));
       const blobs=await materialize(api,name,tag.commit.sha,dir);
+      await checkPolicy(dir,blobs);
       const raw=await json(path.join(dir,'unity-plugin.json'),null);
       if(!raw)throw Error('Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted');
       if(!raw.engines?.weunity||raw.engines?.orca)throw Error('Unity engines.weunity required; Orca format is not converted');
       const manifest=c.manifest.pluginManifestSchema.parse(raw);
       id=manifest.publisher+'.'+manifest.id;
-      if(manifest.publisher!==repo.owner.login)throw Error('Publisher must equal GitHub repository owner');
+      if(manifest.publisher.toLowerCase()!==repo.owner.login.toLowerCase())throw Error('Publisher must equal GitHub repository owner');
+      id=repo.owner.login.toLowerCase()+'.'+manifest.id;
       if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
       if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
       if(!manifest.repository||manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Manifest repository must equal the public GitHub source');
@@ -161,6 +168,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
    }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}
   }
   // Keep immutable history, but publish only repositories that still opt in.
+  for(const [name,status] of Object.entries(state.status))if(!discovered.some(r=>r.full_name===name))state.status[name]={...status,state:'rejected',reason:'Repository no longer discoverable with weunity-plugin topic'};
   state.active=[...active].sort();state.catalog.plugins.sort((a,b)=>a.id.localeCompare(b.id));
   state.directory.plugins.sort((a,b)=>a.id.localeCompare(b.id));
   await write(path.join(root,'snapshot.json'),state);
