@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -53,6 +53,7 @@ jobs:
             echo changed=false >> "$GITHUB_OUTPUT"
           else
             echo changed=true >> "$GITHUB_OUTPUT"
+            if test "$(git rev-parse --is-shallow-repository)" = true; then git fetch --unshallow --tags origin; fi
             git commit -m 'Update opt-in snapshot'
             git bundle create /tmp/intake.bundle HEAD --tags
           fi

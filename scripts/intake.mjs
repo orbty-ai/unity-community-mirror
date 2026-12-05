@@ -108,7 +108,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
  if(incremental){control.pending=pending;control.cursor=(control.cursor||0)+limits.repos;}else{state.discoveryPending=pending;state.cursor=(state.cursor||0)+limits.repos;}
  for(const id of state.active||[])if(!selectedIds.has(state.identities[id]?.repoId))active.add(id);
  const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));
- let growth=0;const mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
+ let growth=0;let mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
  try{
   for(const hit of selected){
@@ -148,7 +148,11 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
        }
        active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});continue;
       }
-      quota.release();if(mirrorBytes+growth+limits.repoBytes>limits.mirrorBytes)throw Error('Mirror total size ceiling reached; no new releases admitted');
+      quota.release();
+      if(git(root,'rev-parse','--is-shallow-repository')==='true'){
+       execFileSync('git',['-C',root,'fetch','--unshallow','--tags','origin'],{timeout:Math.max(1,Math.min(120000,quota.remaining(),deadline-Date.now())),maxBuffer:1024*1024});mirrorBytes=objectBytes(root);
+      }
+      if(mirrorBytes+growth+limits.repoBytes>limits.mirrorBytes)throw Error('Mirror total size ceiling reached; no new releases admitted');
       const dir=await fs.mkdtemp(path.join(repoTemp,'tree-'));
       const blobs=await materialize(boundedApi,name,tag.commit.sha,dir);
       const size=blobs.reduce((n,b)=>n+b.size,0);if(growth+size>limits.bytes)throw Error('Mirror per-run growth budget exceeded');growth+=size;
