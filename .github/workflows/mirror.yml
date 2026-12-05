@@ -59,6 +59,9 @@ jobs:
           git bundle verify /tmp/validated/intake.bundle
           git fetch /tmp/validated/intake.bundle HEAD 'refs/tags/*:refs/tags/*'
           git merge-base --is-ancestor HEAD FETCH_HEAD
+          while IFS= read -r -d "" file; do
+            case "$file" in snapshot.json) ;; *) echo "Unexpected publication path"; exit 1;; esac
+          done < <(git diff --name-only -z HEAD FETCH_HEAD)
           gh auth setup-git
           git push --atomic origin FETCH_HEAD:main --tags
         env:
