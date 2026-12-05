@@ -4,16 +4,16 @@
 
 | ID | CATEGORY | POLICY |
 |---|---|---|
-| OP_01 | SCHEDULE | Mirror: 03:15 UTC daily; catalog: minute 45 every three hours (8/day). Disabled means zero scheduled runs. |
+| OP_01 | SCHEDULE | Mirror: minutes 17/47 UTC; catalog: 23/53 UTC (48 runs/day each). Disabled means zero scheduled runs. |
 | OP_02 | MEASURED_BASELINE | Mirror run 47535100177: 7 + 6 job seconds, artifact ZIP 281,681 B. Empty catalog run 47535105203: 16 + 7 + 11 job seconds, artifacts 11,509 B total. These are observations, not scale benchmarks. |
 | OP_03 | CAPACITY | 100 repositories/run; 64 new-release attempts/run; 32 unseen versions/repository; 100 MiB API response bytes/run; 50 MiB tree bytes/repository; 1 GiB Git object ceiling and 100 MiB/run growth ceiling. See AUTHORING.md for time/file/fairness limits. |
-| OP_04 | API | GITHUB_TOKEN normally has 1,000 core requests/hour/repository; authenticated Search has 30 requests/minute. Rough demand: search + 2 calls/repo + (1 tree + file count) per new release. About 44 simultaneous new 20-file repos exceed 1,000 requests before overhead. |
-| OP_05 | STORAGE | Git objects/locks are retained. Alert at 800 MiB; do not rewrite history to evade the ceiling. Catalog installer verifies every listed version, up to 32/plugin; revisit design before 1,000 plugins. |
-| OP_06 | RETENTION | Existing artifacts showed ~90-day retention. Bundles contain history, so retention amplifies mirror growth. Consider 7 days for transient bundles after owner approval; no retention change made here. |
+| OP_04 | API | GITHUB_TOKEN normally has 1,000 core requests/hour/repository; authenticated Search has 30 requests/minute. Fast discovery uses a pushed checkpoint and updated sort; metadata/tag ETags and a daily 25-repo reconciliation slice. Intake hard cap: 400 HTTP calls/run, 800/hour at two runs; busy checks/other overhead need headroom below the normal 1,000/hour quota. |
+| OP_05 | STORAGE | Git objects/locks are retained. Alert at 800 MiB; do not rewrite history to evade the ceiling. Catalog proofs are incremental; full recovery uses bounded resumable shards. |
+| OP_06 | RETENTION | Existing artifacts showed ~90-day retention. Bundles contain history, so retention amplifies mirror growth. New bundles/plans/proofs now retain 7 days; unchanged runs create no bundle. Discovery cache is disposable and subject to GitHub eviction. |
 | OP_07 | ALERTS | Intake >5 minutes, catalog >2x baseline, any failed publisher/installer, quota remaining <200, queue older than two cycles, or >80% storage allowance. Suggestions only: no alert automation installed. |
 | OP_08 | SOURCES | Actions jobs API for duration; artifacts API for ZIP sizes/expiry; repository API size in KiB; snapshot/status for counts; actual job token response rate-limit headers for quota. Missing telemetry is not zero. |
 | OP_09 | HUMAN_WORK | Estimate 15–45 minutes/report, 10–20 minutes/revocation, 15–30 minutes/identity hold; security investigations can take hours/days. |
-| OP_10 | SUMMARY | Mirror job summary reports snapshot/bundle bytes and state counts; API calls/network bytes remain NOT_RECORDED. No new permissions. |
+| OP_10 | SUMMARY | Mirror job summary reports snapshot/bundle bytes and state counts; Current intake HTTP calls, successful response-body bytes, 304 count and rate-limit remaining are reported from the checkpoint cache; historical network counts remain NOT_RECORDED. No new permissions. |
 
 The catalog reads the mirror snapshot and applies local revocations even if that snapshot is unavailable. Its installation-proof job is separate from publication. The application caches catalog data; JSON size is not total per-launch traffic because refresh uses Git and may fetch images.
 
@@ -74,4 +74,19 @@ Unchanged releases install zero times. Normal runs verify at most 32 missing ent
 
 Missing/malformed records or fingerprint changes require a full review. Scheduled runs report this state and do not launch full review. A workflow-file push (including an engine pin change) or manual `full_verify` dispatch starts/resumes a bounded four-shard batch; repeat manual dispatches until pending reaches zero. A lost record therefore never causes one unbounded job. Successful proofs persist even if another shard/release fails; failed entries remain pending. To force verification with an unchanged fingerprint, delete the derived record in a reviewed commit and dispatch `full_verify`. Do not alter locks.
 
-Revocation publication depends only on catalog generation, never on planning, installing, or publishing proofs. Failed verification is visible as a red verification job without blocking the independent revocation publisher. Job timeouts: generation/planning/publication/proof persistence 5 minutes; verification 15 minutes. Robots remain disabled until owner approval.
+Revocation publication depends only on catalog generation, never on planning, installing, or publishing proofs. Failed verification is visible as a red verification job without blocking the independent revocation publisher. Job timeouts: generation/planning/publication/proof persistence 5 minutes; verification 15 minutes. Busy publication runs are skipped at the first guarded step; read-only setup may overlap. Verification never holds the catalog publication guard; short catalog/proof writes share a concurrency group. A publication rebases only its allowlisted generated changes onto fresh main, preserving independently written proofs. Robots remain disabled until owner approval.
+
+
+## Half-hour discovery and capacity
+
+| ID | CATEGORY | NORMAL_STABLE_OPERATION |
+|---|---|---|
+| INC_01 | CADENCE | 96 workflows/day, 2,880 per 30-day month if enabled; GitHub schedules are best effort, not a 30-minute SLA. Zero scheduled runs while disabled. |
+| INC_02 | NO_CHANGE | One mirror validate job, two catalog jobs (generate + plan); publish, installer matrix and proof persistence skip. No commit or history bundle. About 8,640 executed jobs/month before changes/manual validation. |
+| INC_03 | DISCOVERY | Recent pushed window with one-hour overlap, sort=updated descending, at most five pages/run. Daily partitioned full discovery at most 15 calls/run catches old repositories newly opting in; 25 known identities/run reconcile removals, private/deleted repos and transfers. 1,000 identities take 40 half-hour runs (~20h) for a daily pass. |
+| INC_04 | CACHE_LOSS | .intake-state cache stores checkpoint/pagination/ETags/seen signatures. Loss restarts bounded discovery/reconciliation; locks remain in Git. Failure queues retry. Search saturation is explicit; mass adoption can cause backlog, not unlimited requests. |
+| INC_05 | BUDGET | Intake <=400 HTTP attempts/run (including Search/retries), <=800/hour nominal. Stable 0/100/1,000 repos: about 1 fast Search/run plus daily discovery and at most 50 metadata/tag requests/run during reconciliation; 304 responses reduce payload. This is an upper call model, not measured production load. |
+| INC_06 | COMMITS | Catalog commits use “community catalog from <snapshot SHA256>”, identifying the exact snapshot JSON used, not an upstream repository commit. Checkpoints do not create commits. |
+| INC_07 | PERMISSIONS | Busy checks need actions:read; validators retain contents:read. Only independent publication and proof-persistence jobs have contents:write. No plugin process runs in either. |
+
+The API summary counts successful REST response bodies, not total wire traffic, Git packs, cache/artifact transfers, or protocol headers. Installation proofs separately report packed Git bytes, tree bytes and elapsed milliseconds. Budget alerts: >300 intake calls/run, >800/hour including overhead, pending daily reconciliation at the next UTC day, or search saturation. Public repositories on standard GitHub-hosted runners still have free compute; larger runners and private usage change the billing model. See https://docs.github.com/en/billing/concepts/product-billing/github-actions.

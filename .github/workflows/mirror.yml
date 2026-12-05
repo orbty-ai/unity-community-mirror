@@ -12,12 +12,14 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       idle: ${{ steps.busy.outputs.idle }}
+      changed: ${{ steps.intake.outputs.changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -40,19 +42,26 @@ jobs:
           restore-keys: intake-${{ github.ref_name }}-
       - if: steps.busy.outputs.idle == 'true' && github.event_name != 'schedule'
         run: node --test scripts/*.test.mjs
-      - if: steps.busy.outputs.idle == 'true'
+      - id: intake
+        if: steps.busy.outputs.idle == 'true'
         run: |
           git config user.name 'Unity Intake'
           git config user.email 'unity-intake@users.noreply.github.com'
           node scripts/intake.mjs
           git add snapshot.json
-          if ! git diff --cached --quiet; then git commit -m 'Update opt-in snapshot'; fi
-          git bundle create /tmp/intake.bundle HEAD --tags
+          if git diff --cached --quiet; then
+            echo changed=false >> "$GITHUB_OUTPUT"
+          else
+            echo changed=true >> "$GITHUB_OUTPUT"
+            git commit -m 'Update opt-in snapshot'
+            git bundle create /tmp/intake.bundle HEAD --tags
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: steps.busy.outputs.idle == 'true'
+      - if: steps.intake.outputs.changed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
+          retention-days: 7
           name: validated-intake
           path: /tmp/intake.bundle
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -65,7 +74,7 @@ jobs:
         run: node scripts/operations-summary.mjs
   publish:
     needs: validate
-    if: needs.validate.outputs.idle == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
+    if: needs.validate.outputs.changed == 'true' && needs.validate.outputs.idle == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

@@ -18,9 +18,10 @@ export function apiClient(token=process.env.GH_TOKEN,quota=budget(),cache={},met
  return async function api(route,{deadline=Infinity}={}){
   if(!route.startsWith('/')||route.startsWith('//'))throw Error('Invalid API route');
   for(let attempt=0;attempt<5;attempt++){
-   quota.check();if((metrics.calls=++calls)>CALL_LIMIT)throw Error('API call budget exceeded: 400');
+   quota.check();if(++calls>CALL_LIMIT)throw Error('API call budget exceeded: 400');metrics.calls=calls;
    if(Date.now()>=deadline)throw Error('Repository time budget exceeded');
    const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(cache[route]?.etag?{'If-None-Match':cache[route].etag}:{}),...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining(),deadline-Date.now())))});
+   metrics.remaining=r.headers.get('x-ratelimit-remaining');metrics.resource=r.headers.get('x-ratelimit-resource');
    if(r.status===304&&cache[route]){metrics.notModified++;return structuredClone(cache[route].body);}
    if(r.ok){const chunks=[];try{for await(const chunk of r.body){quota.bytes(chunk.length);metrics.bytes+=chunk.length;chunks.push(chunk);}}catch(e){await r.body.cancel().catch(()=>{});throw e;}const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!route.includes('/git/')&&!route.startsWith('/search/')&&r.headers.get('etag'))cache[route]={etag:r.headers.get('etag'),body};return body;}
    if([403,429,502,503].includes(r.status)){
@@ -201,7 +202,8 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
       active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});
      }catch(e){states.push({tag:tag.name,state:'rejected',reason:e.message.slice(0,3000)});}
     }
-    if(incremental&&hit.signature)(control.seen??={})[hit.id]=hit.signature;
+    if(incremental&&states.some(s=>/budget|rate limit/.test(s.reason||'')))control.pending.push(hit);
+    else if(incremental&&hit.signature)(control.seen??={})[hit.id]=hit.signature;
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
     if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
