@@ -92,8 +92,9 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
    let id;
    try{
     const repo=await api('/repos/'+name);
-    if(repo.private||repo.archived||!repo.topics?.includes(TOPIC))continue;
+    if(repo.private||repo.archived||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public, unarchived repository with weunity-plugin topic required'};continue;}
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
+    if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
     for(const [boundId,bound] of Object.entries(state.identities))if(bound.repoId===repo.id&&(bound.repository!==name||bound.ownerId!==repo.owner.id)){
      const confirmed=confirmations[boundId];
      if(!confirmed||confirmed.repoId!==repo.id||confirmed.repository!==name||confirmed.ownerId!==repo.owner.id)throw Error('Repository rename/transfer held for maintainer confirmation');
@@ -103,13 +104,18 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
     for(const tag of releases){
      const key=name+'@'+tag.name;
      try{
-      const old=state.locks[key];
+      const old=state.locks[key]||Object.values(state.locks).find(x=>x.repoId===repo.id&&x.version===tag.name.slice(1));
       if(old){
        id=old.pluginId;
        if(old.repoId!==repo.id)throw Error('Deleted-and-recreated repository refused');
        if(old.sourceCommit!==tag.commit.sha)throw Error('Moved tag refused: first seen wins');
        const ident=state.identities[id];
-       if(ident.ownerId!==repo.owner.id||ident.repository!==repo.full_name)throw Error('Repository rename/transfer held for maintainer confirmation');
+       if(ident.ownerId!==repo.owner.id)throw Error('Transferred publisher must publish a new version with its own identity after confirmation');
+       if(ident.repository!==repo.full_name){
+        const confirmed=confirmations[id];
+        if(!confirmed||confirmed.repoId!==repo.id||confirmed.ownerId!==repo.owner.id||confirmed.repository!==name)throw Error('Repository rename/transfer held for maintainer confirmation');
+        ident.repository=name;
+       }
        active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});continue;
       }
       const dir=await fs.mkdtemp(path.join(temp,'tree-'));

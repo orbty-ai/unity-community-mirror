@@ -43,3 +43,13 @@ test('reserved organization and Orca format are rejected',async()=>{
   const f=await fixture(owner);try{f.add('1.0.0',{orca:owner==='other-author'});const s=await intake(f);assert.equal(s.active.length,0);assert.match(s.status[f.repo.full_name].releases[0].reason,owner==='orbty-ai'?/reserved/:/Orca/);}finally{await f.cleanup();}
  }));
 });
+test('numeric identity survives rename confirmation and refuses recreation',async()=>{
+ const f=await fixture();try{
+  f.add('1.0.0');const first=await intake(f);const id=first.active[0];
+  f.repo.name='renamed';f.repo.full_name='fixture-author/renamed';
+  const held=await intake(f);assert.equal(held.active.length,0);assert.match(held.status[f.repo.full_name].reason,/held/);
+  await fs.writeFile(path.join(f.root,'identity-confirmations.json'),JSON.stringify({[id]:{repoId:f.repo.id,ownerId:f.repo.owner.id,repository:f.repo.full_name}}));
+  assert.deepEqual((await intake(f)).active,[id]);
+  f.repo.id=999;const recreated=await intake(f);assert.equal(recreated.active.length,0);assert.match(recreated.status[f.repo.full_name].reason,/Deleted-and-recreated/);
+ }finally{await f.cleanup();}
+});
