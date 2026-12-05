@@ -130,7 +130,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       id=repo.owner.login.toLowerCase()+'.'+manifest.id;
       if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
       if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
-      if(!manifest.repository||manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Manifest repository must equal the public GitHub source');
+      if(manifest.repository&&manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Declared manifest repository must equal the public GitHub source');
       const source={kind:'git',url:MIRROR,ref:repo.owner.login+'/'+repo.name+'/'+manifest.version};
       c.provenance.validateMarketplaceProvenance({source:{url:CATALOG}},{marketplace:{owner:'orbty-ai',plugins:[{id,source}]}});
       const previous=state.identities[id];

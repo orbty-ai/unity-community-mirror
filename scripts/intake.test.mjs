@@ -12,8 +12,9 @@ async function fixture(owner='fixture-author'){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'intake-test-'));git(root,'init');git(root,'config','user.name','Test');git(root,'config','user.email','test@example.invalid');git(root,'commit','--allow-empty','-m','initial');
  const repo={id:1234,owner:{id:5678,login:owner},name:'intake-fixture',full_name:owner+'/intake-fixture',topics:['weunity-plugin'],stargazers_count:0};
  const releases=[],objects=new Map();
- function add(version,{orca=false}={}){
+ function add(version,{orca=false,omitDeprecated=false}={}){
   const manifest={manifestVersion:2,id:'intake-fixture',publisher:owner,name:'Intake Fixture',description:'Synthetic data-only test',version,execution:'data',license:'MIT',repository:'https://github.com/'+repo.full_name,engines:{weunity:'>=1.4.246'},contributes:{syntaxes:[{id:'fixture',title:'Fixture',scopeName:'source.fixture',path:'syntax.json',extensions:['.fixture']}]},capabilities:[]};
+  if(omitDeprecated){delete manifest.publisher;delete manifest.repository;}
   const files={[orca?'orca-plugin.json':'unity-plugin.json']:JSON.stringify(manifest),'LICENSE':'MIT License\nCopyright fixture\n','syntax.json':JSON.stringify({scopeName:'source.fixture',patterns:[]})};
   const tree=Object.entries(files).map(([p,content])=>{const bytes=Buffer.from(content),sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');objects.set(sha,{encoding:'base64',content:bytes.toString('base64')});return {path:p,mode:'100644',type:'blob',sha,size:bytes.length};});
   const commit=createHash('sha1').update(JSON.stringify(tree)).digest('hex');objects.set(commit,{tree,truncated:false});releases.push({name:'v'+version,commit:{sha:commit}});return commit;
@@ -28,7 +29,7 @@ async function fixture(owner='fixture-author'){
 }
 test('positive pipeline: exact mirror bytes, real installer, new tag, idempotence, moved tag, revoke',async()=>{
  const f=await fixture();try{
-  f.add('1.0.0');const s=await intake(f);assert.equal(s.active.length,1,JSON.stringify(s.status));
+  f.add('1.0.0',{omitDeprecated:true});const s=await intake(f);assert.equal(s.active.length,1,JSON.stringify(s.status));
   const p=s.catalog.plugins[0];assert.equal(git(f.root,'show',p.releases[0].commit+':LICENSE'),'MIT License\nCopyright fixture');
   const before=await fs.readFile(path.join(f.root,'snapshot.json'),'utf8');await intake(f);assert.equal(await fs.readFile(path.join(f.root,'snapshot.json'),'utf8'),before);
   f.add('1.1.0');const next=await intake(f);assert.equal(next.catalog.plugins[0].releases.length,2);
