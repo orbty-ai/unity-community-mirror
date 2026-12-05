@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 2,
+  "id": "intake-test-fixture",
+  "publisher": "acardozzo",
+  "name": "Intake Test Fixture",
+  "description": "Temporary data-only community intake test fixture; will be deleted",
+  "version": "1.0.0",
+  "execution": "data",
+  "license": "MIT",
+  "repository": "https://github.com/acardozzo/weunity-plugin-fixture",
+  "engines": {
+    "weunity": ">=1.4.246"
+  },
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "fixture",
+        "title": "Fixture",
+        "scopeName": "source.fixture",
+        "path": "syntax.json",
+        "extensions": [
+          ".weunityfixture"
+        ]
+      }
+    ]
+  },
+  "capabilities": []
+}
