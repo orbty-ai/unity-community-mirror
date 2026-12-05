@@ -41,6 +41,9 @@ jobs:
         with:
           name: validated-intake
           path: /tmp/intake.bundle
+      - name: Operations summary
+        if: always()
+        run: node scripts/operations-summary.mjs
   publish:
     needs: validate
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
