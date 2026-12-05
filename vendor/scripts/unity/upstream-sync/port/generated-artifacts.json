@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "protected-copy",
+      "outputs": ["src/shared/plugins/languages/protected-copy-keys.json"],
+      "inputs": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "src/renderer/src/i18n/locales/en.json",
+        "config/scripts/localization/catalog-validation/**"
+      ],
+      "command": [
+        "config/scripts/localization/catalog-validation/protected-copy-keys.mjs",
+        "--fix"
+      ],
+      "after": ["skill-manifest", "skill-guides", "rpc-catalog"]
+    },
+    {
+      "id": "skill-guides",
+      "outputs": [
+        "src/cli/skills/bundled-skill-guides.ts",
+        "skills/jira-tickets/SKILL.md",
+        "skills/linear-tickets/SKILL.md",
+        "skills/orchestration/SKILL.md",
+        "skills/unity-cli/SKILL.md",
+        "skills/unity-computer-use/SKILL.md",
+        "skills/unity-emulator/SKILL.md",
+        "skills/unity-emulator-android/SKILL.md",
+        "skills/unity-jira/SKILL.md",
+        "skills/unity-linear/SKILL.md",
+        "skills/unity-per-workspace-env/SKILL.md",
+        "skills/unity-plugin-authoring/SKILL.md"
+      ],
+      "inputs": [
+        "skill-guides/**",
+        "skill-stubs/**",
+        "src/shared/skills/bundled/bundled-skill-renames.json",
+        "config/scripts/skills/bundle-generation/**"
+      ],
+      "command": [
+        "config/scripts/skills/bundle-generation/generate-bundled-skill-guides.mjs",
+        "--write"
+      ],
+      "after": ["plugin-skill-references"]
+    },
+    {
+      "id": "skill-manifest",
+      "outputs": [
+        "resources/skills/current-manifest.json",
+        "src/main/skills/bundled-skill-install/bundled-skill-sources.ts"
+      ],
+      "inputs": [
+        "skills/**",
+        "resources/skills/released-digests.json",
+        "src/shared/skills/bundled/bundled-skill-renames.json",
+        "config/scripts/skills/bundle-generation/**"
+      ],
+      "command": [
+        "config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs",
+        "--write"
+      ],
+      "addOnly": ["resources/skills/released-digests.json"],
+      "after": ["skill-guides"]
+    },
+    {
+      "id": "rpc-catalog",
+      "outputs": ["src/shared/rpc-contract/rpc-params-catalog.generated.ts"],
+      "inputs": [
+        "src/shared/rpc-contract/**",
+        "src/main/runtime/rpc/**",
+        "config/scripts/plugin-authoring/rpc-catalog/**"
+      ],
+      "command": ["config/scripts/plugin-authoring/rpc-catalog/generate-rpc-params-catalog.mjs"]
+    },
+    {
+      "id": "plugin-host-types",
+      "outputs": ["resources/plugins/types/unity-host.d.ts"],
+      "inputs": ["src/shared/plugins/**", "config/scripts/plugin-authoring/generated-contracts/**"],
+      "command": [
+        "config/scripts/plugin-authoring/generated-contracts/generate-plugin-author-typings.mjs"
+      ]
+    },
+    {
+      "id": "plugin-declarative-runtime",
+      "outputs": [
+        "resources/plugins/declarative/unity-runtime.mjs",
+        "resources/plugins/declarative/unity-testing.mjs",
+        "resources/plugins/declarative/unity-test-hooks.mjs",
+        "resources/plugins/declarative/unity-test-register.mjs"
+      ],
+      "inputs": [
+        "src/shared/plugins/declarative/**",
+        "src/main/plugins/testing/**",
+        "config/scripts/plugin-build/declarative-runtime/**"
+      ],
+      "command": [
+        "config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs"
+      ]
+    },
+    {
+      "id": "pnpm-root",
+      "outputs": ["pnpm-lock.yaml"],
+      "inputs": [
+        "**/package.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "config/pnpmfile.cjs",
+        "config/patches/**"
+      ],
+      "pnpmRoot": "."
+    },
+    {
+      "id": "pnpm-mobile",
+      "outputs": ["mobile/pnpm-lock.yaml"],
+      "inputs": ["mobile/package.json", "mobile/pnpm-workspace.yaml", "mobile/patches/**"],
+      "pnpmRoot": "mobile"
+    },
+    {
+      "id": "pnpm-cloud",
+      "outputs": ["cloud/pnpm-lock.yaml"],
+      "inputs": [
+        "cloud/**/package.json",
+        "cloud/package.json",
+        "cloud/pnpm-workspace.yaml",
+        "cloud/patches/**"
+      ],
+      "pnpmRoot": "cloud"
+    },
+    {
+      "id": "pnpm-config-audit-tools",
+      "outputs": ["config/audit-tools/pnpm-lock.yaml"],
+      "inputs": [
+        "config/audit-tools/**/package.json",
+        "config/audit-tools/package.json",
+        "config/audit-tools/pnpm-workspace.yaml",
+        "config/audit-tools/patches/**"
+      ],
+      "pnpmRoot": "config/audit-tools"
+    },
+    {
+      "id": "pnpm-docs-site",
+      "outputs": ["docs/site/pnpm-lock.yaml"],
+      "inputs": [
+        "docs/site/**/package.json",
+        "docs/site/package.json",
+        "docs/site/pnpm-workspace.yaml",
+        "docs/site/patches/**"
+      ],
+      "pnpmRoot": "docs/site"
+    },
+    {
+      "id": "cargo-windows-cli-launcher",
+      "outputs": ["native/windows-cli-launcher/Cargo.lock"],
+      "inputs": ["native/windows-cli-launcher/Cargo.toml", "native/windows-cli-launcher/.cargo/**"],
+      "cargoRoot": "native/windows-cli-launcher"
+    },
+    {
+      "id": "cargo-windows-agent-hook",
+      "outputs": ["native/windows-agent-hook/Cargo.lock"],
+      "inputs": ["native/windows-agent-hook/Cargo.toml", "native/windows-agent-hook/.cargo/**"],
+      "cargoRoot": "native/windows-agent-hook"
+    },
+    {
+      "id": "plugin-schemas",
+      "outputs": [
+        "docs/schemas/plugins/unity-plugin.v2.schema.json",
+        "docs/schemas/plugins/unity-catalog.v2.schema.json",
+        "docs/reference/plugin-manifest.md",
+        "docs/reference/plugin-catalog.md",
+        "docs/reference/plugin-host-api.md",
+        "docs/reference/plugin-theme-tokens.md"
+      ],
+      "inputs": ["src/shared/plugins/**", "config/scripts/plugin-authoring/generated-contracts/**"],
+      "command": ["config/scripts/plugin-authoring/generated-contracts/generate-plugin-schemas.mjs"]
+    },
+    {
+      "id": "plugin-skill-references",
+      "outputs": [
+        "skill-guides/unity-plugin-authoring/references/cli.md",
+        "skill-guides/unity-plugin-authoring/references/components.md",
+        "skill-guides/unity-plugin-authoring/references/events.md",
+        "skill-guides/unity-plugin-authoring/references/host-api.md",
+        "skill-guides/unity-plugin-authoring/references/manifest.md",
+        "skill-guides/unity-plugin-authoring/references/testing.md"
+      ],
+      "inputs": [
+        "src/shared/plugins/**",
+        "src/cli/specs/**",
+        "resources/plugins/**",
+        "config/scripts/skills/bundle-generation/**"
+      ],
+      "command": [
+        "config/scripts/skills/bundle-generation/generate-plugin-authoring-skill-references.mjs",
+        "--write"
+      ],
+      "after": ["plugin-host-types", "plugin-declarative-runtime", "plugin-schemas"]
+    },
+    {
+      "id": "cargo-unity-sidecar",
+      "outputs": ["native/unity-sidecar/Cargo.lock"],
+      "inputs": [
+        "native/unity-sidecar/**/Cargo.toml",
+        "native/unity-sidecar/Cargo.toml",
+        "native/unity-sidecar/.cargo/**"
+      ],
+      "cargoRoot": "native/unity-sidecar"
+    }
+  ],
+  "exclusions": [
+    {
+      "path": "cloud/apps/relay-edge/src/object-store-schema.generated.ts",
+      "reason": "SQLite schema declaration order and external database identifiers, not product names."
+    },
+    {
+      "path": "src/main/acp/generated/acp-protocol.generated.ts",
+      "reason": "External ACP protocol schema identifiers and source declaration order; no product-name ordering."
+    },
+    {
+      "path": "src/shared/plugins/languages/plugin-protected-copy.ts",
+      "reason": "Historical generated header on a handwritten runtime wrapper; imports the declared generated JSON and contains no generated inventory."
+    },
+    {
+      "path": "mobile/Gemfile.lock",
+      "reason": "External Ruby gem names only; no product-name-dependent order or renamed content."
+    },
+    {
+      "path": "mobile/packages/expo-two-way-audio/tsconfig.json",
+      "reason": "Expo-generated compiler configuration has fixed option keys and no product-name-dependent ordering."
+    },
+    {
+      "path": "config/react-compiler-bailout-baseline.txt",
+      "reason": "Reviewed diagnostic ceilings, not reproducible outputs: regeneration must not raise allowances; no renamed paths in the current baseline."
+    },
+    {
+      "path": "config/react-compiler-hazard-baseline.txt",
+      "reason": "Reviewed diagnostic ceilings, not reproducible outputs; no renamed paths in the current baseline."
+    },
+    {
+      "path": "resources/plugins/declarative/weunity.d.ts",
+      "reason": "Handwritten declarations with a generated host-method region keyed by brand-independent API method names; whole-file regeneration would discard handwritten inputs."
+    }
+  ]
+}

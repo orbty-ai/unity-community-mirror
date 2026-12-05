@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "about": "Generic Orca -> Unity mapping applied by sync.py merge to base, Unity and upstream trees (paths and text). Unity values come only from the identity file; this file names the upstream identity it replaces and the short exception list. See generic-rename.mjs.",
+  "identity": "src/shared/unity/branding/product-identity.json",
+  "upstreamIdentity": {
+    "name": "Orca",
+    "appId": "com.stablyai.orca",
+    "bundleIds": {
+      "helper": "com.stablyai.orca.helper",
+      "dev": "com.stablyai.orca.dev",
+      "devHelper": "com.stablyai.orca.dev.helper",
+      "local": "com.stablyai.orca.local",
+      "localHelper": "com.stablyai.orca.local.helper",
+      "computerUse": "com.stablyai.orca.computer-use",
+      "terminalHost": "com.stablyai.orca.terminal-host",
+      "terminalJobLabelPrefix": "com.stablyai.orca.terminal",
+      "serveLaunchdLabelPrefix": "com.stablyai.orca.serve"
+    },
+    "serviceDomains": ["onorca.dev", "orca.dev"],
+    "sourceRepo": "stablyai/orca",
+    "mobile": {
+      "appId": "com.stably.orca.mobile",
+      "androidPackage": "dev.orca.app"
+    },
+    "channelLinks": {
+      "appStore": "(?:https|itms-apps)://apps\\.apple\\.com/(?:[a-z]{2}/)?app/orca-ide/id6766130217(?:\\?[A-Za-z0-9=&]*)?",
+      "googlePlay": "https://play\\.google\\.com/store/apps/details\\?id=dev\\.orca\\.app",
+      "social": "https://(?:x|twitter)\\.com/orca_build"
+    }
+  },
+  "pathExceptions": [
+    {
+      "id": "license-attribution",
+      "pattern": "(?:^|/)(?:LICEN[CS]E|NOTICE|COPYING|AUTHORS)(?:[._-][A-Za-z0-9.]+)?$|^resources/licenses/",
+      "reason": "Legal files and third-party license texts at every depth are never rewritten"
+    },
+    {
+      "id": "sync-engine-provenance",
+      "pattern": "^scripts/unity/upstream-sync/",
+      "reason": "The sync engine names the upstream vocabulary it translates (rules, pins, policies); renaming it would break the engine"
+    },
+    {
+      "id": "upstream-sync-records",
+      "pattern": "^config/ci/contracts/",
+      "reason": "Upstream sync source records: pinned upstream workflow bytes, anchors and baselines that must match upstream exactly"
+    },
+    {
+      "id": "fork-process-records",
+      "pattern": "^docs/plans/",
+      "reason": "Unity's own fork planning records, which describe the upstream by name"
+    },
+    {
+      "id": "fork-governance-records",
+      "pattern": "^docs/unity/",
+      "reason": "Unity-authored governance of the fork (migration contract, release channel): every old-name token there names the real upstream (its repository, releases, commits) as the sync source or as forbidden to write to, so none is rewritten"
+    },
+    {
+      "id": "foreign-identity-guards",
+      "pattern": "^src/(?:main|shared)/unity/branding/",
+      "reason": "Unity's own guards that name the upstream company's real product to stay apart from it (its ~/.orca state, launchers, ORCA_* environment, service hosts). Their string, regex and comment contents are kept; their code and module imports follow the rename",
+      "mode": "literals"
+    },
+    {
+      "id": "orca-app-migration",
+      "pattern": "^scripts/unity/migrate-from-orca/",
+      "reason": "Owner-kept tool that reads the real Orca app's data: its Orca side is the external app; its Unity side is updated with the rename"
+    },
+    {
+      "id": "frozen-external-fixtures",
+      "pattern": "^(?:src/main/codex/trust/hooks/codex-hook-event-hash\\.test\\.ts|config/scripts/ci/configuration/compare-workflows\\.test\\.mjs)$",
+      "reason": "Tests whose inputs are frozen bytes from elsewhere and must keep the upstream text they were taken with: real codex-cli hooks/list hashes of an upstream command, and workflow scenarios replayed over a frozen historical CI snapshot (frozen-ci-blobs.mjs). Renaming the inputs would make the pinned values meaningless."
+    }
+  ],
+  "tokenExceptions": [
+    {
+      "id": "upstream-provenance",
+      "pattern": "(?i:\\bupstream)[ \\t]+(?:(?i:repository|repo|remote|source)[ \\t]+)?[`'\"(]?(?:(?:https://github\\.com/)?stablyai/orca(?:\\.git)?|Orca\\b)|(?:https://github\\.com/)?stablyai/orca(?:\\.git)?[`'\")]*[ \\t,]+(?:(?:is|stays|remains)[ \\t]+)?(?i:read-only|fetch-only)|(?i:\\bremote[ \\t]+add[ \\t]+upstream)[ \\t]+(?:https://github\\.com/)?stablyai/orca(?:\\.git)?|stablyai\\\\?/orca(?:@[0-9a-f]{7,40}\\b|#[0-9]+\\b)|stablyai/orca`?[ \\t]+`?(?:[0-9a-f]{12,40}\\b|v[0-9]+\\.[0-9]+\\.[0-9]+\\b)|github\\.com/stablyai/orca/(?:releases/tag|tree|commit)/v?[0-9][0-9A-Za-z.\\-]*",
+      "reason": "Statements about the upstream as upstream keep its real name: 'upstream stablyai/orca' (the fork's read-only sync source, which agents must never push, open PRs or publish to), its remote URL, 'upstream Orca', '<repo> is read-only/fetch-only', and citations of upstream commits, PRs, tags and versions as history. Product references (the app linking its own repository or releases) still map to this product's."
+    },
+    {
+      "id": "copyright-notices",
+      "pattern": "[Cc]opyright(?: \\(c\\)| \u00a9)?[^\\n]{0,160}",
+      "reason": "Copyright notices keep their holder names, wherever they appear"
+    },
+    {
+      "id": "upstream-provenance-citations",
+      "pattern": "(?i:stablyai/orca)(?:/(?:issues|pull|discussions)/\\d+|/commits?/[0-9a-f]{7,40}|/compare/[A-Za-z0-9._~^/-]+|/actions/runs/\\d+|/(?:blob|tree)/[^\\s'\"`)<>\\]]+|/graphs/[a-z-]+)",
+      "reason": "A link to one specific upstream issue, pull request, commit, run or file is attribution: it stays upstream. Every other stablyai/<orca repo> reference (including owner/repo#N references used as data) maps to this product's own repository"
+    },
+    {
+      "id": "orca-service-apps",
+      "pattern": "Orca (?:GitHub|Linear|Slack) [Aa]pps?|github\\.com/apps/orca[A-Za-z0-9_-]*",
+      "reason": "The Orca GitHub, Linear and Slack apps are the upstream company's real app registrations"
+    },
+    {
+      "id": "orca-cloud-infrastructure",
+      "pattern": "(?:[a-z0-9-]+@)?onorca-cloud[A-Za-z0-9.-]*",
+      "reason": "Names of the upstream company's GCP/Firebase project, buckets and service accounts, which cannot be renamed; Unity code must not use them (push and data backends are off)"
+    },
+    {
+      "id": "external-references",
+      "pattern": "gist\\.github\\.com/OrcaWin/[0-9a-f]+|stably-orca-(?:bin|git)\\b",
+      "reason": "Real third-party names reviewed as keep: an external gist and the upstream company's own AUR packages (this product has none)"
+    },
+    {
+      "id": "orca-app-migration-references",
+      "pattern": "migrate-from-orca",
+      "reason": "References to the owner-kept migration tool (path exception orca-app-migration): its directory and file names are not renamed, so neither are the paths that point at them"
+    }
+  ],
+  "serviceAppIdentities": {
+    "about": "The upstream company's real apps (Orca GitHub, Linear and Slack apps, owner decision) keep their name in user-facing text: the app keys are those whose reviewed source identity in the sync rules has an app role; their reviewed values are exact exceptions everywhere, and in translation catalogs every locale's value at those keys is kept (key-aware). Account and Cloud wording (Orca account, Orca Cloud, Orca sign-in) maps to this product.",
+    "rules": "../rules.json",
+    "roles": ["E-connector"]
+  },
+  "reviewedContinuations": {
+    "about": "Right continuations of the token that are this product (daemon, plurals, concatenated native module names). Anything else after the token is an unclassified word and fails closed.",
+    "lower": [
+      "d",
+      "ds",
+      "s",
+      "mobilewebshell",
+      "gziputf8codec",
+      "playstorepresence",
+      "ignored",
+      "dyne",
+      "pk",
+      "wh"
+    ],
+    "title": ["d", "ds", "s"],
+    "upper": ["D", "DS", "S", "PING"]
+  },
+  "externalReviewed": {
+    "about": "Every external-shaped name carrying the token (URL host, GitHub owner/repo, dependency or bare module) with its reviewed decision. A name missing here refuses the sync; 'keep' entries are also token exceptions.",
+    "hosts": {
+      "orca.example": "rename: fictitious test fixture",
+      "orca.atlassian.net": "rename: fictitious test fixture",
+      "console.orca.dev.evil.test": "rename: host-spoofing test of this product's own domain"
+    },
+    "githubRepos": {
+      "acme/orca": "rename: fictitious test fixture",
+      "acme/orca-gleam-syntax": "rename: fictitious test fixture",
+      "acme/orca-notes": "rename: fictitious test fixture",
+      "acme/orca-plugins": "rename: fictitious test fixture",
+      "fork/orca": "rename: fictitious test fixture",
+      "me/orca": "rename: fictitious test fixture",
+      "someone/orca": "rename: fictitious test fixture",
+      "mallory/orca-catalog": "rename: fictitious test fixture",
+      "orca-bench/bench-gh-repo-": "rename: fictitious test fixture",
+      "OrcaWin/5e39ef4c8975d13bda6a2c79a6c904a7": "keep: a real external gist (third-party account)"
+    },
+    "packages": {
+      "orca": "rename: this product's plugin SDK module",
+      "orca-benchmark-fs": "rename: virtual module inside this product's benchmark tool"
+    }
+  },
+  "reviewedCompounds": {
+    "about": "Words containing the token in the middle that are this product, mapped whole.",
+    "words": {
+      "windoworca": "windowunity"
+    }
+  },
+  "stateDirectoryCompounds": {
+    "about": "Hidden directories beside the state directory, in a home or /tmp, where another product's names can collide: '.orca-remote' -> '<stateDirectory>-remote'. Every other '.orca-<word>' (temp-file suffixes, CSS classes, plugin keys) maps like 'orca-<word>', so a constant and the name built from it agree.",
+    "words": ["remote", "wsl", "relay"]
+  },
+  "incidentalWords": {
+    "about": "Whole words that contain the letters o-r-c-a without being the product: mixed-case camelCase (errorCategory, optionsOrCallback), base64 data in assets, and the refused foreign domain word in a guard test. The residual scan is a plain case-insensitive search; only these words are exempt.",
+    "words": [
+      "4haq5HAzDZWyu3W5zCZXkhhvcT3GLY9oRcACrr7yefIQohHpj5GG0rUZNlwukrMQ",
+      "BotConnectorCaption",
+      "BridgeErrorCapture",
+      "BridgeErrorCaptureSchema",
+      "ConnectorCallObserver",
+      "ConnectorCallOptions",
+      "ConnectorCardOffer",
+      "EnvironmentDoctorCategory",
+      "JlkW1ZXp6iP3lWFSyKtzyBMHghtheNCsDsYZQLT2QXORCAxaqbuPjtIuDeVNKeSZgpVEkqCRP2",
+      "NSURLErrorCancelled",
+      "PluginAuthorCard",
+      "PluginEditorCaptureStatus",
+      "PluginViewEditorCapture",
+      "S5Zv1wDNoHSOyOpglVQXF4r8UDEOrcAQNh6nozh5z4a",
+      "SentConnectorCall",
+      "SlackMirrorCall",
+      "UpdateErrorCardAction",
+      "UpdateErrorCardContent",
+      "UpdateErrorCardModel",
+      "WatcherSupervisorCapacityWait",
+      "WorkspaceSelectorCandidate",
+      "anchorCarry",
+      "cloneForCache",
+      "committedOrCancelledRef",
+      "decodeLocalImageForCache",
+      "denyRpcMethodForCaller",
+      "describeErrorCause",
+      "descriptorCatalog",
+      "editForCandidate",
+      "encodeOpenErrorCause",
+      "errorCapture",
+      "errorCaptureSchema",
+      "errorCard",
+      "errorCategories",
+      "errorCategory",
+      "errorCause",
+      "errorCauseCode",
+      "errorCauseSchema",
+      "errorForCache",
+      "googleApiForCaller",
+      "hFO4pbbBboi6cF3XzJ5yaRbIorcAbr8f5Kux1vAFH4KPG5JLmypJ",
+      "handleDraftOrCaretChange",
+      "holdPaintForCapture",
+      "installSentConnectorCalls",
+      "isConnectorCardOffer",
+      "isErrorCauseData",
+      "isWslUncPathForCallerLinuxPath",
+      "keyForCandidate",
+      "listDetectedWorktreesForCapturedRepo",
+      "listForCaller",
+      "namedOrCallerBot",
+      "normalizeWorktreeSelectorForCaller",
+      "notForCaller",
+      "noteSentConnectorCall",
+      "offerConnectorCard",
+      "onorca",
+      "optionsOrCall",
+      "optionsOrCallback",
+      "parseCursorCatalogModels",
+      "peerCoordinatorCaller",
+      "pluginAuthorCatalogId",
+      "pluginEditorCaptureStatus",
+      "prepareNetworkServerForCall",
+      "prepareWslHostForCall",
+      "probeForCandidates",
+      "projectForCaller",
+      "projectRankingForCandidate",
+      "qTuWDgULeWg0F6hFnGi1GCoRCaOc4FWKLe23",
+      "quietPRIntervalForCandidate",
+      "rankingForCandidate",
+      "recordErrorCategory",
+      "refreshIntervalForCandidate",
+      "releaseCommitFieldsForCapturedArchive",
+      "repaintForCapture",
+      "resolveLegacyCoordinatorCandidate",
+      "retainPairedTerminalTabCloseIntentsForCatalog",
+      "retimePRRefreshesForCadence",
+      "selectAcpHostAccountHomeForCatalog",
+      "selectAgentLaunchTabForCaller",
+      "settleForCaller",
+      "slackMirrorCall",
+      "subscribePluginEditorCapture",
+      "translationForCandidate",
+      "transportErrorCause",
+      "tyzzJywQs7wVc5a0mpQCIXp9wYu5cAwkAaphqBoWSFdYxFCGKKACIMkAQld1KoQWOcoRCADb5Gvt8hgD024Pk4bhFqbqeJckxZekHVOfwDM9RO6IBaBqM59ASEH3kGHXt2gtEIgJdCJ94ONcOuVFKEAUAQKsX2SABP2q8Zk",
+      "uHKUMuOVY0oRCAICSLFgob",
+      "uiForCaller",
+      "usePluginEditorCaptureReport",
+      "usePluginEditorCaptureView",
+      "useTerminalPaneErrorCallbacks",
+      "waitForCaptureEnqueue",
+      "waitForCatalog",
+      "getForCachedKey",
+      "U1RBVEQAiHoRCAqBwQiBnV4LhlAAATYCJAONHAQgBYUgB6AYG3uLN8Tdd4kC3QEk3dNOBBSwYy",
+      "Y3Jvc3NlZEVORCAtLT5mYW1vdXMgYXdhcmRlZExpY2Vuc2VIZWFsdGggZmFpcmx5IHdlYWx0aHltaW5pbWFsQWZyaWNhbmNvbXBldGVsYWJlbCI"
+    ]
+  },
+  "producedReviewed": {
+    "about": "Every external name the mapping produces (URL host + path prefix) with its decision. Unlisted produced names refuse the sync; this product's service domain and reserved example/loopback hosts need no entry.",
+    "prefixes": {
+      "github.com/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "github.com/orbty-ai/unity-releases": "owned: this product's public releases repository (identity updateFeed)",
+      "api.github.com/repos/orbty-ai/unity-releases": "owned: this product's public releases repository (identity updateFeed)",
+      "api.github.com/repos/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "raw.githubusercontent.com/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "badgen.net/github/license/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "badgen.net/github/stars/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "img.shields.io/github/stars/orbty-ai/unity": "owned: this product's repository (private until the owner publishes it)",
+      "github.com/orbty-ai.png": "owned: this product's repository (private until the owner publishes it)",
+      "contrib.rocks/image": "owned: this product's repository (private until the owner publishes it)",
+      "github.com/orbty-ai/unity-plugins": "to create or disabled: an upstream company repository the product would fetch; it does not exist for this product yet, so the feature must fail closed until the owner creates it",
+      "github.com/orbty-ai/unity-community-plugins": "to create or disabled: an upstream company repository the product would fetch; it does not exist for this product yet, so the feature must fail closed until the owner creates it",
+      "github.com/orbty-ai/unity-community-mirror": "to create or disabled: an upstream company repository the product would fetch; it does not exist for this product yet, so the feature must fail closed until the owner creates it",
+      "github.com/orbty-ai/unity-multipass-recipes": "to create or disabled: an upstream company repository the product would fetch; it does not exist for this product yet, so the feature must fail closed until the owner creates it",
+      "github.com/orbty-ai/unity-cloud": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/orbty-ai/unity-excalidraw": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/orbty-ai/unity-secrets": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/orbty-ai/unity-marketing-website": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/acme/": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/fork/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/me/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/someone/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/mallory/unity-catalog": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/unity-bench/": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "weunity.atlassian.net/": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "linear.app/oauth/authorize": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "itunes.apple.com/lookup": "owned: App Store lookup of this product's own bundle id (no listing yet, answers empty)",
+      "github.com/orbty-ai/homebrew-unity": "to create or disabled: this product's Homebrew tap, not created yet",
+      "github.com/orbty-ai/unity-daily": "to create or disabled: this product's dev-channel release repository; not created, and the dev-channel updater is off (identity updateFeed has no channelRepos)",
+      "github.com/orbty-ai/unity-hourly": "to create or disabled: this product's dev-channel release repository; not created, and the dev-channel updater is off (identity updateFeed has no channelRepos)",
+      "github.com/orbty-ai/unity-adhoc": "to create or disabled: this product's dev-channel release repository; not created, and the dev-channel updater is off (identity updateFeed has no channelRepos)",
+      "github.com/orbty-ai/unity-": "to create or disabled: this product's dev-channel release repository; not created, and the dev-channel updater is off (identity updateFeed has no channelRepos)",
+      "linear.app/weunity/": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "desk/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/orbty-ai/unity-next": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
+      "github.com/orbty-ai/unity-old": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
+      "github.com/orbty-ai/unity-new": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
+      "kagi.com/search": "external: a third-party search page in a test fixture; only its query word follows the rename"
+    }
+  },
+  "contextualOverrides": {
+    "about": "Reviewed hand changes to mapped files that a later sync must keep (the 3-way merge preserves them while upstream leaves those lines alone; a conflict there needs this record's reason).",
+    "records": [
+      {
+        "id": "cross-version-v2-baseline-pre-rename",
+        "path": "tests/e2e/cross-version-wire/pairing/cross-version-paired-e2ee-handshake-core.unit.test.ts",
+        "decision": "Zero compatibility with the upstream product (owner, via coordinator 2026-11-30): the direct-v2 case against the released (pre-rename, upstream) host asserts a clean typed refusal (close 4001, no reply, no transcript, nothing signed, no retry) instead of acceptance.",
+        "todo": "release-channel: when orbty-ai/unity-releases has its first v* tag, the cross-version baseline moves to this product's own previous release and the case returns to the accepted round trip."
+      }
+    ]
+  },
+  "productNameContext": {
+    "about": "Translatable text names the product through the i18n placeholder, so the name follows the build (the dev build has its own name) and a string upstream adds later is covered without a rule: every value of a translation catalog, and in source the fallback literal after an i18n key literal. Both runtimes supply productName as a default interpolation variable (src/shared/i18n/orca-i18n-instance.ts, mobile/src/i18n/mobile-i18n.ts). The reviewed app values keep the upstream company's name; the named services (Unity Cloud, Unity Relay: owner decision, Unity-branded services) and the command spelling stay literal.",
+    "placeholder": "{{productName}}",
+    "serviceNames": ["Cloud", "Relay"],
+    "sourceExtensions": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]
+  },
+  "formatAdaptations": [
+    {
+      "from": "orCA",
+      "to": "unTY",
+      "reason": "PNG private chunk names require four ASCII letters; preserves ancillary/private/reserved/unsafe-to-copy bits. Owner approved 2026-12-05; no legacy compatibility."
+    },
+    {
+      "from": "orCp",
+      "to": "unTp",
+      "reason": "Four-byte PNG pending chunk; preserves PNG property bits."
+    },
+    {
+      "from": "ORCA-MARKUP",
+      "to": "UNTY-MARKUP",
+      "reason": "Fixed-width JPEG APP9 signature; preserves offsets and segment capacity."
+    },
+    {
+      "from": "orca-plugin",
+      "to": "weunity-plugin",
+      "standalone": true,
+      "reason": "GitHub opt-in topic: unity-plugin collides with Unity Technologies game-engine plugins. Owner decision 2026-12-05. Match standalone topic only, never manifest filenames or protocol prefixes."
+    }
+  ]
+}

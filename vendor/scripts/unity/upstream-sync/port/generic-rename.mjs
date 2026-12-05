@@ -1,0 +1,550 @@
+// Generic Orca -> Unity rename: one deterministic mapping for paths and text, derived from the product
+// identity file, with the short exception list in generic-rename.json. sync.py merge applies it to the
+// base, Unity and upstream trees before the three-way merge (normalize), so all three are compared in
+// the Unity namespace and a mapping change re-baselines Unity's side too.
+//
+// CLI (stdin JSON -> stdout JSON):
+//   node generic-rename.mjs normalize   {repo, commits: {B, U, N}, selectors?: [path]}
+//   node generic-rename.mjs map         {files: [{path, bytes(base64)}]}
+//   node generic-rename.mjs apply       {repo, commit}            (renamed tree object of a commit)
+//   node generic-rename.mjs refresh-derived {repo, commit}        (integrity records only)
+//   node generic-rename.mjs inventory   {repo, commit}            (what mapping would leave)
+//   node generic-rename.mjs residual    {repo, commit}            (old names left in paths/text)
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { segments, textOf } from './generic-rename-lexer.mjs'
+import {
+  normalize,
+  applyToCommit,
+  inventory,
+  residualScan,
+  refreshDerivedOutputs
+} from './generic-rename-tree.mjs'
+
+const HERE = new URL('.', import.meta.url)
+const ROOT = new URL('../../../../', HERE)
+const sha = (b) => createHash('sha256').update(b).digest('hex')
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+
+/** Reviewed identity values of the upstream company's apps, from the sync rules (see the spec's key pattern). */
+export function serviceAppIdentities(spec) {
+  const config = spec.serviceAppIdentities
+  if (!config) {
+    return { keys: [], values: [], bytes: Buffer.alloc(0) }
+  }
+  const bytes = readFileSync(new URL(config.rules, HERE))
+  const files = JSON.parse(bytes).files
+  // App keys: those whose reviewed source identity has an app role (E-connector); their values in
+  // every locale stay as written, whatever key namespace account wording shares with them.
+  const roles = new Set(config.roles)
+  const keys = new Set()
+  for (const file of files) {
+    for (const entry of file.sourceIdentities ?? []) {
+      if (roles.has(entry.role)) {
+        keys.add(entry.key)
+      }
+    }
+  }
+  const values = new Set()
+  for (const file of files) {
+    for (const entry of [...(file.sourceIdentities ?? []), ...(file.catalogIdentities ?? [])]) {
+      if (keys.has(entry.key) && typeof entry.value === 'string') {
+        values.add(entry.value)
+      }
+    }
+  }
+  // Longest first, so a value never loses to a shorter one it contains.
+  return {
+    keys: [...keys].sort(),
+    values: [...values].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)),
+    bytes
+  }
+}
+
+export function loadGenericRename({
+  config = new URL('generic-rename.json', HERE),
+  identity
+} = {}) {
+  const configBytes = readFileSync(config)
+  const spec = JSON.parse(configBytes)
+  if (spec.schema !== 1) {
+    throw new Error(`generic-rename: unsupported schema ${spec.schema}`)
+  }
+  const identityBytes = readFileSync(identity ?? new URL(spec.identity, ROOT))
+  const id = JSON.parse(identityBytes)
+  // The upstream company's real apps (GitHub, Linear, Slack) keep their name in user-facing text: the
+  // exact values the sync rules review as their identities (rules.json source/catalog identities whose
+  // key is an app key) are exceptions. Upstream changing one makes the merge's identity check refuse.
+  const appIdentities = serviceAppIdentities(spec)
+  if (appIdentities.values.length) {
+    spec.tokenExceptions = [
+      ...spec.tokenExceptions,
+      {
+        id: 'service-app-identities',
+        // A whole string literal only: a short value never shields a longer string containing it.
+        pattern: `(?<=['"\`])(?:${appIdentities.values.map(escape).join('|')})(?=['"\`])`
+      }
+    ]
+  }
+  const up = spec.upstreamIdentity
+  // Two targets: identifier and brand forms follow the product name (Unity / unity / UNITY); names that
+  // can collide with other software (command, directories, executable, scheme) come from identity fields.
+  const name = id.name
+  const lower = name.toLowerCase()
+  const upper = id.envPrefix.replace(/_$/, '')
+  if (upper !== name.toUpperCase()) {
+    throw new Error('generic-rename: identity name and envPrefix disagree')
+  }
+  if (!/^[A-Z][a-z]+$/.test(up.name) || !/^[A-Z][a-z]+$/.test(name)) {
+    throw new Error('generic-rename: product names must be one capitalized word')
+  }
+  const old = { title: up.name, lower: up.name.toLowerCase(), upper: up.name.toUpperCase() }
+
+  // Explicit identity fields whose upstream shape is not the plain token (reverse-DNS ids).
+  const explicit = [[up.appId, id.appId]]
+  for (const [key, value] of Object.entries(up.bundleIds ?? {})) {
+    if (typeof id.bundleIds?.[key] !== 'string') {
+      throw new Error(`generic-rename: identity has no bundleIds.${key}`)
+    }
+    explicit.push([value, id.bundleIds[key]])
+  }
+  for (const [key, value] of Object.entries(up.mobile ?? {})) {
+    if (typeof id.mobile?.[key] !== 'string') {
+      throw new Error(`generic-rename: identity has no mobile.${key}`)
+    }
+    explicit.push([value, id.mobile[key]])
+  }
+  // Reviewed words that contain the token in the middle (a Markdown anchor slug such as
+  // frames-windoworca): mapped whole, as words.
+  for (const adaptation of spec.formatAdaptations ?? []) {
+    explicit.push([adaptation.from, adaptation.to, adaptation.standalone])
+  }
+  explicit.sort((a, b) => b[0].length - a[0].length || (a[0] < b[0] ? -1 : 1))
+
+  // The upstream repository -> this product's: its source repository (identity publicLinks.source) for
+  // code, issues and docs, and its releases repository (identity updateFeed) for release downloads and
+  // the releases API (stablyai/orca/releases...). Other repositories named with the old token
+  // (stablyai/orca-daily, stablyai/homebrew-orca, ...) keep their name under this product's owner.
+  // Citations of single upstream items are token exceptions above.
+  const [upOwner] = up.sourceRepo.split('/')
+  const sourceMatch = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/.exec(
+    id.publicLinks?.source ?? ''
+  )
+  const ownRepo = sourceMatch?.[1]
+  const releasesRepo = id.updateFeed?.repo ?? ownRepo
+  if (!ownRepo || !releasesRepo || releasesRepo.split('/')[0] !== ownRepo.split('/')[0]) {
+    throw new Error(
+      'generic-rename: identity needs publicLinks.source (a github.com repository) and an updateFeed.repo of the same owner'
+    )
+  }
+  const [ownOwner] = ownRepo.split('/')
+
+  const alternatives = []
+  const add = (group, source) => alternatives.push({ group, source })
+  spec.tokenExceptions.forEach((e, i) => add(`x${i}`, e.pattern))
+  // English article before the token: "an Orca" / "an orca://" read "a Unity" / "a weunity://" (both
+  // targets start with a consonant sound). Not before a token exception (it stays "an Orca GitHub app").
+  // A whole word only (Unicode-aware: Turkish "çalışan Orca" ends a word in "an"), and English text only:
+  // in another locale's catalog "an" is not the article (German "An Orca anpassen").
+  const exceptionAhead = spec.tokenExceptions.map((e) => `(?:${e.pattern})`).join('|')
+  const notException = exceptionAhead ? `(?!${exceptionAhead})` : ''
+  add(
+    'article',
+    `(?<![\\p{L}\\p{N}_])(?<art>[Aa])n (?=[\`'"]?${notException}(?:${old.lower}|${old.title})(?:d|ds|s)?(?![a-z]))`
+  )
+  explicit.forEach(([from, , standalone], i) =>
+    add(`i${i}`, `(?<![A-Za-z0-9_.-])${escape(from)}(?![A-Za-z0-9_${standalone ? '.:/' : ''}-])`)
+  )
+  // Upstream's own store listings and social account: this product's listing when the identity has one,
+  // otherwise this product's download page. Never another product's app.
+  const downloadPage = `https://github.com/${releasesRepo}/releases`
+  const channelTarget = {
+    appStore: id.mobile?.appStoreId
+      ? `https://apps.apple.com/app/id${id.mobile.appStoreId}`
+      : downloadPage,
+    googlePlay: id.mobile?.onGooglePlay
+      ? `https://play.google.com/store/apps/details?id=${id.mobile.androidPackage}`
+      : downloadPage,
+    social: id.publicLinks.social ?? id.publicLinks.source
+  }
+  const channels = Object.entries(up.channelLinks ?? {})
+  channels.forEach(([, pattern], i) => add(`s${i}`, pattern))
+  const compounds = Object.entries(spec.reviewedCompounds?.words ?? {})
+  compounds.forEach(([from], i) => add(`c${i}`, `(?<![A-Za-z0-9_])${escape(from)}(?![A-Za-z0-9_])`))
+  add(
+    'repo',
+    `(?<![A-Za-z0-9_.-])${escape(upOwner)}(?<sep>\\\\?/)(?<repoName>[A-Za-z0-9_.-]*?(?<![A-Za-z])(?:${old.lower}|${old.title}|${old.upper})[A-Za-z0-9_.-]*)(?:(?=(?<releases>\\\\?/releases\\b))|)`
+  )
+  // The upstream organization as a bare name (official plugin publisher and marketplace owner, plugin
+  // keys such as stablyai.orca-skills) is this product's organization. Not an npm scope (@stablyai/...)
+  // and not owner/repo of a repository without the token: those are the upstream company's own.
+  add('owner', `(?<![A-Za-z0-9_.@-])${escape(upOwner)}(?![A-Za-z0-9_/-])`)
+  add(
+    'domain',
+    `(?<![A-Za-z0-9_-])(?<sub>(?:(?:\\*|[A-Za-z0-9-]+)\\.)*)(?i:${up.serviceDomains.map(escape).join('|')})(?![A-Za-z0-9_-])`
+  )
+  // Identifier-word boundaries, decided once: only the three real case forms count. A lower-case token
+  // starts after a non-letter, a capitalized token is a camel-case word start, an upper-case token sits
+  // outside other capitals (so errorCategory / optionsOrCallback are other words). On the right, the token
+  // ends the word, continues in another case (camel/snake), or continues with a reviewed continuation
+  // (orcad, orcads, Orcas, expo.modules.orcamobilewebshell). Any other continuation (a new word such as
+  // orcatools) is NOT renamed: it stays a residual and normalize refuses until it is classified.
+  const continuation = (list) =>
+    list.length
+      ? `(?:${[...list]
+          .sort((a, b) => b.length - a.length)
+          .map(escape)
+          .join('|')})?`
+      : ''
+  const words = spec.reviewedContinuations
+  // A string or URL escape right before the token is a boundary too: \\norcad, \\borca, \\x1borca,
+  // \\u001borca, %2Forca (the letter ends the escape, it does not start a word).
+  const ESCAPED = String.raw`(?<=\\[A-Za-z]|\\x[0-9A-Fa-f]{2}|\\u[0-9A-Fa-f]{4}|\\u\{[0-9A-Fa-f]{1,6}\}|%[0-9A-Fa-f]{2}|\x1b\[[0-9;?]*[A-Za-z])`
+  // Identity-field forms of the lower-case token, before the generic identifier rule: the CLI command
+  // and its dev/ide forms as bare words (also path components: bin/orca), the URL scheme, the state
+  // directory (.orca, .orca-remote, .orca-wsl ...), the runtime metadata file and the executable name.
+  const BARE = `(?:(?<![A-Za-z0-9_.@-])|${ESCAPED})`
+  const END = '(?![A-Za-z0-9_.@-])'
+  const fieldTargets = {
+    scheme: id.urlScheme,
+    state: id.stateDirectory,
+    runtime: id.runtimeMetadataFile,
+    exe: id.executableName,
+    dev_wt: id.devWorktreeProfilesDirectory,
+    dev: id.devCommand,
+    ide: id.ideCommand,
+    command: id.command
+  }
+  add('f_runtime', `${BARE}${old.lower}-runtime\\.json${END}`)
+  add('f_scheme', `${BARE}${old.lower}(?=://)`)
+  // The state directory itself (.orca, also x.orca and .orca/...) and its reviewed hidden siblings
+  // (.orca-remote, .orca-wsl, .orca-relay-...). Any other .orca-<word> is an ordinary compound.
+  const stateCompounds = spec.stateDirectoryCompounds?.words ?? []
+  add(
+    'f_state',
+    `\\.${old.lower}(?=${stateCompounds.length ? `-(?:${stateCompounds.map(escape).join('|')})(?![A-Za-z0-9_])|` : ''}(?![A-Za-z0-9_-]))`
+  )
+  add(
+    'f_exe',
+    `(?<=MacOS/)${old.title}(?![A-Za-z0-9 ])|(?<![A-Za-z0-9_.\\- ])${old.title}(?=\\.exe\\b)`
+  )
+  add('f_dev_wt', `${BARE}${old.lower}-dev-wt${END}`)
+  add('f_dev', `${BARE}${old.lower}-dev${END}`)
+  add('f_ide', `${BARE}${old.lower}-ide${END}`)
+  // The bare word is the command form wherever it stands alone, also across a dot: `{ orca: x }`,
+  // `engines.orca`, `orca.host` and `bin/orca` must spell one name, or a member access and the object
+  // key it reads would disagree. Hyphen, underscore and @ compounds (orca-foo, orca_id) keep the
+  // identifier target; camelCase, continuations and the Title / UPPER forms keep the visible name.
+  add('f_command', `(?:(?<![A-Za-z0-9_@-])|${ESCAPED})${old.lower}(?![A-Za-z0-9_@-])`)
+  add('lower', `(?:(?<![A-Za-z])|${ESCAPED})${old.lower}(?=${continuation(words.lower)}(?![a-z]))`)
+  add('title', `(?:(?<![A-Z])|${ESCAPED})${old.title}(?=${continuation(words.title)}(?![a-z]))`)
+  add('upper', `(?:(?<![A-Z])|${ESCAPED})${old.upper}(?=${continuation(words.upper)}(?![A-Z]))`)
+  const pattern = new RegExp(alternatives.map((a) => `(?<${a.group}>${a.source})`).join('|'), 'gu')
+  const pathExceptions = spec.pathExceptions.map((e) => ({ ...e, re: new RegExp(e.pattern, 'u') }))
+  const tokenExceptions = spec.tokenExceptions.map((e) => ({
+    ...e,
+    re: new RegExp(e.pattern, 'gu')
+  }))
+  const domainTarget = id.serviceDomain
+
+  const replace = (match, ...rest) => {
+    const groups = rest.at(-1)
+    for (const a of alternatives) {
+      if (groups[a.group] === undefined) {
+        continue
+      }
+      if (a.group.startsWith('x')) {
+        return match
+      }
+      if (a.group === 'article') {
+        return englishText ? `${groups.art} ` : match
+      }
+      if (a.group.startsWith('f_')) {
+        return fieldTargets[a.group.slice(2)]
+      }
+      if (a.group.startsWith('s')) {
+        return channelTarget[channels[Number(a.group.slice(1))][0]]
+      }
+      if (a.group.startsWith('c')) {
+        return compounds[Number(a.group.slice(1))][1]
+      }
+      if (a.group.startsWith('i')) {
+        return explicit[Number(a.group.slice(1))][1]
+      }
+      if (a.group === 'repo') {
+        const [, upName] = up.sourceRepo.split('/')
+        if (groups.repoName === upName) {
+          // The upstream repository itself: its releases are this product's releases repository.
+          const [, ownName] = (groups.releases ? releasesRepo : ownRepo).split('/')
+          // The separator is kept as written: a regular expression spells it \\/.
+          return `${ownOwner}${groups.sep}${ownName}`
+        }
+        return `${ownOwner}${groups.sep}${mapIdentifier(groups.repoName)}`
+      }
+      if (a.group === 'owner') {
+        return ownOwner
+      }
+      if (a.group === 'domain') {
+        return `${groups.sub}${domainTarget}`
+      }
+      return a.group === 'lower' ? lower : a.group === 'title' ? name : upper
+    }
+    throw new Error('generic-rename: unmatched alternative')
+  }
+  // In a translation catalog, the values at the app keys are kept exactly in every locale (key-aware,
+  // so a locale's own wording or an upstream retranslation is never renamed to this product).
+  const CATALOG = /(?:^|\/)i18n\/(?:locales\/)?[^/]+\.json$/u
+  const catalogValue = (catalog, key) => {
+    if (Object.hasOwn(catalog, key)) {
+      return catalog[key]
+    }
+    let node = catalog
+    for (const segment of key.split('.')) {
+      node = node && typeof node === 'object' ? node[segment] : undefined
+    }
+    return node
+  }
+  const appSpans = (path, text) => {
+    if (!path || !appIdentities.keys.length || !CATALOG.test(path)) {
+      return []
+    }
+    let catalog
+    try {
+      catalog = JSON.parse(text)
+    } catch {
+      return []
+    }
+    const spans = new Set()
+    for (const key of appIdentities.keys) {
+      const value = catalogValue(catalog, key)
+      if (typeof value === 'string' && value.includes(old.title)) {
+        // The whole JSON string, quotes included: a short app value ("未安装 Orca") never shields a
+        // longer value that merely contains it.
+        spans.add(JSON.stringify(value))
+      }
+    }
+    return [...spans].sort((a, b) => b.length - a.length)
+  }
+  // Catalogs other than English hold other languages; source text and English catalogs are English.
+  const ENGLISH_CATALOG = /(?:^|\/)en(?:[-_][\w-]+)?\.json$/u
+  let englishText = true
+  // Translatable text names the product through the i18n placeholder (productNameContext), so the name
+  // follows the build (the dev build's own name) in every string, including strings upstream adds later:
+  // every value of a translation catalog, and in source the fallback literal that follows an i18n key
+  // literal (t('key', 'fallback')). The keys themselves, the app values, the named services and the
+  // command spelling stay as mapped.
+  const context = spec.productNameContext
+  const placeholder = context?.placeholder
+  const services = (context?.serviceNames ?? []).map(escape).join('|')
+  const productInText = new RegExp(
+    `${escape(name)}(?![\\w-]*\\.(?:app|exe)\\b)${services ? `(?! (?:${services})(?![A-Za-z0-9_]))` : ''}`,
+    'gu'
+  )
+  const wordmark = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(upper)}(?![\\p{L}\\p{N}_])`, 'gu')
+  const toPlaceholder = (literal) =>
+    literal.replace(productInText, placeholder).replace(wordmark, placeholder)
+  const SOURCE = new RegExp(`(?:${(context?.sourceExtensions ?? []).map(escape).join('|')})$`, 'u')
+  // Every JSON string in order (so a key is never misread as a value); a key is followed by a colon.
+  const JSON_STRING = /"(?:[^"\\]|\\.)*"(?<colon>\s*:)?/gu
+  // A fallback is the literal after an i18n key literal (t('key', 'text')), or the value of a fallback
+  // property (fallback: 'text', defaultValue_one: 'text', defaults="text").
+  const FALLBACK =
+    /(?<key>(['"`])[\w-]+(?:\.[\w-]+)+\2\s*,|(?<![\w$.])(?:fallback|defaultValue(?:_[a-z]+)?|defaults)\s*[:=])(?<sep>\s*)(?<text>'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)/gu
+  const inContext = (path, text) => {
+    if (!placeholder || !path) {
+      return text
+    }
+    if (CATALOG.test(path)) {
+      return text.replace(JSON_STRING, (...m) => (m.at(-1).colon ? m[0] : toPlaceholder(m[0])))
+    }
+    if (SOURCE.test(path)) {
+      return text.replace(FALLBACK, (...m) => {
+        const g = m.at(-1)
+        return `${g.key}${g.sep}${toPlaceholder(g.text)}`
+      })
+    }
+    return text
+  }
+  const mapText = (text, path) => {
+    englishText = !path || !CATALOG.test(path) || ENGLISH_CATALOG.test(path)
+    const spans = appSpans(path, text)
+    if (!spans.length) {
+      return inContext(path, text.replace(pattern, replace))
+    }
+    let protectedText = text
+    const holders = spans.map((span, i) => [`\u0001${i}\u0001`, span])
+    for (const [holder, span] of holders) {
+      protectedText = protectedText.split(span).join(holder)
+    }
+    let out = inContext(path, protectedText.replace(pattern, replace))
+    for (const [holder, span] of holders) {
+      out = out.split(holder).join(span)
+    }
+    return out
+  }
+  // Identifier forms only (repository and package names): the product name, never a command target.
+  const identifierPattern = new RegExp(
+    `(?<![A-Za-z])${old.lower}|(?<![A-Z])${old.title}|(?<![A-Z])${old.upper}`,
+    'g'
+  )
+  const mapIdentifier = (text) =>
+    text.replace(identifierPattern, (m) =>
+      m === old.lower ? lower : m === old.title ? name : upper
+    )
+  // A path exception either keeps a file byte-identical, or (mode "literals") keeps only what the file
+  // says about the other product: string, template-text and regex literal contents and comments. Its code
+  // (identifiers) and relative module specifiers follow the rename, so it stays wired to renamed modules.
+  const pathException = (path) => pathExceptions.find((e) => !e.mode && e.re.test(path))?.id ?? null
+  const literalException = (path) =>
+    pathExceptions.find((e) => e.mode === 'literals' && e.re.test(path))?.id ?? null
+  const mapPath = (path) => (pathException(path) || literalException(path) ? path : mapText(path))
+  const mapCode = (text) =>
+    segments(text)
+      .map((seg) => (seg.kind === 'literal' ? seg.text : mapText(seg.text)))
+      .join('')
+
+  const mapBytes = (path, bytes) => {
+    if (pathException(path)) {
+      return { bytes, changed: false, kind: 'excepted' }
+    }
+    // Text only when the whole content is NUL-free valid UTF-8 and the extension is
+    // not a known binary format; everything else is opaque and kept byte-identical (same blob hash).
+    const text = textOf(path, bytes)
+    if (text === null) {
+      return { bytes, changed: false, kind: 'opaque' }
+    }
+    const mapped = literalException(path) ? mapCode(text) : mapText(text, path)
+    if (mapped === text) {
+      return { bytes, changed: false, kind: 'utf8' }
+    }
+    return { bytes: Buffer.from(mapped, 'utf8'), changed: true, kind: 'utf8' }
+  }
+
+  // Residuals are found INDEPENDENTLY of the mapping regex: every case-insensitive occurrence of the old
+  // token in the output, minus exception spans and minus whole words on the reviewed incidental list
+  // (errorCategory, optionsOrCallback, ...). A token the mapper failed to see (escape-adjacent,
+  // unreviewed compound) is therefore always reported.
+  const incidental = new Set(spec.incidentalWords?.words ?? [])
+  const tokenRe = new RegExp(escape(old.lower), 'gi')
+  const residuals = (text, path) => {
+    const kept = []
+    let rest = text
+    for (const span of appSpans(path, text)) {
+      rest = rest.split(span).join(' '.repeat(span.length))
+      kept.push('service-app-identities')
+    }
+    for (const e of tokenExceptions) {
+      rest = rest.replace(e.re, (m) => {
+        kept.push(e.id)
+        return ' '.repeat(m.length)
+      })
+    }
+    const found = []
+    for (const m of rest.matchAll(tokenRe)) {
+      let a = m.index
+      let b = m.index + m[0].length
+      while (a > 0 && /[A-Za-z0-9_]/.test(rest[a - 1])) {
+        a--
+      }
+      while (b < rest.length && /[A-Za-z0-9_]/.test(rest[b])) {
+        b++
+      }
+      if (incidental.has(rest.slice(a, b))) {
+        continue
+      }
+      const start = Math.max(0, m.index - 24)
+      found.push({
+        index: m.index,
+        word: rest.slice(a, b),
+        context: text.slice(start, m.index + m[0].length + 24)
+      })
+    }
+    return { found, kept }
+  }
+
+  const version = sha(
+    JSON.stringify({
+      schema: spec.schema,
+      config: sha(configBytes),
+      identity: sha(identityBytes),
+      serviceAppIdentities: sha(appIdentities.values.join('\0')),
+      productNameContext: sha(JSON.stringify(spec.productNameContext ?? null)),
+      engine: sha(
+        Buffer.concat(
+          [
+            'generic-rename.mjs',
+            'generic-rename-lexer.mjs',
+            'generic-rename-tree.mjs',
+            'generated-artifacts.mjs',
+            'generated-artifacts.json',
+            'bundled-plugin-hashes.mjs',
+            'bundled-skill-hashes.mjs',
+            'lockfile-content-hashes.mjs'
+          ].map((f) => readFileSync(new URL(f, HERE)))
+        )
+      )
+    })
+  )
+  return {
+    version,
+    mapText,
+    mapCode,
+    mapPath,
+    mapBytes,
+    pathException,
+    literalException,
+    residuals,
+    spec,
+    identity: id
+  }
+}
+
+export { segments, textOf } from './generic-rename-lexer.mjs'
+export {
+  externalCandidates,
+  producedNames,
+  planPaths,
+  normalize,
+  applyToCommit,
+  inventory,
+  residualScan
+} from './generic-rename-tree.mjs'
+
+if (
+  process.argv[1] &&
+  new URL(import.meta.url).pathname === new URL(`file://${process.argv[1]}`).pathname
+) {
+  const command = process.argv[2]
+  const request = JSON.parse(readFileSync(0, 'utf8'))
+  const mapper = loadGenericRename()
+  let out
+  if (command === 'normalize') {
+    out = normalize(mapper, request.repo, request.commits, request.selectors ?? [], {
+      write: request.write !== false
+    })
+  } else if (command === 'map') {
+    out = {
+      version: mapper.version,
+      files: request.files.map((f) => ({
+        path: mapper.mapPath(f.path),
+        bytes: mapper.mapBytes(f.path, Buffer.from(f.bytes, 'base64')).bytes.toString('base64')
+      }))
+    }
+  } else if (command === 'apply') {
+    out = applyToCommit(mapper, request.repo, request.commit)
+  } else if (command === 'refresh-derived') {
+    out = refreshDerivedOutputs(request.repo, request.commit)
+  } else if (command === 'inventory') {
+    out = inventory(mapper, request.repo, request.commit)
+  } else if (command === 'residual') {
+    out = residualScan(mapper, request.repo, request.commit)
+  } else {
+    throw new Error(
+      'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
+    )
+  }
+  process.stdout.write(JSON.stringify(out))
+  if (out.status === 'refused') {
+    process.exitCode = 3
+  }
+}

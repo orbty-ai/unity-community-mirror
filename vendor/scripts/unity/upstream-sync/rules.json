@@ -1,0 +1,1894 @@
+{
+  "base": "ac446655d4e8932506623a2fc5d090e393488d8b",
+  "status": "proposal-not-approved",
+  "formatter": {
+    "version": "0.79.0",
+    "packageSha256": "918d5ffeedc82d4f01b71c14e4b71c0944e2592d09b236857e5daa35b29717e2",
+    "entrySha256": "ecab4e2f1bebaab1a3306620bee562ec16e8cb83dd5fb739b94a5aae3c9e34bd",
+    "configSha256": "3d59c0b27ff4f49cbebcdcf2e0beffcc9bbfe5394155d6774d5faea0c7b7b742"
+  },
+  "files": [
+    {
+      "path": "src/shared/unity/branding/product-identity.json",
+      "sha256": "f67ccbb123058ce2ea93d31257df001a8b39317c32c6fcc77811c47d3c5e9eec",
+      "replacements": [
+        {
+          "before": "\"com.forge.unity.helper\"",
+          "after": "\"forge.unity.helper\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.dev\"",
+          "after": "\"forge.unity.dev\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.dev.helper\"",
+          "after": "\"forge.unity.dev.helper\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.local\"",
+          "after": "\"forge.unity.local\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.local.helper\"",
+          "after": "\"forge.unity.local.helper\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.computer-use\"",
+          "after": "\"forge.unity.computer-use\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "\"com.forge.unity.terminal-host\"",
+          "after": "\"forge.unity.terminal-host\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "  \"updateFeed\": null,",
+          "after": "  \"updateFeed\": null,\n  \"publicLinks\": { \"website\": null, \"source\": null, \"social\": null },",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/unity/branding/product-identity.ts",
+      "sha256": "6bfd0a905602d6da44c5c53c2f0078692ac7cd87ff5948e272c5f928c0a8b549",
+      "replacements": [
+        {
+          "before": "export const PRODUCT_IDENTITY = identity",
+          "after": "export const PRODUCT_IDENTITY = identity\nexport const PRODUCT_PUBLIC_LINKS: Readonly<Record<'website' | 'source' | 'social', string | null>> = identity.publicLinks",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/onboarding/landing/landing-layout.tsx",
+      "sha256": "72d0a07d78e1bfe48152a54cac0588d40d8382c283166da92f4dc01fbb8e7c94",
+      "replacements": [
+        {
+          "before": "resources/logo.svg'",
+          "after": "resources/unity/icon-source/unity-mark.svg'",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/onboarding/OnboardingFlow.tsx",
+      "sha256": "8f76eb83eb7f6d06f5516e40c1ea64f2a348a40af8d46b71560e436eee349549",
+      "replacements": [
+        {
+          "before": "resources/logo.svg'",
+          "after": "resources/unity/icon-source/unity-mark-mono.svg'",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/main/tray/system-tray.ts",
+      "sha256": "77322dd74be59daff78943b484edca57fe91817cd6ef91c20123c166a5b99d64",
+      "replacements": [
+        {
+          "before": "import { Menu, Tray,",
+          "after": "import { PRODUCT_NAME, PRODUCT_DEV_DISPLAY_NAME } from '../../shared/unity/branding/product-identity'\nimport { Menu, Tray,",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "return 'Orca'",
+          "after": "return PRODUCT_NAME",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'",
+          "after": "return devIndicator.label ? `${PRODUCT_DEV_DISPLAY_NAME} (${devIndicator.label})` : PRODUCT_DEV_DISPLAY_NAME",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/settings/about-screen.tsx",
+      "sha256": "5a3882c19996e8a13f3097ad3ca3b8b3ea15254ffac89b92e17d6fc963c72df6",
+      "replacements": [
+        {
+          "before": "import { useState }",
+          "after": "import { PRODUCT_NAME, PRODUCT_PUBLIC_LINKS } from '../../../src/shared/unity/branding/product-identity'\nimport { useState }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "<Text style={styles.brandName}>Orca</Text>",
+          "after": "<Text style={styles.brandName}>{PRODUCT_NAME}</Text>",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "import { View, Text } from 'react-native'",
+          "after": "import { View, Text, Image } from 'react-native'",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "import { OrcaLogo } from '../components/icons/OrcaLogo'\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "<OrcaLogo size={28} />",
+          "after": "<Image source={require('../../../resources/unity/icon.png')} style={{ width: 28, height: 28 }} />",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "const openLink = (url: string) => {",
+          "after": "const openLink = (url: string | null) => {\n    if (!url) return",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "      <SettingsSection first separatorInset={LIST_LEADING_INSET}>",
+          "after": "      {(PRODUCT_PUBLIC_LINKS.website || PRODUCT_PUBLIC_LINKS.source || PRODUCT_PUBLIC_LINKS.social) && <SettingsSection first separatorInset={LIST_LEADING_INSET}>",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "      </SettingsSection>",
+          "after": "      </SettingsSection>}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "        <ListRow\n          key=\"website\"",
+          "after": "        {PRODUCT_PUBLIC_LINKS.website && <ListRow\n          key=\"website\"",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "title=\"orca.dev\"",
+          "after": "title={PRODUCT_PUBLIC_LINKS.website}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "onPress={() => openLink('https://orca.dev')}\n        />",
+          "after": "onPress={() => openLink(PRODUCT_PUBLIC_LINKS.website)}\n        />}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "        <ListRow\n          key=\"source\"",
+          "after": "        {PRODUCT_PUBLIC_LINKS.source && <ListRow\n          key=\"source\"",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "title=\"stablyai/orca\"",
+          "after": "title={PRODUCT_PUBLIC_LINKS.source}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "onPress={() => openLink('https://github.com/stablyai/orca')}\n        />",
+          "after": "onPress={() => openLink(PRODUCT_PUBLIC_LINKS.source)}\n        />}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "        <ListRow\n          key=\"social\"",
+          "after": "        {PRODUCT_PUBLIC_LINKS.social && <ListRow\n          key=\"social\"",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "title=\"@orca_build\"",
+          "after": "title={PRODUCT_PUBLIC_LINKS.social}",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "onPress={() => openLink('https://x.com/orca_build')}\n        />",
+          "after": "onPress={() => openLink(PRODUCT_PUBLIC_LINKS.social)}\n        />}",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ],
+      "finalAdapter": {
+        "beforeSha256": "899f0966a5dae77a014a29b2fcca1c46a1567187b8133cf80c0a20978aa01910",
+        "after": "import {\n  PRODUCT_NAME,\n  PRODUCT_PUBLIC_LINKS\n} from '../../../src/shared/unity/branding/product-identity'\nimport { useState } from 'react'\nimport { View, Text, Image } from 'react-native'\nimport { Globe } from 'lucide-react-native'\nimport Svg, { Path } from 'react-native-svg'\nimport { LIST_LEADING_INSET, ListRow } from '../components/list/ListGroup'\nimport { useMobileTranslation } from '../i18n/use-mobile-translation'\nimport { colors, spacing, typography } from '../theme/mobile-theme'\nimport { themedStyleSheet } from '../theme/themed-styles'\nimport { useMobileColorScheme } from '../theme/use-mobile-color-scheme'\nimport { SettingsScreen, SettingsSection } from './settings-screen-frame'\n\nfunction GithubIcon({ size = 16, color = colors.textSecondary }) {\n  useMobileColorScheme()\n  return (\n    <Svg width={size} height={size} viewBox=\"0 0 24 24\" fill={color}>\n      <Path d=\"M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z\" />\n    </Svg>\n  )\n}\n\nfunction XIcon({ size = 16, color = colors.textSecondary }) {\n  useMobileColorScheme()\n  return (\n    <Svg width={size} height={size} viewBox=\"0 0 24 24\" fill={color}>\n      <Path d=\"M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z\" />\n    </Svg>\n  )\n}\n\nexport default function AboutScreen({\n  onBack,\n  openExternal,\n  versionLabel\n}: {\n  onBack: () => void\n  openExternal: (url: string) => Promise<unknown>\n  versionLabel: string\n}) {\n  const t = useMobileTranslation()\n  useMobileColorScheme()\n  const [error, setError] = useState(false)\n  const openLink = (url: string | null) => {\n    if (!url) {\n      return\n    }\n    setError(false)\n    void openExternal(url).catch(() => setError(true))\n  }\n\n  return (\n    <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>\n      <View style={styles.brand}>\n        <Image\n          source={require('../../../resources/unity/icon.png')}\n          style={{ width: 28, height: 28 }}\n        />\n        <Text style={styles.brandName}>{PRODUCT_NAME}</Text>\n        <Text style={styles.brandSub}>\n          {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}\n        </Text>\n      </View>\n\n      {(PRODUCT_PUBLIC_LINKS.website ||\n        PRODUCT_PUBLIC_LINKS.source ||\n        PRODUCT_PUBLIC_LINKS.social) && (\n        <SettingsSection first separatorInset={LIST_LEADING_INSET}>\n          {PRODUCT_PUBLIC_LINKS.website && (\n            <ListRow\n              key=\"website\"\n              title={PRODUCT_PUBLIC_LINKS.website}\n              leading={<Globe size={18} color={colors.textSecondary} />}\n              accessibilityLabel={t('settings.aboutScreen.website', '{{productName}} website')}\n              onPress={() => openLink(PRODUCT_PUBLIC_LINKS.website)}\n            />\n          )}\n          {PRODUCT_PUBLIC_LINKS.source && (\n            <ListRow\n              key=\"source\"\n              title={PRODUCT_PUBLIC_LINKS.source}\n              leading={<GithubIcon size={18} />}\n              accessibilityLabel={t(\n                'settings.aboutScreen.sourceCode',\n                '{{productName}} source code'\n              )}\n              onPress={() => openLink(PRODUCT_PUBLIC_LINKS.source)}\n            />\n          )}\n          {PRODUCT_PUBLIC_LINKS.social && (\n            <ListRow\n              key=\"social\"\n              title={PRODUCT_PUBLIC_LINKS.social}\n              leading={<XIcon size={18} />}\n              accessibilityLabel={t('settings.aboutScreen.socialProfile', '{{productName}} on X')}\n              onPress={() => openLink(PRODUCT_PUBLIC_LINKS.social)}\n            />\n          )}\n        </SettingsSection>\n      )}\n\n      <Text style={styles.versionText}>{versionLabel}</Text>\n      {error && (\n        <Text accessibilityRole=\"alert\" style={styles.errorText}>\n          {t('settings.aboutScreen.openLinkFailed', 'Could not open the link. Try again.')}\n        </Text>\n      )}\n    </SettingsScreen>\n  )\n}\n\nconst styles = themedStyleSheet(() => ({\n  brand: {\n    alignItems: 'center',\n    paddingVertical: spacing.xl\n  },\n  brandName: {\n    fontSize: 22,\n    fontWeight: '800',\n    color: colors.textPrimary,\n    marginTop: spacing.sm\n  },\n  brandSub: {\n    fontSize: 13,\n    color: colors.textMuted,\n    marginTop: spacing.xs\n  },\n  versionText: {\n    marginTop: spacing.lg,\n    textAlign: 'center',\n    fontSize: typography.metaSize,\n    color: colors.textMuted\n  },\n  errorText: {\n    marginTop: spacing.sm,\n    textAlign: 'center',\n    fontSize: typography.metaSize,\n    color: colors.statusRed\n  }\n}))\n",
+        "reason": "reviewed lint curly/prefer-template fixes after semantic transformation"
+      }
+    },
+    {
+      "path": "mobile/metro.config.js",
+      "sha256": "cdde3ccbb547428cddf7693bbc8d82acd4fbaf294f0e13d34f65e2e98f3cbe64",
+      "replacements": [
+        {
+          "before": "...(config.watchFolders ?? []), sharedRoot",
+          "after": "...(config.watchFolders ?? []), sharedRoot, path.resolve(projectRoot, '..', 'resources', 'unity')",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/i18n/orca-i18n-instance.ts",
+      "sha256": "4ff538b0a49ff0ba80a3580c8f867369983ad68c2135fdb9c658f85f4310f89c",
+      "replacements": [
+        {
+          "before": "import i18next",
+          "after": "import { PRODUCT_NAME } from '../unity/branding/product-identity'\nimport i18next",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "interpolation: { escapeValue: false }",
+          "after": "interpolation: { escapeValue: false, defaultVariables: { productName: PRODUCT_NAME } }",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/i18n/mobile-i18n.ts",
+      "sha256": "df9f35d8e5fbd14a863f5eee3ab4b32443840b987f22c71f99ffa9ab2fb80df9",
+      "replacements": [
+        {
+          "before": "import i18next",
+          "after": "import { PRODUCT_NAME } from '../../../src/shared/unity/branding/product-identity'\nimport i18next",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "interpolation: { escapeValue: false }",
+          "after": "interpolation: { escapeValue: false, defaultVariables: { productName: PRODUCT_NAME } }",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/i18n/locales/de.json",
+      "sha256": "e0b0f262211f5091749a0283d856a762d0bcdb31f0d69f7f21e1f328b6b4481a",
+      "replacements": [],
+      "jsonKeys": [
+        {
+          "key": "bots.new.wslSetup.installing",
+          "before": "Orcas Server wird in ~/.orca-remote installiert",
+          "after": "Der Server von {{productName}} wird in ~/.unity-remote installiert",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/i18n/locales/en.json",
+      "sha256": "eeabd763ae41a41ca34da28e38f696d9f1231cae6e65500be9ff5a205bf9a590",
+      "replacements": [],
+      "jsonAdditions": [
+        {
+          "key": "web.server.defaultName",
+          "after": "{{productName}} Server"
+        },
+        {
+          "key": "web.pairing.invalidInput",
+          "after": "Enter a valid {{productName}} pairing URL or pairing code."
+        },
+        {
+          "key": "web.pairing.mixedContent",
+          "after": "This HTTPS page cannot connect to a plain ws:// {{productName}} server. Open the web client over HTTP or pair with a wss:// endpoint."
+        },
+        {
+          "key": "workspace.branchChoice.hostUpdateRequired",
+          "after": "Update {{productName}} on the workspace host to reuse a branch or explicitly create a separate branch."
+        }
+      ],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "The Orca app is not on any of your repositories yet.",
+          "rejectedValue": "The {{productName}} app is not on any of your repositories yet."
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "An owner of the organization has been asked to approve the Orca app.",
+          "rejectedValue": "An owner of the organization has been asked to approve the {{productName}} app."
+        },
+        {
+          "key": "bots.github.connection.notInstalled",
+          "value": "Signed in as @{{login}}. Install the Orca app on the repositories it may work in.",
+          "rejectedValue": "Signed in as @{{login}}. Install the {{productName}} app on the repositories it may work in."
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
+          "rejectedValue": "People can no longer ask it on GitHub, and its GitHub people are cleared. The {{productName}} app stays installed."
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "rejectedValue": "Stuck on a Linear page that says “Could not find OAuth client”? {{productName}}’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public."
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+          "rejectedValue": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. {{productName}} stays installed there."
+        },
+        {
+          "key": "bots.linear.howToAsk",
+          "value": "Mention <code>@Orca {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>.",
+          "rejectedValue": "Mention <code>@{{productName}} {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>."
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "rejectedValue": "{{productName}} is not installed in {{workspace}} yet. A Linear admin installs it once for everyone."
+        },
+        {
+          "key": "bots.linear.setup.noInstallYet",
+          "value": "Orca isn’t installed there yet.",
+          "rejectedValue": "{{productName}} isn’t installed there yet."
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/i18n/locales/ko.json",
+      "sha256": "008ebd416151422af58d48f5e85d5f3fb973eb7406b37021f7dd43fc3aaf09cd",
+      "replacements": [],
+      "jsonKeys": [
+        {
+          "key": "auto.components.terminal.pane.TerminalErrorToast.42b283ecfc",
+          "before": "호스트가 저장된 세션을 확인할 수 없기 때문에 Orca가 이 터미널을 안전하게 다시 연결할 수 없습니다. 오르카는 저장된 세션을 변경하지 않고 그대로 두었습니다. 지금 다시 연결을 시도하려면 재시도를 클릭하세요. 그래도 다시 연결할 수 없으면 새 터미널을 엽니다.",
+          "after": "호스트가 저장된 세션을 확인할 수 없기 때문에 {{productName}}가 이 터미널을 안전하게 다시 연결할 수 없습니다. {{productName}}는 저장된 세션을 변경하지 않고 그대로 두었습니다. 지금 다시 연결을 시도하려면 재시도를 클릭하세요. 그래도 다시 연결할 수 없으면 새 터미널을 엽니다."
+        },
+        {
+          "key": "auto.components.settings.SshTargetForm.allowRemoteCliControlHelp",
+          "before": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 orca 명령은 이 호스트의 작업 공간에서만, 연결되어 있는 동안에만 이 데스크톱의 Orca 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 Orca가 시작한 터미널에서 orca 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다.",
+          "after": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 unity 명령은 이 호스트의 워크스페이스에서만, 연결되어 있는 동안에만 이 데스크톱의 {{productName}} 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 {{productName}}가 시작한 터미널에서 unity 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다.",
+          "cliEnvIdentity": true,
+          "variants": [
+            {
+              "before": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 orca 명령은 이 호스트의 워크스페이스에서만, 연결되어 있는 동안에만 이 데스크톱의 Orca 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 Orca가 시작한 터미널에서 orca 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다.",
+              "after": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 unity 명령은 이 호스트의 워크스페이스에서만, 연결되어 있는 동안에만 이 데스크톱의 {{productName}} 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 {{productName}}가 시작한 터미널에서 unity 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/i18n/locales/tr.json",
+      "sha256": "940aaa46f3a444f5708764600a0d61acebdf031658adf5d0021ada580fded6f9",
+      "replacements": [],
+      "jsonKeys": [
+        {
+          "key": "components.native-chat.explicitChatWorkspaceAccess",
+          "before": "Orca'nın bu çalışma alanı klasörünü açma izni yok. Klasörün izinlerini kontrol edip yeniden deneyin.",
+          "after": "{{productName}} uygulamasının bu çalışma alanı klasörünü açma izni yok. Klasörün izinlerini kontrol edip yeniden deneyin.",
+          "optional": true,
+          "since": "b1637c85|16dc39cf"
+        },
+        {
+          "key": "auto.components.StarNagCard.5f6df21046",
+          "before": "Orca'yı beğendiniz mi?",
+          "after": "{{productName}} uygulamasını beğendiniz mi?"
+        },
+        {
+          "key": "auto.components.settings.PluginConsentDialog.declarativeWarning",
+          "before": "Bu eklenti yalnızca doğrulanmış içerik sağlar. Arka plan işçisi çalıştırmaz veya Orca'nın API'sine erişim almaz.",
+          "after": "Bu eklenti yalnızca doğrulanmış içerik sağlar. Arka plan işçisi çalıştırmaz veya {{productName}} uygulamasının API'sine erişim almaz."
+        },
+        {
+          "key": "auto.components.settings.PluginInstallDialog.description",
+          "before": "Yükleme, eklentiyi Orca'ya kopyalar ve incelenmesi için izinlerini gösterir. Siz etkinleştirene kadar hiçbir eklenti kodu çalışmaz.",
+          "after": "Yükleme, eklentiyi {{productName}} uygulamasına kopyalar ve incelenmesi için izinlerini gösterir. Siz etkinleştirene kadar hiçbir eklenti kodu çalışmaz."
+        },
+        {
+          "key": "auto.components.settings.orcaAccount.artifactsDescription",
+          "before": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Orca'dan yönetin.",
+          "after": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı {{productName}} uygulamasından yönetin."
+        },
+        {
+          "key": "auto.components.settings.orcaAccount.reportingDisclosure",
+          "before": "Cihazlar görünümü; Orca sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, Orca'nın yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir.",
+          "after": "Cihazlar görünümü; {{productName}} sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, {{productName}} uygulamasının yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir."
+        },
+        {
+          "key": "auto.components.star.nag.StarNagToastHost.body",
+          "before": "Orca'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
+          "after": "{{productName}} uygulamasını şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur."
+        },
+        {
+          "key": "bots.groups.attachmentsHostTooOld",
+          "before": "Grup sohbetlerine dosya ekleyebilmek için {{host}} üzerindeki Orca’yı güncelleyin.",
+          "after": "Grup sohbetlerine dosya ekleyebilmek için {{host}} üzerindeki {{productName}} uygulamasını güncelleyin."
+        },
+        {
+          "key": "bots.host.signIn.unconfigured",
+          "before": "{{host}} üzerindeki Orca, Orca Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya Orca'nın yayın sürümünü yükleyin.",
+          "after": "{{host}} üzerindeki {{productName}}, Orca Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya {{productName}} uygulamasının yayın sürümünü yükleyin."
+        },
+        {
+          "key": "chats.delete.updateHost",
+          "before": "Sohbetleri silmek için {{host}} üzerindeki Orca'yı güncelleyin",
+          "after": "Sohbetleri silmek için {{host}} üzerindeki {{productName}} uygulamasını güncelleyin"
+        },
+        {
+          "key": "auto.components.settings.PluginConsentDialog.capability.historyRead",
+          "before": "Bu bilgisayarda Orca'nın desteklediği kodlama ajanlarının geçmiş dosyalarından geçmiş ajan oturumlarınızın listesini okur; Windows'ta çalışan WSL dağıtımları buna dahildir (SSH veya diğer makineler, Antigravity IDE konuşmaları ve alt ajan dökümleri dahil değildir): her oturumun başlığı (çoğunlukla ilk iletinin başlangıcı), ajanı, çalışma alanı, branch'i, zamanları ve ileti ile token sayıları; konuşmanın kendisini hiçbir zaman okumaz",
+          "after": "Bu bilgisayarda {{productName}} uygulamasının desteklediği kodlama ajanlarının geçmiş dosyalarından geçmiş ajan oturumlarınızın listesini okur; Windows'ta çalışan WSL dağıtımları buna dahildir (SSH veya diğer makineler, Antigravity IDE konuşmaları ve alt ajan dökümleri dahil değildir): her oturumun başlığı (çoğunlukla ilk iletinin başlangıcı), ajanı, çalışma alanı, branch'i, zamanları ve ileti ile token sayıları; konuşmanın kendisini hiçbir zaman okumaz",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "auto.components.settings.managedServers.outcome.snapshotSpace",
+          "before": "Tamamlanamadı: bu ana makinede Orca'nın güncellemeden önce aldığı kopya için yer yok. Ana makinede yer açın, ardından yeniden deneyin.",
+          "after": "Tamamlanamadı: bu ana makinede {{productName}} uygulamasının güncellemeden önce aldığı kopya için yer yok. Ana makinede yer açın, ardından yeniden deneyin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "auto.components.settings.managedServers.outcome.policyRefused",
+          "before": "Tamamlanamadı: Orca bu derlemeyi bu ana makinede etkinleştirmeyecek. Ana makineyi kontrol edip yeniden güncelleyin ya da onu en son daha yeni bir Orca sürümü çalıştırdıysa önce Orca'yı güncelleyin.",
+          "after": "Tamamlanamadı: {{productName}} bu derlemeyi bu ana makinede etkinleştirmeyecek. Ana makineyi kontrol edip yeniden güncelleyin ya da onu en son daha yeni bir {{productName}} sürümü çalıştırdıysa önce {{productName}} uygulamasını güncelleyin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "auto.components.settings.managedServers.outcome.hostNewer",
+          "before": "Tamamlanamadı: bu ana makinedeki sunucuyu en son daha yeni bir Orca sürümü çalıştırdı. Orca'yı güncelleyin, ardından yeniden deneyin.",
+          "after": "Tamamlanamadı: bu ana makinedeki sunucuyu en son daha yeni bir {{productName}} sürümü çalıştırdı. {{productName}} uygulamasını güncelleyin, ardından yeniden deneyin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "bots.groups.renameThreadNeedsHostUpdate",
+          "before": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Orca'yı güncelleyin.",
+          "after": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki {{productName}} uygulamasını güncelleyin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        }
+      ],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "Orca uygulaması henüz hiçbir repository'nizde kurulu değil.",
+          "rejectedValue": "{{productName}} uygulaması henüz hiçbir repository'nizde kurulu değil."
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "Kuruluş sahiplerinden birine Orca uygulaması için onay isteği gönderildi.",
+          "rejectedValue": "Kuruluş sahiplerinden birine {{productName}} uygulaması için onay isteği gönderildi."
+        },
+        {
+          "key": "bots.github.connection.notInstalled",
+          "value": "@{{login}} olarak oturum açtınız. Orca uygulamasını çalışmasına izin verdiğiniz repository'lere kurun.",
+          "rejectedValue": "@{{login}} olarak oturum açtınız. {{productName}} uygulamasını çalışmasına izin verdiğiniz repository'lere kurun."
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. Orca uygulaması kurulu kalır.",
+          "rejectedValue": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. {{productName}} uygulaması kurulu kalır."
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? Orca’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli.",
+          "rejectedValue": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? {{productName}}’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli."
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. Orca bu çalışma alanında kurulu kalır.",
+          "rejectedValue": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. {{productName}} bu çalışma alanında kurulu kalır."
+        },
+        {
+          "key": "bots.linear.howToAsk",
+          "value": "Bir sorunda <code>@Orca {{handle}}</code> yazarak bottan bahsedin veya <code>bot:{{handle}}</code> etiketini ekleyin.",
+          "rejectedValue": "Bir sorunda <code>@{{productName}} {{handle}}</code> yazarak bottan bahsedin veya <code>bot:{{handle}}</code> etiketini ekleyin."
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin Orca’yı herkes için bir kez kurması yeterlidir.",
+          "rejectedValue": "{{productName}} henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin {{productName}}’yı herkes için bir kez kurması yeterlidir."
+        },
+        {
+          "key": "bots.linear.setup.noInstallYet",
+          "value": "Orca o çalışma alanında henüz kurulu değil.",
+          "rejectedValue": "{{productName}} o çalışma alanında henüz kurulu değil."
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca kurulu değil",
+          "rejectedValue": "{{productName}} kurulu değil"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca kurulu değil",
+          "rejectedValue": "{{productName}} kurulu değil"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/i18n/locales/zh.json",
+      "sha256": "f8a9d853331d89a2451192ae8651198e4799df055670e85023f5dd84a06fef4b",
+      "replacements": [],
+      "jsonKeys": [
+        {
+          "key": "auto.components.settings.SshTargetForm.allowRemoteCliControlHelp",
+          "before": "新主机默认开启。此主机上的智能体和 orca 命令可以打开、读取和使用此桌面上的 Orca 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Orca 启动的终端也需要开启此项才能运行 orca 编排命令。它无法读取你的文件、剪贴板或 Cookie。",
+          "after": "新主机默认开启。此主机上的智能体和 unity 命令可以打开、读取和使用此桌面上的 {{productName}} 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 {{productName}} 启动的终端也需要开启此项才能运行 unity 编排命令。它无法读取你的文件、剪贴板或 Cookie",
+          "cliEnvIdentity": true,
+          "variants": [
+            {
+              "before": "新主机默认开启。此主机上的智能体和 orca 命令可以打开、读取和使用此桌面上的 Orca 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Orca 启动的终端也需要开启此项才能运行 orca 编排命令。它无法读取你的文件、剪贴板或 Cookie",
+              "after": "新主机默认开启。此主机上的智能体和 unity 命令可以打开、读取和使用此桌面上的 {{productName}} 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 {{productName}} 启动的终端也需要开启此项才能运行 unity 编排命令。它无法读取你的文件、剪贴板或 Cookie"
+            }
+          ]
+        }
+      ],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "Orca 应用尚未安装在你的任何仓库上",
+          "rejectedValue": "{{productName}} 应用尚未安装在你的任何仓库上"
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "已请求组织所有者批准 Orca 应用",
+          "rejectedValue": "已请求组织所有者批准 {{productName}} 应用"
+        },
+        {
+          "key": "bots.github.connection.notInstalled",
+          "value": "已以 @{{login}} 身份登录。请在允许它工作的仓库上安装 Orca 应用",
+          "rejectedValue": "已以 @{{login}} 身份登录。请在允许它工作的仓库上安装 {{productName}} 应用"
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。Orca 应用不会被卸载",
+          "rejectedValue": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。{{productName}} 应用不会被卸载"
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "卡在显示“Could not find OAuth client”的 Linear 页面上？Orca 的 Linear 应用尚未向此工作区开放。拥有该应用的工作区的管理员必须将其设为公开",
+          "rejectedValue": "卡在显示“Could not find OAuth client”的 Linear 页面上？{{productName}} 的 Linear 应用尚未向此工作区开放。拥有该应用的工作区的管理员必须将其设为公开"
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "{{workspace}} 中的人将无法再把议题交给它，它的 Linear 人员名单也会被清空。Orca 不会从该工作区卸载",
+          "rejectedValue": "{{workspace}} 中的人将无法再把议题交给它，它的 Linear 人员名单也会被清空。{{productName}} 不会从该工作区卸载"
+        },
+        {
+          "key": "bots.linear.howToAsk",
+          "value": "在议题中提及 <code>@Orca {{handle}}</code>，或添加标签 <code>bot:{{handle}}</code>",
+          "rejectedValue": "在议题中提及 <code>@{{productName}} {{handle}}</code>，或添加标签 <code>bot:{{handle}}</code>"
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca 尚未安装到 {{workspace}}。Linear 管理员只需为所有人安装一次",
+          "rejectedValue": "{{productName}} 尚未安装到 {{workspace}}。Linear 管理员只需为所有人安装一次"
+        },
+        {
+          "key": "bots.linear.setup.noInstallYet",
+          "value": "Orca 尚未安装到该工作区",
+          "rejectedValue": "{{productName}} 尚未安装到该工作区"
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "未安装 Orca",
+          "rejectedValue": "未安装 {{productName}}"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "未安装 Orca",
+          "rejectedValue": "未安装 {{productName}}"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/i18n/locales/en.json",
+      "sha256": "63653d3c50c881090f6971c492442f62ee580ade26a20f61a42f67d901e59e81",
+      "replacements": [],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "The Orca app is not on any of your repositories yet.",
+          "rejectedValue": "The {{productName}} app is not on any of your repositories yet."
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "An owner of the organization has been asked to approve the Orca app.",
+          "rejectedValue": "An owner of the organization has been asked to approve the {{productName}} app."
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
+          "rejectedValue": "People can no longer ask it on GitHub, and its GitHub people are cleared. The {{productName}} app stays installed."
+        },
+        {
+          "key": "bots.github.setup.install",
+          "value": "Install the Orca app",
+          "rejectedValue": "Install the {{productName}} app"
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "rejectedValue": "Stuck on a Linear page that says “Could not find OAuth client”? {{productName}}’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public."
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+          "rejectedValue": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. {{productName}} stays installed there."
+        },
+        {
+          "key": "bots.linear.howToAskPlain",
+          "value": "Mention @Orca {{handle}} on an issue, or add the label bot:{{handle}}.",
+          "rejectedValue": "Mention @{{productName}} {{handle}} on an issue, or add the label bot:{{handle}}."
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "rejectedValue": "{{productName}} is not installed in {{workspace}} yet. A Linear admin installs it once for everyone."
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/i18n/locales/ru.json",
+      "sha256": "975f646aa53e5442bdbc4999ce10a4f9b4af8dcbe25690b94a3e813327d0afba",
+      "replacements": [],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "Приложение Orca пока не установлено ни в одном из ваших репозиториев.",
+          "rejectedValue": "Приложение {{productName}} пока не установлено ни в одном из ваших репозиториев."
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "Владельца организации попросили одобрить приложение Orca.",
+          "rejectedValue": "Владельца организации попросили одобрить приложение {{productName}}."
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "К нему больше нельзя будет обращаться в GitHub, а его список людей GitHub очистится. Приложение Orca останется установленным.",
+          "rejectedValue": "К нему больше нельзя будет обращаться в GitHub, а его список людей GitHub очистится. Приложение {{productName}} останется установленным."
+        },
+        {
+          "key": "bots.github.setup.install",
+          "value": "Установить приложение Orca",
+          "rejectedValue": "Установить приложение {{productName}}"
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Застряли на странице Linear с текстом «Could not find OAuth client»? Приложение Linear от Orca ещё не открыто для этого рабочего пространства. Администратор рабочего пространства, которому принадлежит приложение, должен сделать его публичным.",
+          "rejectedValue": "Застряли на странице Linear с текстом «Could not find OAuth client»? Приложение Linear от {{productName}} ещё не открыто для этого рабочего пространства. Администратор рабочего пространства, которому принадлежит приложение, должен сделать его публичным."
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "Люди в {{workspace}} больше не смогут передавать ему задачи, а его список людей Linear очистится. Orca останется там установленной.",
+          "rejectedValue": "Люди в {{workspace}} больше не смогут передавать ему задачи, а его список людей Linear очистится. {{productName}} останется там установленной."
+        },
+        {
+          "key": "bots.linear.howToAskPlain",
+          "value": "Упомяните @Orca {{handle}} в задаче или добавьте метку bot:{{handle}}.",
+          "rejectedValue": "Упомяните @{{productName}} {{handle}} в задаче или добавьте метку bot:{{handle}}."
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca ещё не установлена в {{workspace}}. Администратор Linear устанавливает её один раз для всех.",
+          "rejectedValue": "{{productName}} ещё не установлена в {{workspace}}. Администратор Linear устанавливает её один раз для всех."
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca не установлена",
+          "rejectedValue": "{{productName}} не установлена"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca не установлена",
+          "rejectedValue": "{{productName}} не установлена"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/i18n/locales/tr.json",
+      "sha256": "0c6c921bc67b82fb7e5bec8f5e3f6a5bd217e35eb616837f0f2f54be3e5c1db2",
+      "replacements": [],
+      "jsonKeys": [
+        {
+          "key": "bots.failures.composioKeyMissingPermission",
+          "before": "Bu Composio anahtarında Orca'nın ihtiyaç duyduğu bir izin eksik.",
+          "after": "Bu Composio anahtarında {{productName}} uygulamasının ihtiyaç duyduğu bir izin eksik.",
+          "optional": true,
+          "since": "b1637c85|16dc39cf"
+        },
+        {
+          "key": "mcpServers.copyToOrca",
+          "before": "Orca'ya kopyala",
+          "after": "{{productName}} uygulamasına kopyala",
+          "optional": true,
+          "since": "b1637c85|16dc39cf"
+        },
+        {
+          "key": "mcpServers.moveTitle",
+          "before": "{{name}}, Orca'ya taşınsın mı?",
+          "after": "{{name}}, {{productName}} uygulamasına taşınsın mı?",
+          "optional": true,
+          "since": "b1637c85|16dc39cf"
+        },
+        {
+          "key": "mcpServers.moveToOrca",
+          "before": "Orca'ya taşı",
+          "after": "{{productName}} uygulamasına taşı",
+          "optional": true,
+          "since": "b1637c85|16dc39cf"
+        },
+        {
+          "key": "bots.accessDecide.signedOut",
+          "before": "İstekleri yanıtlamak için bilgisayarınızda Orca oturumu açın.",
+          "after": "İstekleri yanıtlamak için bilgisayarınızdaki {{productName}} uygulamasında Orca hesabınızla oturum açın."
+        },
+        {
+          "key": "connection.connectionHealth.signInDetail",
+          "before": "Yeniden bağlanmak için bilgisayarınızda Orca'da oturum açın",
+          "after": "Yeniden bağlanmak için bilgisayarınızdaki {{productName}} uygulamasında Orca hesabınızla oturum açın"
+        },
+        {
+          "key": "app.pairScan.pointAtCode",
+          "before": "Kamerayı bilgisayarınızdaki Orca'da gösterilen koda yöneltin",
+          "after": "Kamerayı bilgisayarınızdaki {{productName}} uygulamasında gösterilen koda yöneltin",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "home.emptyState.openSettingsMobile",
+          "before": "Bilgisayarınızda Orca'yı açın, ardından Ayarlar → Mobil bölümüne gidin.",
+          "after": "Bilgisayarınızda {{productName}} uygulamasını açın, ardından Ayarlar → Mobil bölümüne gidin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        },
+        {
+          "key": "worktree.hostWorkspaceListStates.pairAgain",
+          "before": "Bilgisayarınızdaki Orca'dan yeniden eşleştirin.",
+          "after": "Bilgisayarınızdaki {{productName}} uygulamasından yeniden eşleştirin.",
+          "optional": true,
+          "since": "35eb7e7e"
+        }
+      ],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "Orca uygulaması henüz hiçbir repository'nizde kurulu değil.",
+          "rejectedValue": "{{productName}} uygulaması henüz hiçbir repository'nizde kurulu değil."
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "Kuruluş sahiplerinden birine Orca uygulaması için onay isteği gönderildi.",
+          "rejectedValue": "Kuruluş sahiplerinden birine {{productName}} uygulaması için onay isteği gönderildi."
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. Orca uygulaması kurulu kalır.",
+          "rejectedValue": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. {{productName}} uygulaması kurulu kalır."
+        },
+        {
+          "key": "bots.github.setup.install",
+          "value": "Orca uygulamasını kur",
+          "rejectedValue": "{{productName}} uygulamasını kur"
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? Orca’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli.",
+          "rejectedValue": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? {{productName}}’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli."
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. Orca bu çalışma alanında kurulu kalır.",
+          "rejectedValue": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. {{productName}} bu çalışma alanında kurulu kalır."
+        },
+        {
+          "key": "bots.linear.howToAskPlain",
+          "value": "Bir sorunda @Orca {{handle}} yazarak bottan bahsedin veya bot:{{handle}} etiketini ekleyin.",
+          "rejectedValue": "Bir sorunda @{{productName}} {{handle}} yazarak bottan bahsedin veya bot:{{handle}} etiketini ekleyin."
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin Orca’yı herkes için bir kez kurması yeterlidir.",
+          "rejectedValue": "{{productName}} henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin {{productName}}’yı herkes için bir kez kurması yeterlidir."
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca kurulu değil",
+          "rejectedValue": "{{productName}} kurulu değil"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca kurulu değil",
+          "rejectedValue": "{{productName}} kurulu değil"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/i18n/locales/zh.json",
+      "sha256": "1a26308618761b276bd0662474e5c969a36b229685d18d4f9cf7e7c00c5a96b3",
+      "replacements": [],
+      "catalogIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "Orca 应用尚未安装在你的任何仓库上",
+          "rejectedValue": "{{productName}} 应用尚未安装在你的任何仓库上"
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "已请求组织所有者批准 Orca 应用",
+          "rejectedValue": "已请求组织所有者批准 {{productName}} 应用"
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。Orca 应用不会被卸载",
+          "rejectedValue": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。{{productName}} 应用不会被卸载"
+        },
+        {
+          "key": "bots.github.setup.install",
+          "value": "安装 Orca 应用",
+          "rejectedValue": "安装 {{productName}} 应用"
+        },
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "卡在显示“Could not find OAuth client”的 Linear 页面上？Orca 的 Linear 应用尚未向此工作区开放。拥有该应用的工作区的管理员必须将其设为公开",
+          "rejectedValue": "卡在显示“Could not find OAuth client”的 Linear 页面上？{{productName}} 的 Linear 应用尚未向此工作区开放。拥有该应用的工作区的管理员必须将其设为公开"
+        },
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "{{workspace}} 中的人将无法再把议题交给它，它的 Linear 人员名单也会被清空。Orca 不会从该工作区卸载",
+          "rejectedValue": "{{workspace}} 中的人将无法再把议题交给它，它的 Linear 人员名单也会被清空。{{productName}} 不会从该工作区卸载"
+        },
+        {
+          "key": "bots.linear.howToAskPlain",
+          "value": "在议题中提及 @Orca {{handle}}，或添加标签 bot:{{handle}}",
+          "rejectedValue": "在议题中提及 @{{productName}} {{handle}}，或添加标签 bot:{{handle}}"
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca 尚未安装到 {{workspace}}。Linear 管理员只需为所有人安装一次",
+          "rejectedValue": "{{productName}} 尚未安装到 {{workspace}}。Linear 管理员只需为所有人安装一次"
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "未安装 Orca",
+          "rejectedValue": "未安装 {{productName}}"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "未安装 Orca",
+          "rejectedValue": "未安装 {{productName}}"
+        }
+      ]
+    },
+    {
+      "path": "config/electron-builder.config.cjs",
+      "sha256": "261d82f5bda366e3b7cde258a28bfe88abeb051a317d9971d44ba4cabb480476",
+      "replacements": [
+        {
+          "before": "'Orca allows terminal-launched developer tools to access location when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to access location when you request it.`",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to access Bluetooth devices when you request it.`",
+          "count": 2,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to discover and connect to local development servers when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to discover and connect to local development servers when you request it.`",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to capture desktop audio when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to capture desktop audio when you request it.`",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to automate local apps when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to automate local apps when you request it.`",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to access your reminders when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to access your reminders when you request it.`",
+          "count": 2,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to access your calendars when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to access your calendars when you request it.`",
+          "count": 2,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca allows terminal-launched developer tools to access your contacts when you request it.'",
+          "after": "`${productName} allows terminal-launched developer tools to access your contacts when you request it.`",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "config/scripts/native-build/macos/build-computer-macos.mjs",
+      "sha256": "d09f81c15184f0bb1fca874754a7286dd3b60ac93d535da44754b380de78bd39",
+      "replacements": [
+        {
+          "before": "const bundleId = process.env.ORCA_COMPUTER_MACOS_BUNDLE_ID ?? 'com.stablyai.orca.computer-use'",
+          "after": "const productIdentity = JSON.parse(readFileSync(path.join(repoRoot, 'src/shared/unity/branding/product-identity.json'), 'utf8'))\nconst bundleId = process.env.ORCA_COMPUTER_MACOS_BUNDLE_ID ?? productIdentity.bundleIds.computerUse",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "const displayName = 'Orca Computer Use'",
+          "after": "const displayName = productIdentity.computerUseAppName",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "config/scripts/native-build/macos/build-notification-status-macos.mjs",
+      "sha256": "7aeadf9cd45807dbcad1bd43cca0b090e13b81c0577e7136244d501ec0e1e1e1",
+      "replacements": [
+        {
+          "before": "import { mkdirSync, rmSync, writeFileSync }",
+          "after": "import { mkdirSync, readFileSync, rmSync, writeFileSync }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "const bundleId = readArg('--bundle-id') ?? 'com.stablyai.orca'",
+          "after": "const productIdentity = JSON.parse(readFileSync(path.join(repoRoot, 'src/shared/unity/branding/product-identity.json'), 'utf8'))\nconst bundleId = readArg('--bundle-id') ?? productIdentity.appId",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/index.html",
+      "sha256": "d4e8e4e339e0fe38031f5836d0e5faef31274df4ea9df55b1f6de95f76fea06c",
+      "replacements": [
+        {
+          "before": "<title>Orca</title>",
+          "after": "<title>%UNITY_PRODUCT_NAME%</title>",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "electron.vite.config.ts",
+      "sha256": "6b2b98a51518a52a018d20fa1a4f889ab863bcdd88b0b805dddce3492e81e19f",
+      "replacements": [
+        {
+          "before": "import { markdownParserAliases }",
+          "after": "import { PRODUCT_NAME } from './src/shared/unity/branding/product-identity'\nimport { markdownParserAliases }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "    plugins: [\n      react(reactPluginOptions()),",
+          "after": "    plugins: [\n      {\n        name: 'unity-product-title',\n        transformIndexHtml(html) {\n          const escaped = PRODUCT_NAME.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\"', '&quot;').replaceAll(\"'\", '&#39;')\n          return html.replaceAll('%UNITY_PRODUCT_NAME%', escaped)\n        }\n      },\n      react(reactPluginOptions()),",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts",
+      "sha256": "30f91c52efb8e4a74eefd64312f92fd72782178e21fe121395bc71cc59f9a0fd",
+      "replacements": [
+        {
+          "before": "import { PRODUCT_BUNDLE_IDS }",
+          "after": "import { PRODUCT_BUNDLE_IDS, PRODUCT_USER_DATA_DIR }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "return join(homeDir, 'Library', 'Application Support', 'orca')",
+          "after": "return join(homeDir, 'Library', 'Application Support', PRODUCT_USER_DATA_DIR)",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/main/updater/mac-install/shipit-leftover-recovery.ts",
+      "sha256": "5d5e20c5eaf4e323a49c267455c7569e14f5cfcc8606655cdbe8b8691cf64220",
+      "replacements": [
+        {
+          "before": "import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract'",
+          "after": "import { PRODUCT_APP_ID } from '../../../shared/unity/branding/product-identity'",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "const bundleId = LOCAL_BUILD_COMPATIBILITY_CONTRACT.appId",
+          "after": "const bundleId = PRODUCT_APP_ID",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/cli/runtime/serve/supervision/serve-service-unit.ts",
+      "sha256": "c70914fddb4f0277ab4dc11126d2a27c1d305a3893fd3386bab0255939c7fca4",
+      "replacements": [
+        {
+          "before": "import { createHash }",
+          "after": "import { PRODUCT_NAME, PRODUCT_COMMAND, PRODUCT_SERVE_SERVICE_NAME, envVar } from '../../../../shared/unity/branding/product-identity'\nimport { createHash }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "ORCA_USER_DATA_PATH: input.userDataPath",
+          "after": "[envVar('USER_DATA_PATH')]: input.userDataPath",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Library', 'Logs', 'Orca'",
+          "after": "'Library', 'Logs', PRODUCT_NAME",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "const name = suffix ? `orca-serve-${suffix}.service` : 'orca-serve.service'",
+          "after": "const name = suffix ? `${PRODUCT_SERVE_SERVICE_NAME}-${suffix}.service` : `${PRODUCT_SERVE_SERVICE_NAME}.service`",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "Description=Orca server (orca serve --supervise)",
+          "after": "Description=${PRODUCT_NAME} server (${PRODUCT_COMMAND} serve --supervise)",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/cli/server/serve-service.ts",
+      "sha256": "12eb3c5455c4f84df16197253e1e2d82d9670aa1a1762e0a413e56bd77eb3f57",
+      "replacements": [
+        {
+          "before": "import { existsSync, mkdirSync, writeFileSync }",
+          "after": "import { writeOwnedServeService } from '../../shared/unity/branding/serve-service-ownership'\nimport { existsSync, mkdirSync }",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "  mkdirSync(dirname(spec.unitPath), { recursive: true })\n  writeFileSync(spec.unitPath, spec.content, { mode: 0o644 })",
+          "after": "  writeOwnedServeService(deps.homeDir, spec)",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "removeServeServiceUnit(spec, deps.run, deps.uid)",
+          "after": "removeServeServiceUnit(spec, deps.run, deps.uid, deps.homeDir)",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/main/uninstall/orca-uninstall-background-processes.ts",
+      "sha256": "4ec41b660a8e95b81acfd91e5456d15b0864e29443f61826f9a840c99e866ef5",
+      "replacements": [
+        {
+          "before": "removeServeServiceUnit(unit, run, host.uid)",
+          "after": "removeServeServiceUnit(unit, run, host.uid, host.homeDir)",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/remote-runtime/serve-supervisor/serve-service-unit-removal.ts",
+      "sha256": "2fa8360228fcc4215d2815963fca9562c3fbe03b1533802c8b18f143b6dac37f",
+      "replacements": [
+        {
+          "before": "import { access, readdir, rm } from 'node:fs/promises'\nimport { join } from 'node:path'\nimport { runProcess } from '@orca/process-host'\nimport { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'\n\n/** One `orca serve service install` unit; profiles other than the default carry a hash suffix. */\nexport type InstalledServeServiceUnit = {\n  manager: 'launchd' | 'systemd'\n  name: string\n  unitPath: string\n}\n\nexport type ServeServiceRun = (\n  program: string,\n  args: string[]\n) => Promise<{ code: number | null; out: string }>\n\nexport const runServeServiceManager: ServeServiceRun = async (program, args) => {\n  try {\n    const result = await runProcess({ program, args, timeoutMs: 20_000 })\n    return { code: result.timedOut ? null : result.code, out: `${result.stdout}${result.stderr}` }\n  } catch (error) {\n    return { code: null, out: error instanceof Error ? error.message : String(error) }\n  }\n}\n\nfunction launchdDir(homeDir: string): string {\n  return join(homeDir, 'Library', 'LaunchAgents')\n}\n\nfunction systemdDir(homeDir: string): string {\n  return join(homeDir, '.config', 'systemd', 'user')\n}\n\nasync function listNames(dir: string, matches: (file: string) => boolean): Promise<string[]> {\n  try {\n    return (await readdir(dir)).filter(matches)\n  } catch {\n    return []\n  }\n}\n\nexport async function listInstalledServeServiceUnits(\n  platform: NodeJS.Platform,\n  homeDir: string\n): Promise<InstalledServeServiceUnit[]> {\n  if (platform === 'darwin') {\n    const dir = launchdDir(homeDir)\n    const label = new RegExp(\n      `^${SERVE_LAUNCHD_LABEL_PREFIX.replace(/\\./g, '\\\\.')}(\\\\.[0-9a-f]{8})?\\\\.plist$`\n    )\n    return (await listNames(dir, (file) => label.test(file))).map(\n      (file): InstalledServeServiceUnit => ({\n        manager: 'launchd',\n        name: file.slice(0, -'.plist'.length),\n        unitPath: join(dir, file)\n      })\n    )\n  }\n  if (platform === 'linux') {\n    const dir = systemdDir(homeDir)\n    return (await listNames(dir, (file) => /^orca-serve(-[0-9a-f]{8})?\\.service$/.test(file))).map(\n      (file): InstalledServeServiceUnit => ({\n        manager: 'systemd',\n        name: file,\n        unitPath: join(dir, file)\n      })\n    )\n  }\n  return []\n}\n\n/** Stops the unit, then deletes it; true when a unit file was there. */\nexport async function removeServeServiceUnit(\n  unit: InstalledServeServiceUnit,\n  run: ServeServiceRun,\n  uid: number\n): Promise<boolean> {\n  await (unit.manager === 'launchd'\n    ? run('launchctl', ['bootout', `gui/${uid}/${unit.name}`])\n    : run('systemctl', ['--user', 'disable', '--now', unit.name]))\n  const existed = await access(unit.unitPath).then(\n    () => true,\n    () => false\n  )\n  await rm(unit.unitPath, { force: true })\n  if (unit.manager === 'systemd') {\n    await run('systemctl', ['--user', 'daemon-reload'])\n  }\n  return existed\n}\n",
+          "after": "import { readdir } from 'node:fs/promises'\nimport { join } from 'node:path'\nimport { runProcess } from '@orca/process-host'\nimport { PRODUCT_SERVE_SERVICE_NAME } from '../../unity/branding/product-identity'\nimport {\n  assertServicePathWithoutLinks,\n  verifyServeServiceOwnership,\n  withServeServiceOwnershipLock,\n  removeOwnedServeServiceFile\n} from '../../unity/branding/serve-service-ownership'\nimport { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'\n\nexport type InstalledServeServiceUnit = {\n  manager: 'launchd' | 'systemd'\n  name: string\n  unitPath: string\n}\n\nexport type ServeServiceRun = (\n  program: string,\n  args: string[]\n) => Promise<{ code: number | null; out: string }>\n\nexport const runServeServiceManager: ServeServiceRun = async (program, args) => {\n  try {\n    const result = await runProcess({ program, args, timeoutMs: 20_000 })\n    return { code: result.timedOut ? null : result.code, out: `${result.stdout}${result.stderr}` }\n  } catch (error) {\n    return { code: null, out: error instanceof Error ? error.message : String(error) }\n  }\n}\n\nexport async function listInstalledServeServiceUnits(\n  platform: NodeJS.Platform,\n  homeDir: string\n): Promise<InstalledServeServiceUnit[]> {\n  if (platform !== 'darwin' && platform !== 'linux') return []\n  const manager = platform === 'darwin' ? 'launchd' : 'systemd'\n  const dir =\n    manager === 'launchd'\n      ? join(homeDir, 'Library', 'LaunchAgents')\n      : join(homeDir, '.config', 'systemd', 'user')\n  assertServicePathWithoutLinks(homeDir, dir)\n  const prefix = manager === 'launchd' ? SERVE_LAUNCHD_LABEL_PREFIX : PRODUCT_SERVE_SERVICE_NAME\n  const escaped = prefix.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')\n  const pattern = new RegExp(\n    manager === 'launchd'\n      ? `^${escaped}(\\\\.[0-9a-f]{8})?\\\\.plist$`\n      : `^${escaped}(-[0-9a-f]{8})?\\\\.service$`\n  )\n  let names: string[]\n  try {\n    names = await readdir(dir)\n  } catch (error) {\n    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []\n    throw error\n  }\n  const owned: InstalledServeServiceUnit[] = []\n  for (const name of names.filter((value) => pattern.test(value))) {\n    const unit: InstalledServeServiceUnit = {\n      manager,\n      name: manager === 'launchd' ? name.slice(0, -6) : name,\n      unitPath: join(dir, name)\n    }\n    if (!verifyServeServiceOwnership(homeDir, unit))\n      throw new Error(`Service ownership is unverified; preserved: ${name}`)\n    owned.push(unit)\n  }\n  return owned\n}\n\nexport async function removeServeServiceUnit(\n  unit: InstalledServeServiceUnit,\n  run: ServeServiceRun,\n  uid: number,\n  homeDir: string\n): Promise<boolean> {\n  return withServeServiceOwnershipLock(homeDir, unit, async () => {\n    const expected = verifyServeServiceOwnership(homeDir, unit)\n    if (!expected) return false\n    const result = await (unit.manager === 'launchd'\n      ? run('launchctl', ['bootout', `gui/${uid}/${unit.name}`])\n      : run('systemctl', ['--user', 'disable', '--now', unit.name]))\n    if (result.code !== 0) throw new Error(`Service manager did not confirm stop: ${result.out}`)\n    removeOwnedServeServiceFile(homeDir, unit, expected)\n    if (unit.manager === 'systemd') {\n      const reload = await run('systemctl', ['--user', 'daemon-reload'])\n      if (reload.code !== 0) throw new Error(`Service manager reload failed: ${reload.out}`)\n    }\n    return true\n  })\n}\n",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ],
+      "finalAdapter": {
+        "beforeSha256": "5d016ecc410b9f33871571a29abf9d84c86e176a76bddfd02d900a81d3279e1e",
+        "after": "import { readdir } from 'node:fs/promises'\nimport { join } from 'node:path'\nimport { runProcess } from '@orca/process-host'\nimport { PRODUCT_SERVE_SERVICE_NAME } from '../../unity/branding/product-identity'\nimport {\n  assertServicePathWithoutLinks,\n  verifyServeServiceOwnership,\n  withServeServiceOwnershipLock,\n  removeOwnedServeServiceFile\n} from '../../unity/branding/serve-service-ownership'\nimport { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'\n\nexport type InstalledServeServiceUnit = {\n  manager: 'launchd' | 'systemd'\n  name: string\n  unitPath: string\n}\n\nexport type ServeServiceRun = (\n  program: string,\n  args: string[]\n) => Promise<{ code: number | null; out: string }>\n\nexport const runServeServiceManager: ServeServiceRun = async (program, args) => {\n  try {\n    const result = await runProcess({ program, args, timeoutMs: 20_000 })\n    return { code: result.timedOut ? null : result.code, out: `${result.stdout}${result.stderr}` }\n  } catch (error) {\n    return { code: null, out: error instanceof Error ? error.message : String(error) }\n  }\n}\n\nexport async function listInstalledServeServiceUnits(\n  platform: NodeJS.Platform,\n  homeDir: string\n): Promise<InstalledServeServiceUnit[]> {\n  if (platform !== 'darwin' && platform !== 'linux') {\n    return []\n  }\n  const manager = platform === 'darwin' ? 'launchd' : 'systemd'\n  const dir =\n    manager === 'launchd'\n      ? join(homeDir, 'Library', 'LaunchAgents')\n      : join(homeDir, '.config', 'systemd', 'user')\n  assertServicePathWithoutLinks(homeDir, dir)\n  const prefix = manager === 'launchd' ? SERVE_LAUNCHD_LABEL_PREFIX : PRODUCT_SERVE_SERVICE_NAME\n  const escaped = prefix.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')\n  const pattern = new RegExp(\n    manager === 'launchd'\n      ? `^${escaped}(\\\\.[0-9a-f]{8})?\\\\.plist$`\n      : `^${escaped}(-[0-9a-f]{8})?\\\\.service$`\n  )\n  let names: string[]\n  try {\n    names = await readdir(dir)\n  } catch (error) {\n    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {\n      return []\n    }\n    throw error\n  }\n  const owned: InstalledServeServiceUnit[] = []\n  for (const name of names.filter((value) => pattern.test(value))) {\n    const unit: InstalledServeServiceUnit = {\n      manager,\n      name: manager === 'launchd' ? name.slice(0, -6) : name,\n      unitPath: join(dir, name)\n    }\n    if (!verifyServeServiceOwnership(homeDir, unit)) {\n      throw new Error(`Service ownership is unverified; preserved: ${name}`)\n    }\n    owned.push(unit)\n  }\n  return owned\n}\n\nexport async function removeServeServiceUnit(\n  unit: InstalledServeServiceUnit,\n  run: ServeServiceRun,\n  uid: number,\n  homeDir: string\n): Promise<boolean> {\n  return withServeServiceOwnershipLock(homeDir, unit, async () => {\n    const expected = verifyServeServiceOwnership(homeDir, unit)\n    if (!expected) {\n      return false\n    }\n    const result = await (unit.manager === 'launchd'\n      ? run('launchctl', ['bootout', `gui/${uid}/${unit.name}`])\n      : run('systemctl', ['--user', 'disable', '--now', unit.name]))\n    if (result.code !== 0) {\n      throw new Error(`Service manager did not confirm stop: ${result.out}`)\n    }\n    removeOwnedServeServiceFile(homeDir, unit, expected)\n    if (unit.manager === 'systemd') {\n      const reload = await run('systemctl', ['--user', 'daemon-reload'])\n      if (reload.code !== 0) {\n        throw new Error(`Service manager reload failed: ${reload.out}`)\n      }\n    }\n    return true\n  })\n}\n",
+        "reason": "reviewed lint curly/prefer-template fixes after semantic transformation"
+      }
+    },
+    {
+      "path": "src/shared/unity/branding/serve-service-ownership.ts",
+      "sha256": null,
+      "replacements": [],
+      "create": "import { createHash } from 'node:crypto'\nimport {\n  closeSync,\n  existsSync,\n  lstatSync,\n  mkdirSync,\n  openSync,\n  readFileSync,\n  realpathSync,\n  renameSync,\n  unlinkSync,\n  writeFileSync\n} from 'node:fs'\nimport { dirname, isAbsolute, join, relative, resolve } from 'node:path'\nimport {\n  PRODUCT_APP_ID,\n  PRODUCT_STATE_DIR,\n  PRODUCT_SERVE_SERVICE_NAME,\n  PRODUCT_BUNDLE_IDS\n} from './product-identity'\n\ntype Unit = { manager: 'launchd' | 'systemd'; name: string; unitPath: string }\nconst digest = (value: string | Buffer): string => createHash('sha256').update(value).digest('hex')\n\nfunction checkedPath(home: string, unit: Unit): string {\n  const base =\n    unit.manager === 'launchd'\n      ? join(home, 'Library', 'LaunchAgents')\n      : join(home, '.config', 'systemd', 'user')\n  const suffix = unit.manager === 'launchd' ? '.plist' : ''\n  const prefix =\n    unit.manager === 'launchd'\n      ? PRODUCT_BUNDLE_IDS.serveLaunchdLabelPrefix\n      : PRODUCT_SERVE_SERVICE_NAME\n  const name = unit.manager === 'launchd' ? unit.name : unit.name.replace(/\\.service$/, '')\n  if (unit.manager === 'systemd' && !unit.name.endsWith('.service')) {\n    throw new Error('Invalid systemd unit extension')\n  }\n  const separator = unit.manager === 'launchd' ? '.' : '-'\n  const rest = name.slice(prefix.length)\n  if (\n    !name.startsWith(prefix) ||\n    (rest !== '' && !(rest.startsWith(separator) && /^[0-9a-f]{8}$/.test(rest.slice(1))))\n  ) {\n    throw new Error('Not a Unity service name')\n  }\n  const expected = resolve(base, unit.name + suffix)\n  if (resolve(unit.unitPath) !== expected) {\n    throw new Error('Unexpected service path')\n  }\n  assertServicePathWithoutLinks(home, expected)\n  if (existsSync(expected) && !lstatSync(expected).isFile()) {\n    throw new Error('Service unit is not a regular file')\n  }\n  return expected\n}\n\nexport function assertServicePathWithoutLinks(home: string, target: string): void {\n  const root = realpathSync(home)\n  if (resolve(home) !== root) {\n    throw new Error('Symlinked home is not eligible for automatic service management')\n  }\n  let path = resolve(target)\n  const rel = relative(root, path)\n  if (isAbsolute(rel) || rel === '..' || rel.startsWith('../') || rel.startsWith('..\\\\')) {\n    throw new Error('Service path outside home')\n  }\n  while (path !== root) {\n    if (existsSync(path)) {\n      const stat = lstatSync(path)\n      if (stat.isSymbolicLink() || (stat.isFile() && stat.nlink !== 1)) {\n        throw new Error('Aliased service state')\n      }\n    }\n    path = dirname(path)\n  }\n}\n\nfunction receiptPath(home: string, path: string): string {\n  const receipt = join(home, PRODUCT_STATE_DIR, 'service-ownership', `${digest(path)}.json`)\n  assertServicePathWithoutLinks(home, receipt)\n  return receipt\n}\n\nexport function verifyServeServiceOwnership(home: string, unit: Unit): string | null {\n  const path = checkedPath(home, unit)\n  const receipt = receiptPath(home, path)\n  if (!existsSync(receipt)) {\n    return null\n  }\n  if (!lstatSync(receipt).isFile() || lstatSync(receipt).size > 16384) {\n    throw new Error('Invalid service receipt file')\n  }\n  const record: unknown = JSON.parse(readFileSync(receipt, 'utf8'))\n  if (\n    typeof record !== 'object' ||\n    record === null ||\n    !('owner' in record) ||\n    record.owner !== PRODUCT_APP_ID ||\n    !('path' in record) ||\n    record.path !== path ||\n    !('sha256' in record) ||\n    typeof record.sha256 !== 'string'\n  ) {\n    throw new Error('Invalid Unity service ownership receipt')\n  }\n  if (!existsSync(path)) {\n    return null\n  }\n  const current = digest(readFileSync(path))\n  if (current !== record.sha256) {\n    throw new Error('Unity service changed since installation; preserved')\n  }\n  return current\n}\n\nexport function writeOwnedServeService(home: string, unit: Unit & { content: string }): void {\n  const release = lockService(home, unit)\n  try {\n    writeService(home, unit)\n  } finally {\n    release()\n  }\n}\n\nfunction lockService(home: string, unit: Unit): () => void {\n  const path = `${receiptPath(home, checkedPath(home, unit))}.lock`\n  mkdirSync(dirname(path), { recursive: true, mode: 0o700 })\n  const fd = openSync(path, 'wx', 0o600)\n  closeSync(fd)\n  return () => unlinkSync(path)\n}\n\nexport async function withServeServiceOwnershipLock<T>(\n  home: string,\n  unit: Unit,\n  action: () => Promise<T>\n): Promise<T> {\n  const release = lockService(home, unit)\n  try {\n    return await action()\n  } finally {\n    release()\n  }\n}\n\nfunction writeService(home: string, unit: Unit & { content: string }): void {\n  const path = checkedPath(home, unit)\n  if (existsSync(path) && !verifyServeServiceOwnership(home, unit)) {\n    throw new Error('Existing service ownership is unknown; preserved')\n  }\n  const receipt = receiptPath(home, path)\n  mkdirSync(dirname(path), { recursive: true })\n  mkdirSync(dirname(receipt), { recursive: true, mode: 0o700 })\n  if (!existsSync(path)) {\n    writeFileSync(path, unit.content, { flag: 'wx', mode: 0o644 })\n  } else {\n    writeFileSync(path, unit.content)\n  }\n  const temporary = `${receipt}.${process.pid}.tmp`\n  writeFileSync(\n    temporary,\n    JSON.stringify({ owner: PRODUCT_APP_ID, path, sha256: digest(unit.content) }),\n    { flag: 'wx', mode: 0o600 }\n  )\n  renameSync(temporary, receipt)\n}\n\nexport function removeOwnedServeServiceFile(home: string, unit: Unit, expected: string): void {\n  if (verifyServeServiceOwnership(home, unit) !== expected) {\n    throw new Error('Service ownership changed during removal')\n  }\n  unlinkSync(unit.unitPath)\n  unlinkSync(receiptPath(home, resolve(unit.unitPath)))\n}\n"
+    },
+    {
+      "path": "src/renderer/src/web/pairing/WebConnect.tsx",
+      "sha256": "8d2ebad65ac5df0c90f05201f5b9c1da94dcae7742f46f3be5eb07b2015f3692",
+      "replacements": [
+        {
+          "before": "'Orca Server'",
+          "after": "t('web.server.defaultName', '{{productName}} Server')",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Enter a valid Orca pairing URL or pairing code.'",
+          "after": "t('web.pairing.invalidInput', 'Enter a valid {{productName}} pairing URL or pairing code.')",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'",
+          "after": "t('web.pairing.mixedContent', 'This HTTPS page cannot connect to a plain ws:// {{productName}} server. Open the web client over HTTP or pair with a wss:// endpoint.')",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/web/main.tsx",
+      "sha256": "cde0f0635904d44847cd4d2418dc61d7acd74d1e61c10b5463b5d8f3072769c2",
+      "replacements": [
+        {
+          "before": "function WebRoot(): React.JSX.Element {",
+          "after": "function WebRoot(): React.JSX.Element {\n  const t = useTranslate()",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Orca Server'",
+          "after": "t('web.server.defaultName', '{{productName}} Server')",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/bots/connectors/MobileBotGitHubPage.tsx",
+      "sha256": "3f3aa14a0fa292c2bd5227e52970c5d0c095a89f71afe79b260beab26f2ab19e",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
+          "rejectedValue": "People can no longer ask it on GitHub, and its GitHub people are cleared. The {{productName}} app stays installed.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/bots/connectors/MobileBotGitHubSetup.tsx",
+      "sha256": "8aae861d0c540956dca3447dff22bb83acc9948ab4bd0434cb9427eb24aa037b",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "The Orca app is not on any of your repositories yet.",
+          "rejectedValue": "The {{productName}} app is not on any of your repositories yet.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "An owner of the organization has been asked to approve the Orca app.",
+          "rejectedValue": "An owner of the organization has been asked to approve the {{productName}} app.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.github.setup.install",
+          "value": "Install the Orca app",
+          "rejectedValue": "Install the {{productName}} app",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/bots/connectors/MobileBotLinearPage.tsx",
+      "sha256": "103028bd4cc2a92b56aebc20586307b67f51b992db62538ba26db7c0239dc5eb",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+          "rejectedValue": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. {{productName}} stays installed there.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.linear.howToAskPlain",
+          "value": "Mention @Orca {{handle}} on an issue, or add the label bot:{{handle}}.",
+          "rejectedValue": "Mention @{{productName}} {{handle}} on an issue, or add the label bot:{{handle}}.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/bots/connectors/MobileBotLinearSetup.tsx",
+      "sha256": "5221f97a505c120ccbd095154103920bdd9dcf3361b3149eeaea9c97948894a0",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "rejectedValue": "Stuck on a Linear page that says “Could not find OAuth client”? {{productName}}’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "rejectedValue": "{{productName}} is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/bots/connectors/connector-entry-rows.tsx",
+      "sha256": "67f0535069ef2d18df7fce192beb5a9486bb0a58772b8b08aea58794ab957206",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/github/BotGitHubCard.tsx",
+      "sha256": "6eac6ee34b793c6e8f81037ed5aaf0afaea56f2ca414b3aca7c9b4ee8963ac2c",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.github.connection.notInstalled",
+          "value": "Signed in as @{{login}}. Install the Orca app on the repositories it may work in.",
+          "rejectedValue": "Signed in as @{{login}}. Install the {{productName}} app on the repositories it may work in.",
+          "role": "E-connector",
+          "callee": "translate",
+          "absentAtRevisions": ["9cc3ce4f5b974578bc39a907e20bb0e3631e7b3a"]
+        },
+        {
+          "key": "bots.github.connection.removeNote",
+          "value": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
+          "rejectedValue": "People can no longer ask it on GitHub, and its GitHub people are cleared. The {{productName}} app stays installed.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "translate",
+          "absentAtRevisions": ["9cc3ce4f5b974578bc39a907e20bb0e3631e7b3a"]
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/github/BotGitHubSetupDialog.tsx",
+      "sha256": "22559f7feaa3d98f4068c41c2cefda18cfc72dd22bb90b31f5ff18b63f386f77",
+      "replacements": [],
+      "finalAdapter": {
+        "beforeSha256": "572e347a2f049848094eb44e6180e22dc46f1c8014674fd728fdeef6403a925d",
+        "after": "import React, { useEffect, useState } from 'react'\nimport { ExternalLink, Loader2, Lock } from 'lucide-react'\nimport { toast } from 'sonner'\nimport { GitHubIcon } from '@/components/icons/GitHubIcon'\nimport { Button } from '@/components/ui/button'\nimport { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'\nimport { useIntlLocale, useTranslate } from '@/i18n/use-translate'\nimport { refreshBotGitHub, useBotGitHub, useGitHubAwait } from '@/lib/bot-github-state'\nimport {\n  addGitHubAccount,\n  closeGitHubInstall,\n  followGitHubInstall,\n  type GitHubInstallRecord,\n  gitHubSetupOwner,\n  markGitHubTurnedOn,\n  minimizeGitHubInstall\n} from '@/lib/bot-github-install-record'\nimport { readBots, updateBot } from '@/lib/bot-catalog'\nimport { botGitHubCalls } from '@/lib/bot-connector-host-calls'\nimport { cancelConnectorConnect, useResumeAfterConnect } from '@/lib/connector-connect-state'\nimport { BotHostSignInButton } from '../BotHostSignInButton'\nimport { useBotHostLabel } from '../use-bot-host-label'\nimport type { Bot } from '../../../../../shared/bot-types'\nimport {\n  type ConnectorGitHubInstallation,\n  gitHubLinkedAccounts\n} from '../../../../../shared/connector-bot-github-contract'\nimport { signedOutHere } from '../bot-host-copy'\nimport { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'\nimport { botErrorMessage } from '../bot-presentation'\nimport { BotWhoCanAskList } from '../BotWhoCanAskList'\nimport {\n  OrcaCloudSignInDialogBody,\n  OrcaCloudSignInGate,\n  orcaCloudSignInReason\n} from '../orca-cloud-sign-in'\nimport { ConnectWaiting, ConnectorSetupHeader, connectorSetupFor } from '../connector-connect-parts'\nimport { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'\nimport { botGitHubErrorMessage, gitHubPushesAs } from './bot-github-copy'\nimport { GitHubTryItPreview } from './GitHubTryItPreview'\nimport { useGitHubWhoCanAsk } from './use-github-who-can-ask'\nimport { GitHubSetupCorner, GitHubSignedInLine } from './github-setup-header'\nimport { botGitHubSetupStep } from './github-setup-step'\nimport {\n  GitHubFinishInBrowser,\n  GitHubInstalledRepositories,\n  useGitHubInstallTrip\n} from './github-install-trip'\n\n/** Once linked and installed, the owner picks who may ask the bot on GitHub. */\nfunction LinkedPeople({ bot }: { bot: Bot }): React.JSX.Element {\n  const t = useTranslate()\n  return (\n    <BotWhoCanAskList\n      bot={bot}\n      service={useGitHubWhoCanAsk(bot.hostId, true)}\n      compactCaption={t('bots.github.setup.whoCanAsk', 'Who can ask')}\n    />\n  )\n}\n\nconst GITHUB = { id: 'github', Icon: GitHubIcon } as const\n\nfunction BotGitHubSetupFlow({\n  bot,\n  record,\n  title,\n  onClose\n}: {\n  bot: Bot\n  record: GitHubInstallRecord\n  /** The dialog's title while setting up; done says the bot is on GitHub. */\n  title: string\n  onClose: () => void\n}): React.JSX.Element {\n  const t = useTranslate()\n  const view = useBotGitHub(bot.hostId)\n  // The sign-in this setup starts was for turning the bot on: once it links where Orca is installed,\n  // the bot turns on with no second click. A link from any other surface or setup doesn't count.\n  const signIn = useResumeAfterConnect(bot.hostId, 'github', {\n    owner: gitHubSetupOwner(record.bot),\n    onStepAside: minimizeGitHubInstall,\n    onLinked: () => {\n      if (step.kind === 'turn-on' && bot.github === null) {\n        void turnOn()\n      }\n    }\n  })\n  const connect = signIn.connect\n  const githubAwait = useGitHubAwait(bot.hostId)\n  const awaiting = githubAwait === 'checking'\n  const [saving, setSaving] = useState(false)\n  // A bot already on GitHub is done, unless a fresh sign-in needs its identity shown first.\n  const on = record.turnedOn || (bot.github !== null && connect.status === 'idle')\n  const step = botGitHubSetupStep(view, connect, on)\n  const hostName = useBotHostLabel(bot.hostId)\n  const confirmSignOut = useConfirmConnectorSignOut()\n  const trip = useGitHubInstallTrip(record)\n\n  // An organization owner approves whenever they get to it, so follow the state while this step shows.\n  const installing = step.kind === 'install'\n  useEffect(() => {\n    if (installing) {\n      followGitHubInstall()\n    }\n  }, [installing])\n\n  const turnOn = async (): Promise<void> => {\n    setSaving(true)\n    try {\n      await updateBot(bot, { github: {} })\n      markGitHubTurnedOn()\n    } catch (error) {\n      toast.error(botErrorMessage(error))\n    } finally {\n      setSaving(false)\n    }\n  }\n\n  const cancelButton = (\n    <Button variant=\"outline\" onClick={onClose}>\n      {t('bots.github.setup.cancel', 'Cancel')}\n    </Button>\n  )\n  const intlLocale = useIntlLocale()\n  const logins = view.status === 'ready' ? gitHubLinkedAccounts(view.github) : []\n  // Only the login shown, on a cloud that links several; an older one unlinks its one link.\n  const userId = view.status === 'ready' && view.github.accounts ? logins[0]?.userId : undefined\n  const signedIn = (login: string): React.JSX.Element => (\n    <GitHubSignedInLine\n      who={\n        logins.length > 1\n          ? new Intl.ListFormat(intlLocale, { type: 'conjunction' }).format(\n              logins.map((entry) => `@${entry.login}`)\n            )\n          : `@${login}`\n      }\n      // Several linked logins are each the owner, so none is \"not you\".\n      onNotYou={\n        logins.length > 1\n          ? null\n          : () =>\n              void (async () => {\n                const hostBots = readBots().filter((entry) => entry.hostId === bot.hostId)\n                if (await confirmSignOut(hostBots, { source: 'github', login })) {\n                  await signIn.anotherAccount(\n                    () => botGitHubCalls(bot.hostId).unlink({ userId }),\n                    bot\n                  )\n                }\n              })()\n      }\n    />\n  )\n  // GitHub's install page picks the account or organization and its repositories; the list follows.\n  const installed = (step: {\n    kind: 'turn-on' | 'done'\n    installations: ConnectorGitHubInstallation[]\n    installUrl: string\n  }): React.JSX.Element => (\n    <GitHubInstalledRepositories\n      installations={step.installations}\n      installUrl={step.installUrl}\n      trip={trip}\n      compact={step.kind === 'done'}\n    />\n  )\n\n  // This computer's sign-in lapsed while open: the same ask, then setup again. A server's failed\n  // step signs in that server instead.\n  if (step.kind === 'failed' && signedOutHere(step, hostName)) {\n    return (\n      <OrcaCloudSignInDialogBody\n        title={title}\n        reason={orcaCloudSignInReason('github')}\n        onCancel={onClose}\n        onSignedIn={() => refreshBotGitHub(bot.hostId)}\n        // A trip to GitHub still followed keeps its Minimize; otherwise Cancel is the way out.\n        corner={record.waiting ? <GitHubSetupCorner minimize onEnd={onClose} /> : undefined}\n      />\n    )\n  }\n  const signedInStep = step.kind === 'install' || step.kind === 'turn-on' || step.kind === 'done'\n  const header = (\n    <ConnectorSetupHeader\n      connector={GITHUB}\n      title={\n        step.kind === 'done'\n          ? t('bots.github.setup.isOn', '{{name}} is on GitHub', { name: bot.name })\n          : signedInStep\n            ? title\n            : t('bots.github.setup.connectTitle', 'Connect GitHub')\n      }\n      intro={connectorSetupFor(bot, hostName)}\n      line={signedInStep ? signedIn(step.login) : undefined}\n      done={step.kind === 'done'}\n      bare\n      corner={\n        <GitHubSetupCorner\n          minimize={\n            step.kind === 'connect' ||\n            step.kind === 'waiting' ||\n            step.kind === 'install' ||\n            // Still following a trip to GitHub (Orca's browser or the system one): × must not drop it.\n            record.waiting ||\n            awaiting\n          }\n          onEnd={onClose}\n        />\n      }\n    />\n  )\n  const body = ((): React.JSX.Element => {\n    switch (step.kind) {\n      case 'checking':\n        return (\n          <p role=\"status\" className=\"flex items-center gap-2 text-sm text-muted-foreground\">\n            <Loader2 className=\"size-4 animate-spin\" />\n            {t('bots.github.setup.checking', 'Checking GitHub…')}\n          </p>\n        )\n      case 'failed':\n        return (\n          <div className=\"space-y-4\">\n            <p className=\"text-sm text-muted-foreground\">\n              {botGitHubErrorMessage(step.code, hostName)}\n            </p>\n            <DialogFooter>\n              {step.code === 'github_off' ? (\n                <Button variant=\"outline\" onClick={onClose}>\n                  {t('bots.github.setup.close', 'Close')}\n                </Button>\n              ) : (\n                cancelButton\n              )}\n              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (\n                <BotHostSignInButton bot={bot} onClose={onClose} />\n              ) : step.code === 'github_off' ? null : (\n                <Button onClick={() => void refreshBotGitHub(bot.hostId)}>\n                  {t('bots.github.setup.retry', 'Try again')}\n                </Button>\n              )}\n            </DialogFooter>\n          </div>\n        )\n      case 'connect':\n        // Progressive disclosure: only what connecting needs; how to ask waits for Done.\n        return (\n          <div className=\"space-y-4\">\n            <div className=\"space-y-2\">\n              <p className=\"text-sm\">\n                {t(\n                  'bots.github.connect.pickRepositories',\n                  'Sign in and choose which repositories {{name}} can work in.',\n                  { name: bot.name }\n                )}\n              </p>\n              <p className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n                <Lock className=\"size-3.5 shrink-0\" />\n                {t('bots.github.connect.readsOnly', '')}\n              </p>\n            </div>\n            {step.error ? (\n              <p role=\"alert\" className=\"text-sm text-destructive\">\n                {botGitHubErrorMessage(step.error, hostName)}\n              </p>\n            ) : null}\n            <DialogFooter>\n              {cancelButton}\n              <Button onClick={() => void signIn.start({ bot })}>\n                {t('bots.github.connect.button', 'Connect GitHub')}\n                <ExternalLink />\n              </Button>\n            </DialogFooter>\n          </div>\n        )\n      case 'waiting':\n        return (\n          <ConnectWaiting\n            label={t('bots.github.connect.waiting', 'Finish signing in to GitHub in your browser…')}\n            onCancel={() => cancelConnectorConnect(bot.hostId, 'github')}\n          />\n        )\n      case 'install':\n        return (\n          <div className=\"space-y-4\">\n            <p className=\"text-sm text-muted-foreground\">\n              {step.requested\n                ? t('bots.github.connect.requested', '')\n                : t('bots.github.connect.notInstalled', '')}\n            </p>\n            {trip.inSystemBrowser ? (\n              <GitHubFinishInBrowser trip={trip} url={step.installUrl} />\n            ) : awaiting ? (\n              <p role=\"status\" className=\"flex items-center gap-2 text-sm text-muted-foreground\">\n                <Loader2 className=\"size-4 animate-spin\" />\n                {t(\n                  'bots.github.setup.installing',\n                  'Waiting for the install, or for an owner of the organization to approve…'\n                )}\n              </p>\n            ) : null}\n            <DialogFooter>\n              {cancelButton}\n              <Button\n                variant={step.requested ? 'outline' : 'default'}\n                onClick={() => trip.open(step.installUrl, [])}\n              >\n                {t('bots.github.setup.installApp', 'Install app')}\n                <ExternalLink />\n              </Button>\n            </DialogFooter>\n          </div>\n        )\n      case 'turn-on':\n        return (\n          <div className=\"space-y-4\">\n            {installed(step)}\n            <section>\n              <LinkedPeople bot={bot} />\n            </section>\n            <DialogFooter>\n              {cancelButton}\n              <Button disabled={saving} onClick={() => void turnOn()}>\n                {t('bots.github.setup.add', 'Add')}\n              </Button>\n            </DialogFooter>\n          </div>\n        )\n      case 'done':\n        // Who can ask is edited later in the GitHub connector's settings (BotGitHubCard), not here.\n        return (\n          <div className=\"space-y-4\">\n            <div className=\"space-y-2\">\n              <GitHubTryItPreview bot={bot} login={step.login} userId={step.userId} />\n              <p className=\"text-xs text-muted-foreground\">{gitHubPushesAs(bot, hostName)}</p>\n            </div>\n            {installed(step)}\n            {step.error ? (\n              <p role=\"alert\" className=\"text-sm text-destructive\">\n                {botGitHubErrorMessage(step.error, hostName)}\n              </p>\n            ) : null}\n            <DialogFooter>\n              {step.error ? (\n                <Button variant=\"outline\" onClick={() => addGitHubAccount(bot)}>\n                  {t('bots.github.setup.retry', 'Try again')}\n                </Button>\n              ) : null}\n              <Button onClick={onClose}>{t('bots.github.setup.finish', 'Done')}</Button>\n            </DialogFooter>\n          </div>\n        )\n    }\n  })()\n  return (\n    <>\n      {header}\n      {body}\n    </>\n  )\n}\n\n/** \"Add connector → GitHub\": one browser trip signs in and installs the Orca app, then the bot is turned on.\n *  Rendered from the saved record: minimizing closes it, overlay and all, and Expand builds it again. */\nexport function BotGitHubSetupDialog({\n  bot,\n  record\n}: {\n  bot: Bot\n  record: GitHubInstallRecord\n}): React.JSX.Element {\n  const t = useTranslate()\n  const open = record.surface === 'dialog'\n  const title = record.wasOn\n    ? t('bots.github.setup.titleOn', '{{name}} in GitHub', { name: bot.name })\n    : t('bots.github.setup.addTitle', 'Add {{name}}', { name: bot.name })\n  return (\n    // Escape and a click outside minimize to the pill; Cancel, Done, the pill's ✕ and the corner × end setup.\n    <Dialog open={open} onOpenChange={(next) => (next ? undefined : minimizeGitHubInstall())}>\n      {/* It ends on who signed in and who gets access: a trust decision. */}\n      <DialogContent\n        surface=\"security\"\n        size=\"form\"\n        showCloseButton={false}\n        className=\"sm:max-w-[440px]\"\n        // Focus lands on the dialog, not a button, so a mouse-opened dialog shows no focus ring.\n        onOpenAutoFocus={(event) => {\n          event.preventDefault()\n          if (event.currentTarget instanceof HTMLElement) {\n            event.currentTarget.focus()\n          }\n        }}\n      >\n        {open ? (\n          <div className=\"flex min-w-0 flex-col gap-4\">\n            <OrcaCloudSignInGate\n              hostId={bot.hostId}\n              title={title}\n              reason={orcaCloudSignInReason('github')}\n              onCancel={closeGitHubInstall}\n              resume={() => refreshBotGitHub(bot.hostId)}\n              corner={\n                record.waiting ? (\n                  <GitHubSetupCorner minimize onEnd={closeGitHubInstall} />\n                ) : undefined\n              }\n            >\n              <BotGitHubSetupFlow\n                bot={bot}\n                record={record}\n                title={title}\n                onClose={closeGitHubInstall}\n              />\n            </OrcaCloudSignInGate>\n          </div>\n        ) : null}\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+        "reason": "Use existing English catalog rather than duplicate long fallback; runtime-required generator includes these keys"
+      },
+      "sourceIdentities": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "value": "The Orca app is not on any of your repositories yet.",
+          "rejectedValue": "The {{productName}} app is not on any of your repositories yet.",
+          "role": "E-connector",
+          "callee": "t",
+          "removedUnityFallback": ""
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "value": "An owner of the organization has been asked to approve the Orca app.",
+          "rejectedValue": "An owner of the organization has been asked to approve the {{productName}} app.",
+          "role": "E-connector",
+          "callee": "t",
+          "removedUnityFallback": ""
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/github/GitHubAccountSettings.tsx",
+      "sha256": "115f327dc548103941ff9f42c7f8655ca77d45e589d6f6d8513b04d9672a2a78",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/linear/BotLinearCard.tsx",
+      "sha256": "3fa893fce56a1f31363b3089244d2e4bd4df941e494ff9218cba95234e09e5b7",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.linear.connection.removeNote",
+          "value": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+          "rejectedValue": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. {{productName}} stays installed there.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "translate",
+          "absentAtRevisions": ["9cc3ce4f5b974578bc39a907e20bb0e3631e7b3a"]
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/linear/BotLinearSetupFlow.tsx",
+      "sha256": "6ddbaf31d5f972019b9af1c2b1cd0d7312d66b4e377fb95f779e6446465e4364",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.linear.connect.stuck",
+          "value": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "rejectedValue": "Stuck on a Linear page that says “Could not find OAuth client”? {{productName}}’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.linear.setup.install",
+          "value": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "rejectedValue": "{{productName}} is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+          "role": "E-connector",
+          "callee": "t"
+        },
+        {
+          "key": "bots.linear.setup.noInstallYet",
+          "value": "Orca isn’t installed there yet.",
+          "rejectedValue": "{{productName}} isn’t installed there yet.",
+          "role": "E-connector",
+          "callee": "t"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/linear/bot-linear-copy.ts",
+      "sha256": "d0d2d7a6b09231e522680248577a742c07e5bcd70e72bde435f6d9dfa8aabf0e",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.linear.howToAsk",
+          "value": "Mention <code>@Orca {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>.",
+          "rejectedValue": "Mention <code>@{{productName}} {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>.",
+          "role": "E-connector",
+          "callee": "translate"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/settings/agents/behavior/agent-awake-copy.ts",
+      "sha256": "13555c6f09992982849c74e63e3b014ad59eb9cb638cc09ccd43f9bf8106ded7",
+      "replacements": [
+        {
+          "before": "t(\n    AGENT_AWAKE_DESCRIPTION_DEFAULT_KEY,\n    'Choose On, Agent, or Off. Agent mode stays awake while agents are working. Orca also asks this device to stay awake when the lid is closed, subject to its power policy.'\n  )",
+          "after": "t(\n    AGENT_AWAKE_DESCRIPTION_DEFAULT_KEY,\n    \"Choose On, Agent, or Off. Agent mode stays awake while agents are working. {{productName}} also asks this device to stay awake when the lid is closed, subject to its power policy.\"\n  )",
+          "count": 1,
+          "kind": "translation"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/settings/source-control/KeepLocalMainUpToDateSetting.tsx",
+      "sha256": "0ecca33d3dc19c54689a9ab909112956dc059ab10fc5cac5d57575a6edb96b48",
+      "replacements": [
+        {
+          "before": "KEEP_LOCAL_MAIN_UP_TO_DATE_DESCRIPTION =\n  'When you create a workspace, Orca refreshes the remote base and safely fast-forwards your matching local branch, such as main or master. This keeps commands like git diff main...HEAD from comparing against stale history. Orca skips the update if that branch has uncommitted changes or local-only commits.'",
+          "after": "KEEP_LOCAL_MAIN_UP_TO_DATE_DESCRIPTION =\n  \"When you create a workspace, {{productName}} refreshes the remote base and safely fast-forwards your matching local branch, such as main or master. This keeps commands like git diff main...HEAD from comparing against stale history. {{productName}} skips the update if that branch has uncommitted changes or local-only commits.\"",
+          "count": 1,
+          "kind": "translation"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/worktree-list/rows/use-project-group-dialogs.ts",
+      "sha256": "275df4e09de4f914b1a44a47e7b01caa31ffee04f1ce0fe3873efc4dfb1722fa",
+      "replacements": [
+        {
+          "before": "'auto.components.sidebar.WorktreeList.groupRenameFailedDesc',\n              // Why: a falsy result also covers RPC timeout/disconnect, so the copy must not assert the host refused.\n              \"Orca could not confirm the new name with the group's host. Recheck the group after reconnecting.\"",
+          "after": "'auto.components.sidebar.WorktreeList.groupRenameFailedDesc',\n              // Why: a falsy result also covers RPC timeout/disconnect, so the copy must not assert the host refused.\n              \"{{productName}} could not confirm the new name with the group's host. Recheck the group after reconnecting.\"",
+          "count": 1,
+          "kind": "translation"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/onboarding/NotificationOnboardingPreview.tsx",
+      "sha256": "0d2084666ab0da5462167e1303783858c5fe12dfcc75bd78d93b944ba9649047",
+      "replacements": [
+        {
+          "before": "import { useEffect, useRef } from 'react'\n",
+          "after": "import { PRODUCT_NAME } from '../../../src/shared/unity/branding/product-identity'\nimport { useEffect, useRef } from 'react'\n",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": ">Orca</Text>",
+          "after": ">{PRODUCT_NAME}</Text>",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/app/mobile-onboarding.tsx",
+      "sha256": "0901f9e96b9a3e4867983fc3322ab93908ac6831271c1a51ca89c348075fe2fb",
+      "replacements": [
+        {
+          "before": "import { useCallback, useMemo, useRef, useState } from 'react'\n",
+          "after": "import { PRODUCT_NAME } from '../../src/shared/unity/branding/product-identity'\nimport { useCallback, useMemo, useRef, useState } from 'react'\n",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": ">Orca</Text>",
+          "after": ">{PRODUCT_NAME}</Text>",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/components/icons/OrcaLogo.tsx",
+      "sha256": "b96cea7d6e87512a471f9f376da33c057d9e8b20461ab2234d330ff1d51b7b31",
+      "replacements": [
+        {
+          "before": "import Svg, { G, Path, Defs } from 'react-native-svg'\nimport { colors } from '../../theme/mobile-theme'\nimport { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'\n\ntype Props = {\n  size?: number\n  color?: string\n}\n\nexport function OrcaLogo({ size = 24, color = colors.textPrimary }: Props) {\n  useMobileColorScheme()\n  const aspectRatio = 318.6 / 202.67\n  const width = size * aspectRatio\n  return (\n    <Svg width={width} height={size} viewBox=\"0 0 318.60232 202.66667\">\n      <Defs />\n      <G transform=\"translate(-6.6666669,-70.666669)\">\n        <Path\n          fill={color}\n          d=\"m 177.81311,248.33334 c 23.82304,-41.29793 40.54045,-66.84626 49.51207,-75.66667 6.81685,-6.70196 10.07373,-8.7374 20.07265,-12.54475 34.57822,-13.16655 61.04674,-26.78733 72.37222,-37.24295 9.62924,-8.88966 9.34286,-9.01142 -23.43671,-9.964 -35.71756,-1.03796 -43.72989,0.42119 -62.17546,11.323 -16.72118,9.88265 -34.20103,30.11225 -42.74704,49.47157 -2.57353,5.82985 -14.81294,44.3056 -27.96399,87.90747 -2.86036,9.48343 -3.02466,11.71633 -0.86213,11.71633 0.44382,0 7.29659,-11.25 15.22839,-25 z m -65.14644,-8.32267 C 120,239.3326 130.5,237.50979 136,235.95998 c 5.5,-1.5498 12.25,-3.13783 15,-3.52895 2.75,-0.39111 5,-0.95485 5,-1.25275 0,-0.29789 2.15135,-7.58487 4.78078,-16.19328 8.49209,-27.80201 12.21334,-40.41629 21.13747,-71.65166 4.81891,-16.86667 11.23502,-39.185 14.25802,-49.596301 5.12803,-17.66103 5.74763,-23.07037 2.64253,-23.07037 -1.84887,0 -4.07048,6.908293 -16.72243,52.000001 -21.78975,77.65896 -20.80806,74.74393 -26.84794,79.72251 -7.5925,6.25838 -25.03916,14.82524 -36.10856,17.73044 -17.0947,4.48656 -33.410599,3.86724 -53.116765,-2.01622 -18.569242,-5.54403 -23.142662,-5.80284 -33.639754,-1.9037 -5.875424,2.18242 -9.864152,5.04363 -16.716684,11.99127 -4.95,5.0187 -9.0000001,10.02884 -9.0000001,11.13364 0,1.75174 5.9276921,2.00299 46.3333351,1.96383 25.483334,-0.0247 52.333338,-0.59969 59.666668,-1.27777 z M 252.69513,104.63708 c 12.18267,-3.48651 15.77304,-7.895503 9.63821,-11.835773 -10.19296,-6.546726 -36.19849,-1.77301 -41.19436,7.561863 -1.2556,2.3461 -0.98698,3.2037 1.68353,5.375 2.69471,2.19098 4.59991,2.47691 12.53928,1.88189 5.14899,-0.3859 12.94899,-1.72824 17.33334,-2.98298 z\"\n        />\n      </G>\n    </Svg>\n  )\n}\n",
+          "after": "import Svg, { G, Path, Defs, Mask, Rect } from 'react-native-svg'\nimport { colors } from '../../theme/mobile-theme'\nimport { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'\n\ntype Props = { size?: number; color?: string }\n\nexport function OrcaLogo({ size = 24, color = colors.textPrimary }: Props) {\n  useMobileColorScheme()\n  return (\n    <Svg width={size * (646 / 656)} height={size} viewBox=\"189 204 646 656\">\n      <Defs>\n        <Mask id=\"unity-seam\" maskUnits=\"userSpaceOnUse\" x={0} y={0} width={1024} height={1024}>\n          <Rect width={1024} height={1024} fill=\"white\" />\n          <Path d=\"M 577.5 650.45 C 507.5 676.45 394.36 704.19 360.36 822.19\" fill=\"none\" stroke=\"black\" strokeWidth={16} />\n        </Mask>\n      </Defs>\n      <G mask=\"url(#unity-seam)\"><Path d=\"M 189 210 Q 189 204 195 204 L 375 204 Q 381 204 381 210 L 381 537 A 131 131 0 0 0 643 537 L 643 210 Q 643 204 649 204 L 829 204 Q 835 204 835 210 L 835 537 A 323 323 0 0 1 189 537 Z\" fill={color} /></G>\n    </Svg>\n  )\n}\n",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ],
+      "referenceAsset": {
+        "path": "resources/unity/icon-source/unity-mark-mono.svg",
+        "sha256": "321df02530c0419a6687e70f12795927b19e58af25022cbe85aee51a5bd10797",
+        "reason": "React Native SVG geometry faithfully derived from existing canonical Unity mark; exported symbol retained for callers"
+      }
+    },
+    {
+      "path": "src/main/i18n/main-i18n.ts",
+      "sha256": "f12c17a73da7d38539c35d541406cb8454bf267a4813c47115515159b2336c13",
+      "replacements": [
+        {
+          "before": "import { getSystemLanguageDetection } from './system-language'",
+          "after": "import { getSystemLanguageDetection } from './system-language'\nimport enRuntimeRequired from '../../renderer/src/i18n/en-runtime-required.json'",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "englishResources: {}",
+          "after": "englishResources: enRuntimeRequired",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/settings/agents/behavior/agent-status-hooks-copy.ts",
+      "sha256": "babc39c6a10b743473db4991f42a6cc51d6d3440370b64b177858c4d86a0ebee",
+      "replacements": [
+        {
+          "before": "t(\n    AGENT_STATUS_HOOKS_DESCRIPTION_KEY,\n    'Shows working, waiting, and done states in Orca. Turn off to remove Orca-managed hooks and stop reinstalling them.'\n  )",
+          "after": "t(\n    AGENT_STATUS_HOOKS_DESCRIPTION_KEY,\n    \"Shows working, waiting, and done states in {{productName}}. Turn off to remove {{productName}}-managed hooks and stop reinstalling them.\"\n  )",
+          "count": 1,
+          "kind": "translation"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/bots/bot-template-catalog/coding.ts",
+      "sha256": "8a8bcac27be394aa8b39db885a30aef15532d6af3aa861ba9462d3ecbdf9626f",
+      "replacements": [
+        {
+          "before": "firstChat:\n      'Lists workspaces whose agent finished with changes you haven’t reviewed or turned into a pull request. Orca already tells you when an agent is waiting on you; this covers what’s done.'",
+          "after": "firstChat:\n      \"Lists workspaces whose agent finished with changes you haven’t reviewed or turned into a pull request. {{productName}} already tells you when an agent is waiting on you; this covers what’s done.\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "watches: 'Your Orca workspaces'",
+          "after": "watches: \"Your {{productName}} workspaces\"",
+          "count": 1,
+          "kind": "translation"
+        },
+        {
+          "before": "watches: 'Your Orca workspaces and their pull requests'",
+          "after": "watches: \"Your {{productName}} workspaces and their pull requests\"",
+          "count": 1,
+          "kind": "translation"
+        }
+      ]
+    },
+    {
+      "path": "config/scripts/locale-catalog/locale-plural-forms.mjs",
+      "sha256": "e77be98b2a61b5cdf51f828925f8b12a820a4e1d6dde5d6264f51128b93d011b",
+      "replacements": [
+        {
+          "before": "export function interpolationVariablesMatch(sourceKey, enVariables, localeVariables) {",
+          "after": "export function interpolationVariablesMatch(sourceKey, enVariables, localeVariables) {\n  enVariables = enVariables.filter((value) => value !== '{{productName}}')\n  localeVariables = localeVariables.filter((value) => value !== '{{productName}}')",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/google/google-new-app-entry.test.tsx",
+      "sha256": "625918a21bd5aa03791d049ce99ba0911b2199392a04bb14e15cf63ac3f2ec57",
+      "replacements": [
+        {
+          "before": "      expect(Boolean(screen.queryByText(/^Update Orca on .+ to set up a new Google app\\.$/))).toBe(\n        !supported\n      )\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/slack/SlackSetupProblem.test.tsx",
+      "sha256": "0f8598e65f4b8bc585c054358ec51cafd457e59d49cce511ca54c23e3a79981a",
+      "replacements": [
+        {
+          "before": "    expect(view.text).toContain('Orca can’t reach build-box.')\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/managed-runtime/managed-runtime-install-view.test.ts",
+      "sha256": "cfcbb4044194b2bfc89ea9507d00bb2eaf56f29e27f667219c6e8be3dde946e4",
+      "replacements": [
+        {
+          "before": "    expect(pending.status).toBe('Installed by Orca · 1.5.0')\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/bot-presentation.test.ts",
+      "sha256": "6e7e9b3193c4af283ca3b5f9e8a3beabbed1004bbbb30beb81ef0be34b4d8fd3",
+      "replacements": [
+        {
+          "before": "    expect(message).toContain('update Orca on build-box')\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/google/set-bot-google.test.ts",
+      "sha256": "c1b22338bf26cb8c2c41e05c5f30afcc8c18768ee73716fdee3f15cbb86ddc4b",
+      "replacements": [
+        {
+          "before": "    expect(botErrorMessage(error)).toMatch(/^Update Orca on .+ to choose accounts\\.$/)\n",
+          "after": "    expect(error).toBeInstanceOf(Error)\n",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "import { botErrorMessage } from '../bot-presentation'\n",
+          "after": "",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/tasks/project-board/use-mobile-tasks-project-loading-actions.tsx",
+      "sha256": "e43b3a2440f6c07193a98bda0a75072a7d77610f30f825ab1abd8128882400a4",
+      "replacements": [
+        {
+          "before": "import { useCallback, useRef } from 'react'",
+          "after": "import { useCallback, useRef } from 'react'\nimport { translate } from '../../i18n/mobile-i18n'",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "\"Orca doesn't support this GitHub Project layout yet.\"",
+          "after": "translate('tasks.githubProjectPickers.unsupportedLayout', \"{{productName}} doesn't support this GitHub Project layout yet.\")",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/store/slices/worktrees/create/create-worktree.ts",
+      "sha256": "c34b1cebcfbf374d493c425222891b76be3e3d984e582a426378ffc6ef5e8bfa",
+      "replacements": [
+        {
+          "before": "import { showWorktreeCreateWarningToast } from './worktree-create-warning-toast'",
+          "after": "import { showWorktreeCreateWarningToast } from './worktree-create-warning-toast'\nimport { translate } from '@/i18n/i18n'",
+          "count": 1,
+          "kind": "adapter"
+        },
+        {
+          "before": "'Update Orca on the workspace host to reuse a branch or explicitly create a separate branch.'",
+          "after": "translate('workspace.branchChoice.hostUpdateRequired', 'Update {{productName}} on the workspace host to reuse a branch or explicitly create a separate branch.')",
+          "count": 1,
+          "kind": "adapter"
+        }
+      ]
+    },
+    {
+      "path": "mobile/src/session/native-chat/transcript/bot-cards/MobileGoogleSetupBlockerPanel.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "mobile/src/session/native-chat/transcript/bot-cards/mobile-google-setup-blocker-copy.ts",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/browser-pane/page-prompts/browser-extension-install-dialog-surface.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/workspace-creation/base-ref-update/WorktreeBaseFallbackDialogSurface.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/link-actions/LinkRoutingPreferenceDialogSurface.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/repo/toolchain/LocalGitToolchainScanBannerSurface.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/chrome/HelpMenuItems.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/host-admission/wsl/wsl-host-distro-model.ts",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/host-lifecycle/HostRemoveDialogSurface.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCardBody.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/unexpected-signout/UnexpectedSignoutCardBody.tsx",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "mobile/src/session/mobile-terminal-chat-continuation.ts",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/lib/simulator/runtime/emulator-runtime-attach.ts",
+      "sha256": null,
+      "replacements": [],
+      "newRulePath": true
+    },
+    {
+      "path": "src/renderer/src/components/bots/github/bot-github-card-face.ts",
+      "sha256": "2fe4b6334df03560939fee091f4199f7476914b6b78dbd1f30825558348e120f",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "bots.github.connection.notInstalled",
+          "value": "Signed in as @{{login}}. Install the Orca app on the repositories it may work in.",
+          "rejectedValue": "Signed in as @{{login}}. Install the {{productName}} app on the repositories it may work in.",
+          "role": "E-connector",
+          "callee": "translate"
+        },
+        {
+          "key": "settings.bots.githubStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "translate"
+        }
+      ]
+    },
+    {
+      "path": "src/renderer/src/components/bots/linear/bot-linear-card-face.ts",
+      "sha256": "5d95273a7ce16349f44d2bf5a7834b95c662e0f9f6e27312741d0e96347d91f1",
+      "replacements": [],
+      "sourceIdentities": [
+        {
+          "key": "settings.bots.linearStatus.notInstalled",
+          "value": "Orca not installed",
+          "rejectedValue": "{{productName}} not installed",
+          "role": "E-connector",
+          "callee": "translate"
+        }
+      ]
+    }
+  ],
+  "outputFormatting": [
+    "config/oxlint-performance-audit.json",
+    "mobile/app.json",
+    "mobile/rpc-foundation/goldens/browser-pointer-click-fallback.json",
+    "mobile/rpc-foundation/pilot-scenarios.json",
+    "src/shared/remote-runtime/orcad-distribution/local-build-compatibility-contract.json"
+  ],
+  "runtimeCatalogLinks": {
+    "src/renderer/src/i18n/en-runtime-required.json": {
+      "source": "src/renderer/src/i18n/locales/en.json",
+      "records": [
+        {
+          "key": "bots.github.connect.notInstalled",
+          "beforeValues": ["The {{productName}} app is not on any of your repositories yet."]
+        },
+        {
+          "key": "bots.github.connect.requested",
+          "beforeValues": [
+            "An owner of the organization has been asked to approve the {{productName}} app."
+          ]
+        }
+      ]
+    },
+    "mobile/src/i18n/en-runtime-required.json": {
+      "source": "mobile/src/i18n/locales/en.json",
+      "records": [
+        {
+          "key": "app.pairScan.cameraPermissionDescription",
+          "beforeValues": [
+            "Scan the QR code from {{productName}} on your desktop, or paste the pairing code instead."
+          ],
+          "absentAt": [
+            "b1637c851ab071ae2a07049bbce006751a410dfe",
+            "bc0ec379626bc614db43c3bd74eaf043170a3f00"
+          ]
+        },
+        {
+          "key": "app.pairScan.openDesktopStep",
+          "beforeValues": ["Open {{productName}} on your computer"],
+          "absentAt": [
+            "b1637c851ab071ae2a07049bbce006751a410dfe",
+            "bc0ec379626bc614db43c3bd74eaf043170a3f00"
+          ]
+        }
+      ]
+    }
+  },
+  "genericRename": {
+    "enabled": true
+  }
+}

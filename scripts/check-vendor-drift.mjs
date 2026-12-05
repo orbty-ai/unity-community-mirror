@@ -10,4 +10,7 @@ const differences=[];await Promise.all(Object.entries(spec.files).map(async([nam
  if(actual!==expected)differences.push({name,expected,actual});
 }));
 console.log(JSON.stringify({commit:execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),files:Object.keys(spec.files).length,differences},null,2));
-if(differences.length)process.exitCode=1;
+if(differences.length){
+ console.error('Vendor drift blocks this app revision. In the unity-community-mirror checkout run: node scripts/vendor.mjs /absolute/path/to/app-checkout-at-this-head ; then node scripts/check-vendor-drift.mjs /absolute/path/to/app-checkout-at-this-head. Use an isolated CI runner with app dependencies, validate mirror tests on a branch, publish vendor, and update the pinned mirror SHA in .github/workflows/community-contracts.yml before merging the app change.');
+ process.exitCode=1;
+}

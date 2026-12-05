@@ -1,0 +1,61 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { createRequire } from 'node:module'
+
+export function refreshBundledPluginHashes(tree, read) {
+  const indexPath = 'resources/plugins/launch/bundled-plugins.json'
+  if (!tree[indexPath]) {
+    return null
+  }
+  const verifier = createRequire(import.meta.url)(
+    '../../../../config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs'
+  )
+  const original = read(tree[indexPath][2])
+  const index = JSON.parse(original)
+  if (index.version !== 1 || !Array.isArray(index.plugins)) {
+    throw new Error('generic-rename: invalid bundled plugin index')
+  }
+  const directory = mkdtempSync(join(tmpdir(), 'unity-plugin-hashes-'))
+  try {
+    for (const entry of index.plugins) {
+      if (
+        typeof entry.path !== 'string' ||
+        !/^[A-Za-z0-9._-]+$/.test(entry.path) ||
+        ['.', '..'].includes(entry.path)
+      ) {
+        throw new Error('generic-rename: unsafe bundled plugin path')
+      }
+      const prefix = `resources/plugins/launch/${entry.path}/`
+      const root = join(directory, entry.path)
+      mkdirSync(root)
+      let count = 0
+      for (const [path, [mode, kind, oid]] of Object.entries(tree)) {
+        if (!path.startsWith(prefix)) {
+          continue
+        }
+        const relative = path.slice(prefix.length)
+        if (
+          kind !== 'blob' ||
+          !['100644', '100755'].includes(mode) ||
+          relative.split('/').some((part) => !part || part === '.' || part === '..') ||
+          /[\\:\0]/.test(relative)
+        ) {
+          throw new Error(`generic-rename: unsafe bundled plugin entry ${path}`)
+        }
+        const target = join(root, relative)
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, read(oid))
+        count++
+      }
+      if (!count) {
+        throw new Error(`generic-rename: missing bundled plugin ${entry.path}`)
+      }
+      entry.contentHash = verifier.hashPackagedPluginTree(root)
+    }
+    const updated = Buffer.from(`${JSON.stringify(index, null, 2)}\n`)
+    return updated.equals(original) ? null : { path: indexPath, bytes: updated }
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+}
