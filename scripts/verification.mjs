@@ -25,15 +25,17 @@ export function plan(catalog,locks,state,fp,{event='schedule',full=false}={}){
  const records=valid?state.records:{};
  const pending=all.filter(e=>records[key(e,fp)]?.commit!==e.release.commit);
  const needsFull=full||!valid||state.fullPending===true,allowed=!needsFull||event!=='schedule';
- const chosen=allowed?pending.slice(0,LIMITS.shards*LIMITS.perShard):[];
- return {fingerprint:fp,mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
+ const offset=valid&&state.cursor?pending.findIndex(e=>key(e,fp)>state.cursor):0;
+ const ordered=offset>0?[...pending.slice(offset),...pending.slice(0,offset)]:pending;
+ const chosen=allowed?ordered.slice(0,LIMITS.shards*LIMITS.perShard):[];
+ return {fingerprint:fp,cursor:chosen.length?key(chosen.at(-1),fp):(state?.cursor??''),mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
 }
 export function merge(catalog,locks,state,p,proofs){
  const records=state?.fingerprint===p.fingerprint?{...state.records}:{};
  const allowed=new Map(p.shards.flatMap(s=>s.entries).map(e=>[key(e,p.fingerprint),e]));
  for(const proof of proofs){const e=allowed.get(proof.key);if(!e||proof.fingerprint!==p.fingerprint||proof.commit!==e.release.commit||proof.contentHash!==e.release.contentHash||proof.installed!==true)throw Error('Invalid proof');records[proof.key]={commit:proof.commit};}
  const left=entries(catalog,locks).filter(e=>records[key(e,p.fingerprint)]?.commit!==e.release.commit).length;
- return {version:1,fingerprint:p.fingerprint,fullPending:p.mode==='full'&&left>0,records};
+ return {version:1,fingerprint:p.fingerprint,cursor:p.cursor,fullPending:p.mode==='full'&&left>0,records};
 }
 async function read(n,fallback){try{return JSON.parse(await fs.readFile(n,'utf8'));}catch(e){if(fallback!==undefined&&(e.code==='ENOENT'||e instanceof SyntaxError))return fallback;throw e;}}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
