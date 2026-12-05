@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import c from '../vendor/contracts.cjs';
+import {incrementalCandidates,CALL_LIMIT} from './incremental-discovery.mjs';
 import {checkPolicy} from './policy.mjs';
 import {LIMITS,budget,fairOrder,resemblesOfficial} from './budgets.mjs';
 export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
@@ -12,14 +13,16 @@ const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',
 const objectBytes=root=>{const counts=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));return (Number(counts.size)+Number(counts['size-pack']))*1024;};
 const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
 const write=(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
-export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
+export function apiClient(token=process.env.GH_TOKEN,quota=budget(),cache={},metrics={}){
+ let calls=0;metrics.calls=0;metrics.bytes=0;metrics.notModified=0;
  return async function api(route,{deadline=Infinity}={}){
   if(!route.startsWith('/')||route.startsWith('//'))throw Error('Invalid API route');
   for(let attempt=0;attempt<5;attempt++){
-   quota.check();
+   quota.check();if((metrics.calls=++calls)>CALL_LIMIT)throw Error('API call budget exceeded: 400');
    if(Date.now()>=deadline)throw Error('Repository time budget exceeded');
-   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining(),deadline-Date.now())))});
-   if(r.ok){const chunks=[];try{for await(const chunk of r.body){quota.bytes(chunk.length);chunks.push(chunk);}}catch(e){await r.body.cancel().catch(()=>{});throw e;}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(cache[route]?.etag?{'If-None-Match':cache[route].etag}:{}),...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining(),deadline-Date.now())))});
+   if(r.status===304&&cache[route]){metrics.notModified++;return structuredClone(cache[route].body);}
+   if(r.ok){const chunks=[];try{for await(const chunk of r.body){quota.bytes(chunk.length);metrics.bytes+=chunk.length;chunks.push(chunk);}}catch(e){await r.body.cancel().catch(()=>{});throw e;}const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!route.includes('/git/')&&!route.startsWith('/search/')&&r.headers.get('etag'))cache[route]={etag:r.headers.get('etag'),body};return body;}
    if([403,429,502,503].includes(r.status)){
     const reset=Number(r.headers.get('x-ratelimit-reset'))*1000-Date.now();
     const delay=Math.max(2000,Number(r.headers.get('retry-after'))*1000||0,r.headers.get('x-ratelimit-remaining')==='0'?reset:0);
@@ -31,10 +34,10 @@ export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
   throw Error('GitHub API retry budget exhausted');
  };
 }
-export async function discover(api,{pendingRanges=[]}={}){
+export async function discover(api,{pendingRanges=[],maxQueries=80}={}){
  const result=new Map(),heldRanges=[],ranges=pendingRanges.length?structuredClone(pendingRanges):[[Date.UTC(2007,0,1),Math.floor(Date.now()/1000)*1000]];
  let queries=0;
- while(ranges.length&&result.size<4000&&queries<80){
+ while(ranges.length&&result.size<4000&&queries<maxQueries){
   const [start,end]=ranges.shift();
   const q=encodeURIComponent('topic:'+TOPIC+' is:public fork:true created:'+new Date(start).toISOString()+'..'+new Date(end).toISOString());
   const route='/search/repositories?q='+q+'&sort=created&order=asc&per_page=100&page=';
@@ -45,7 +48,9 @@ export async function discover(api,{pendingRanges=[]}={}){
    const mid=Math.floor((start+end)/2/1000)*1000;
    ranges.unshift([start,mid],[mid+1000,end]);continue;
   }
+  if(queries+Math.ceil(first.total_count/100)-1>maxQueries){ranges.unshift([start,end]);break;}
   for(let page=1;page<=Math.ceil(first.total_count/100);page++){
+   if(page>1)queries++;
    const data=page===1?first:await api(route+page);
    if(data.incomplete_results)throw Error('Incomplete search page');
    for(const r of data.items)result.set(r.id,r);
@@ -88,18 +93,19 @@ export async function materialize(api,repo,commit,dir){
  }));
  return blobs;
 }
-export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
- const quota=budget(limits);api??=apiClient(process.env.GH_TOKEN,quota);
+export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=false,control={}}={}){
+ const quota=budget(limits);api??=apiClient(process.env.GH_TOKEN,quota,control.etags??=( {} ),control.metrics={});
  const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
  const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
- const found=state.discoveryPending?.length?state.discoveryPending:await discover(api,{pendingRanges:state.discoveryRanges||[]});if(found.pendingRanges)state.discoveryRanges=found.pendingRanges;
+ const found=incremental?await incrementalCandidates(api,state,control,discover):state.discoveryPending?.length?state.discoveryPending:await discover(api,{pendingRanges:state.discoveryRanges||[]});
+ if(!incremental&&found.pendingRanges)state.discoveryRanges=found.pendingRanges;
  if(found.heldRanges?.length)state.status.__discovery__={state:'held',reason:'Search saturation within one second; other ranges continue',ranges:found.heldRanges};
- const candidates=new Map(Object.values(state.identities).map(x=>[x.repoId,{id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}]));for(const hit of found)candidates.set(hit.id,hit);
- const discovered=[...candidates.values()],ordered=fairOrder(discovered,state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
+ const candidates=new Map(incremental?[]:Object.values(state.identities).map(x=>[x.repoId,{id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}]));for(const hit of found)candidates.set(hit.id,hit);
+ const discovered=[...candidates.values()],ordered=fairOrder(discovered,incremental?control.cursor||0:state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
  const selectedIds=new Set(selected.map(r=>r.id));
- state.discoveryPending=found.filter(r=>!selectedIds.has(r.id)).map(r=>({id:r.id,full_name:r.full_name,owner:{id:r.owner?.id??r.id}}));
- for(const id of state.active||[])if(discovered.some(r=>r.id===state.identities[id]?.repoId)&&!selectedIds.has(state.identities[id]?.repoId))active.add(id);
- state.cursor=(state.cursor||0)+limits.repos;
+ const pending=found.filter(r=>!selectedIds.has(r.id)).map(r=>({id:r.id,full_name:r.full_name,owner:{id:r.owner?.id??r.id},...(r.signature?{signature:r.signature}:{})}));
+ if(incremental){control.pending=pending;control.cursor=(control.cursor||0)+limits.repos;}else{state.discoveryPending=pending;state.cursor=(state.cursor||0)+limits.repos;}
+ for(const id of state.active||[])if(!selectedIds.has(state.identities[id]?.repoId))active.add(id);
  const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));
  let growth=0;const mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
@@ -195,10 +201,11 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
       active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});
      }catch(e){states.push({tag:tag.name,state:'rejected',reason:e.message.slice(0,3000)});}
     }
+    if(incremental&&hit.signature)(control.seen??={})[hit.id]=hit.signature;
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
     if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
-   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
+   }catch(e){if(incremental&&/budget|rate limit/.test(e.message))control.pending.push(hit);state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
   }
   // Keep immutable history, but publish only repositories that still opt in.
   // Existing bindings are checked directly, even when a discovery slice omits them.
@@ -208,4 +215,13 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
   return state;
  }finally{await fs.rm(temp,{recursive:true,force:true});}
 }
-if(process.argv[1]===new URL(import.meta.url).pathname)await intake();
+if(process.argv[1]===new URL(import.meta.url).pathname){
+ const file='.intake-state/control.json';const control=await json(file,{});
+ try{await intake({incremental:true,control});}finally{
+  await fs.mkdir('.intake-state',{recursive:true});
+  // Disposable cache is bounded; immutable locks and identities always stay in Git.
+  if(JSON.stringify(control.etags||{}).length>8*1024*1024)control.etags={};
+  if(Object.keys(control.seen||{}).length>5000)control.seen={};
+  await write(file,control);
+ }
+}

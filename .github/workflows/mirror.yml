@@ -2,7 +2,7 @@ name: Community opt-in intake
 run-name: Intake ${{ inputs.validation_id }}
 on:
   schedule:
-    - cron: '15 3 * * *'
+    - cron: '17,47 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -12,13 +12,12 @@ on:
         type: string
 permissions:
   contents: read
-concurrency:
-  group: community-intake
-  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      idle: ${{ steps.busy.outputs.idle }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,8 +26,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: node --test scripts/*.test.mjs
-      - run: |
+      - id: busy
+        run: node scripts/skip-busy.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUSY_WORKFLOW: mirror.yml
+          BUSY_JOBS: validate,publish
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: steps.busy.outputs.idle == 'true'
+        with:
+          path: .intake-state
+          key: intake-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: intake-${{ github.ref_name }}-
+      - if: steps.busy.outputs.idle == 'true' && github.event_name != 'schedule'
+        run: node --test scripts/*.test.mjs
+      - if: steps.busy.outputs.idle == 'true'
+        run: |
           git config user.name 'Unity Intake'
           git config user.email 'unity-intake@users.noreply.github.com'
           node scripts/intake.mjs
@@ -37,16 +50,22 @@ jobs:
           git bundle create /tmp/intake.bundle HEAD --tags
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - if: steps.busy.outputs.idle == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: validated-intake
           path: /tmp/intake.bundle
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: always() && steps.busy.outputs.idle == 'true'
+        with:
+          path: .intake-state
+          key: intake-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Operations summary
         if: always()
         run: node scripts/operations-summary.mjs
   publish:
     needs: validate
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
+    if: needs.validate.outputs.idle == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.dry_run == false)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

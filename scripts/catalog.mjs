@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import c from '../vendor/contracts.cjs';
 export function generate(snapshot,kills,delisted=[]){
  const parsed=c.kill.pluginKillListSchema.parse(kills);
@@ -27,6 +28,7 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
   for(const [key,identity] of Object.entries(previous.identities))if(snapshot.identities[key]?.repoId!==identity.repoId||snapshot.identities[key]?.ownerId!==identity.ownerId)throw Error('Numeric identity rollback or rewrite');
   generate(snapshot,kills,delisted);
  }catch(e){console.error('Mirror unavailable or invalid; independently apply local revocations:',e.message);snapshot=previous;}
+ await fs.writeFile('/tmp/catalog-source.txt',createHash('sha256').update(JSON.stringify(snapshot)).digest('hex'));
  const files=generate(snapshot,kills,delisted);
  for(const [name,value] of Object.entries(files))await fs.writeFile(name,JSON.stringify(value,null,2)+'\n');
  await fs.writeFile('last-snapshot.json',JSON.stringify(snapshot,null,2)+'\n');

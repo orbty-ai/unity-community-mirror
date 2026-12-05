@@ -90,3 +90,11 @@ test('discovery paginates beyond 100 and refuses incomplete search',async()=>{
 });
 
 test('repository release flood is rejected before downloading trees',async()=>{const f=await fixture();try{for(let i=0;i<33;i++)f.add('1.0.'+i);const s=await intake(f);assert.equal(s.active.length,0);assert.match(s.status[f.repo.full_name].reason,/new-release budget/);}finally{await f.cleanup();}});
+test('incremental unchanged snapshot is byte-identical; new push and daily topic removal',async()=>{
+ const f=await fixture();const control={};try{
+  f.add('1.0.0');await intake({...f,incremental:true,control});const before=await fs.readFile(path.join(f.root,'snapshot.json'),'utf8');
+  await intake({...f,incremental:true,control});assert.equal(await fs.readFile(path.join(f.root,'snapshot.json'),'utf8'),before);
+  f.add('1.1.0');f.repo.pushed_at=new Date().toISOString();const added=await intake({...f,incremental:true,control});assert.equal(added.catalog.plugins[0].releases.length,2);
+  f.repo.topics=[];control.day='previous-day';const removed=await intake({...f,incremental:true,control});assert.equal(removed.active.length,0);
+ }finally{await f.cleanup();}
+});

@@ -28,7 +28,7 @@ export function plan(catalog,locks,state,fp,{event='schedule',full=false}={}){
  const offset=valid&&state.cursor?pending.findIndex(e=>key(e,fp)>state.cursor):0;
  const ordered=offset>0?[...pending.slice(offset),...pending.slice(0,offset)]:pending;
  const chosen=allowed?ordered.slice(0,LIMITS.shards*LIMITS.perShard):[];
- return {fingerprint:fp,cursor:chosen.length?key(chosen.at(-1),fp):(state?.cursor??''),mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
+ return {fingerprint:fp,persist:chosen.length>0||(!valid&&all.length===0),cursor:chosen.length?key(chosen.at(-1),fp):(state?.cursor??''),mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
 }
 export function merge(catalog,locks,state,p,proofs){
  const records=state?.fingerprint===p.fingerprint?{...state.records}:{};
@@ -47,7 +47,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  }else{
   const p=plan(catalog,locks,state,fp,{event:process.env.VERIFY_EVENT,full:process.env.VERIFY_FULL==='true'});
   await fs.writeFile('/tmp/verification-plan.json',JSON.stringify(p));
-  if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,'matrix='+JSON.stringify({include:p.shards.map(s=>({shard:s.id}))})+'\nselected='+p.selected+'\n');
+  if(process.env.GITHUB_OUTPUT)await fs.appendFile(process.env.GITHUB_OUTPUT,'matrix='+JSON.stringify({include:p.shards.map(s=>({shard:s.id}))})+'\nselected='+p.selected+'\npersist='+p.persist+'\n');
   const summary={mode:p.mode,total:p.total,pending:p.pending,selected:p.selected,deferred:p.deferred};console.log(JSON.stringify(summary));
   if(process.env.GITHUB_STEP_SUMMARY)await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Verification plan\n```json\n'+JSON.stringify(summary,null,2)+'\n```\nFull recovery never runs on schedule. Dispatch full_verify to resume (32 releases/batch).\n');
  }
