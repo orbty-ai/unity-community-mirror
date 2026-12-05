@@ -30,7 +30,7 @@ var import_node_fs = require("node:fs");
 var import_promises = require("node:fs/promises");
 var import_node_path = require("node:path");
 
-// ../src/shared/plugins/installation/plugin-path-safety.ts
+// ../unity-mirror-policy/src/shared/plugins/installation/plugin-path-safety.ts
 var WINDOWS_DEVICE_NAME_RE = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9\u00B9\u00B2\u00B3]|lpt[1-9\u00B9\u00B2\u00B3])(?:\..*)?$/i;
 var WINDOWS_FORBIDDEN_CHAR_RE = /[<>:"|?*]/;
 var PATH_SEGMENT = String.raw`[^<>:"|?*\x00-\x1f\\/]*[^<>:"|?*\x00-\x1f\\/. ]`;

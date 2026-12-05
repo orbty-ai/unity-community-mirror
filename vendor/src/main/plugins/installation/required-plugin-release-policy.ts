@@ -1,4 +1,4 @@
-import { satisfies } from 'semver'
+import { satisfiesPluginRequiredVersion } from '../../../shared/plugins/catalog/plugin-mirror-revision'
 import type { PluginMarketplaceGitSource } from '../../../shared/plugins/catalog/plugin-marketplace'
 import {
   isCommunityPluginChannel,
@@ -19,7 +19,7 @@ export function requiredPluginReleaseAllowed(
       (rule) =>
         rule.pluginKey !== pluginKey ||
         (source !== undefined &&
-          satisfies(version, rule.version) &&
+          satisfiesPluginRequiredVersion(version, rule.version) &&
           matchesCatalog(rule.catalog, source))
     ) ?? true
   )

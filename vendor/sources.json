@@ -1,7 +1,7 @@
 {
   "repository": "orbty-ai/unity",
-  "commit": "88d1989a43baad1d8f01d4cbeea663a56f878964",
-  "hostVersion": "1.5.2",
+  "commit": "15d4d4fee98be805b4d082613baa062c3fe6806a",
+  "hostVersion": "1.5.3",
   "files": {
     "scripts/unity/upstream-sync/port/generic-rename.mjs": "2ecec2c9d97d7df75d9c680b2b034d4b1aed407f301bba9bb55ab328762ee82a",
     "scripts/unity/upstream-sync/port/generic-rename.json": "9e08ba1882c636fde39d69c1b460dc7591603ba6375c4c21087fbf4e83df7274",
@@ -123,7 +123,8 @@
     "src/main/plugins/catalog/plugin-marketplace-team-policy.ts": "410e8479004af0d3ac8d41d93947a0d2431743b41bf5bc69366a73e3f7a2578f",
     "src/main/unity-profiles/cloud-session/profile-cloud-session-identity.ts": "0f4c8e9991f534e57face2aa12ded0c0f3e2880773418e6e44fb9704219eb639",
     "src/main/unity-profiles/cloud-auth/active-team-capabilities.ts": "701d9533a943db01dc3fc64546a381763f3e02f164247461217b8e5611751006",
-    "src/main/plugins/installation/required-plugin-release-policy.ts": "f7a18a4ae28b7282162826f58b52f9d1bbabd51404551124d01314b2c7fcc881",
+    "src/shared/plugins/catalog/plugin-mirror-revision.ts": "e0f5dbc67fc9d75bfdc7f4974679f58d36eaf3e70b49c273e6bb6eba83608f14",
+    "src/main/plugins/installation/required-plugin-release-policy.ts": "3b99274de145bfe7c19ddec50c17f31b5b88e08d7206eb92072830ddb1b866f2",
     "src/main/plugins/installation/plugin-team-install-policy.ts": "dc040ddd2df95da89def62286ac8991576e60a3d8c4a7824734873b10cfcf6fc",
     "src/main/plugins/installation/plugin-current-pointer.ts": "880c8e8fb55ccf09c4b26d3ea398460bc3f2130a07bde0cef28317efa9d2a2e2",
     "src/main/plugins/installation/plugin-install-provenance.ts": "b17b508eadba9afadc8b99167bb7b010bb32268f31c37432ad4c1b0139feeadb",
@@ -135,6 +136,6 @@
     "src/shared/copy-path.ts": "fc1c8497a2a553bde7f8ed60f868f371d9b94abc711d55d7711dd6692d614daf",
     "src/main/plugins/installation/plugin-install-staging.ts": "5b24e0a64bd5254e238a49206154d43e3072a35f260647761869dd3dd12fa07e"
   },
-  "bundleHash": "f7e378ee8c3c31b7a00a3c144525c71f107405d1bf77001a1baa1af6be7a9de5",
-  "upstreamHash": "f4c410a59a72eda991700c5748ec7911e591b7bac9834136c6ff0562548ffbf6"
+  "bundleHash": "d8bd5122a8fe6af0e1152aefae9392a696a761057ae5a875bd3a517d7b21474a",
+  "upstreamHash": "8885c8e804117677c9ccc8e90394839a76b86362a9a8a5f606ad340f1d669179"
 }
