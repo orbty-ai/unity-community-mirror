@@ -36,6 +36,8 @@ test('positive pipeline: exact mirror bytes, real installer, new tag, idempotenc
   f.releases[0].commit.sha='f'.repeat(40);const moved=await intake(f);assert.match(moved.status[f.repo.full_name].releases[0].reason,/Moved tag/);
   kills.plugins.push({pluginKey:p.id,reason:'Fixture proof'});assert.equal(generate(next,kills)['unity-catalog.json'].plugins.length,0);
   assert.equal(Object.keys(generate(next,kills)['releases.lock.json']).length,2);
+  const many=structuredClone(next);many.catalog.plugins[0].releases=Array.from({length:33},(_,i)=>({...p.releases[0],version:'2.0.'+(32-i)}));
+  const capped=generate(many,{...kills,plugins:[]});assert.equal(capped['unity-catalog.json'].plugins[0].releases.length,32);assert.deepEqual(capped['releases.lock.json'],many.locks);
  }finally{await f.cleanup();}
 });
 test('reserved organization and Orca format are rejected',async()=>{

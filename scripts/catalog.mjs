@@ -4,7 +4,7 @@ export function generate(snapshot,kills,delisted=[]){
  const parsed=c.kill.pluginKillListSchema.parse(kills);
  if(parsed.plugins.length!==kills.plugins.length||c.kill.isPluginKillListTooFarInFuture(parsed))throw Error('Invalid kill list');
  const blocked=new Set([...parsed.plugins.map(p=>p.pluginKey),...delisted]);
- const catalog={...snapshot.catalog,plugins:snapshot.catalog.plugins.filter(p=>snapshot.active.includes(p.id)&&!blocked.has(p.id))};
+ const catalog={...snapshot.catalog,plugins:snapshot.catalog.plugins.filter(p=>snapshot.active.includes(p.id)&&!blocked.has(p.id)).map(p=>({...p,releases:p.releases.slice(0,32)}))};
  const validated=c.catalog.pluginCatalogSchema.parse(catalog);
  if(validated.plugins.length!==catalog.plugins.length||validated.plugins.some((p,i)=>p.releases.length!==catalog.plugins[i].releases.length))throw Error('Catalog parser dropped data');
  c.provenance.validateMarketplaceProvenance({source:{url:'https://github.com/orbty-ai/unity-community-plugins.git'}},{marketplace:validated});

@@ -152,10 +152,10 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       for(const b of blobs){const hash=run(['hash-object','-w','--stdin'],await fs.readFile(path.join(dir,b.path)));run(['update-index','--add','--cacheinfo',b.mode+','+hash+','+b.path]);}
       const tree=run(['write-tree']);
       const commit=run(['commit-tree',tree,'-m','Freeze '+name+' '+tag.name]);
-      const record={...c.release.pluginCatalogReleaseEntry(manifest,{commit,contentHash:hashed.hash}),license:manifest.license};
+      const record={...c.release.pluginCatalogReleaseEntry(manifest,{commit,contentHash:hashed.hash}),license:manifest.license,repository:'https://github.com/'+name};
       const result=await c.installer.installStagedPluginTree({pluginsDir:path.join(temp,'profile-'+commit,'plugins'),stagingDir:dir,hostVersion:'1.5.2',identity:{pluginKey:id},resolvedCommit:commit,release:record,source:{kind:'marketplace',marketplace:{url:CATALOG,ref:'main',resolvedCommit:git(root,'rev-parse','HEAD')},plugin:source}});
       if(!result.ok)throw Error(result.error);
-      const entry={id,source,description:manifest.description||manifest.name,categories:[],releases:[record]};
+      const entry={id,source,ownerId:repo.owner.id,description:manifest.description||manifest.name,categories:[],releases:[record]};
       const check=c.catalog.pluginCatalogSchema.parse({...state.catalog,plugins:[entry]});
       if(check.plugins.length!==1||check.plugins[0].releases.length!==1)throw Error('Catalog parser dropped release');
       git(root,'check-ref-format','refs/tags/'+source.ref);
