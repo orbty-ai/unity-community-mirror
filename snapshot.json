@@ -87,7 +87,7 @@
   "status": {
     "acardozzo/weunity-plugin-fixture": {
       "repoId": 1484777840,
-      "state": "listed",
+      "state": "rejected",
       "releases": [
         {
           "tag": "v1.0.0",
@@ -99,7 +99,8 @@
           "state": "listed",
           "pluginId": "acardozzo.intake-test-fixture"
         }
-      ]
+      ],
+      "reason": "Repository no longer discoverable with weunity-plugin topic"
     },
     "orbty-ai/weunity-plugin-intake-test-fixture": {
       "repoId": 1484776508,
@@ -128,7 +129,5 @@
       }
     ]
   },
-  "active": [
-    "acardozzo.intake-test-fixture"
-  ]
+  "active": []
 }
