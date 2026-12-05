@@ -443,10 +443,31 @@ export function loadGenericRename({
   // A path exception either keeps a file byte-identical, or (mode "literals") keeps only what the file
   // says about the other product: string, template-text and regex literal contents and comments. Its code
   // (identifiers) and relative module specifiers follow the rename, so it stays wired to renamed modules.
+  // An exception also keeps the file's whole path, unless it says "paths": "directory": then only the
+  // file name is kept and its directories follow the rename, so the file stays beside its siblings.
   const pathException = (path) => pathExceptions.find((e) => !e.mode && e.re.test(path))?.id ?? null
   const literalException = (path) =>
     pathExceptions.find((e) => e.mode === 'literals' && e.re.test(path))?.id ?? null
-  const mapPath = (path) => (pathException(path) || literalException(path) ? path : mapText(path))
+  const keptPath = (path) =>
+    pathExceptions.find((e) => e.paths !== 'directory' && e.re.test(path))?.id ?? null
+  const splitName = (path) => {
+    const slash = path.lastIndexOf('/')
+    return [path.slice(0, slash + 1), path.slice(slash + 1)]
+  }
+  const mapPath = (path) => {
+    if (keptPath(path)) {
+      return path
+    }
+    if (pathException(path)) {
+      const [directory, name] = splitName(path)
+      return `${directory && mapText(directory)}${name}`
+    }
+    return mapText(path)
+  }
+  // The part of a path that must carry no old name: none when kept whole, the directories when only
+  // the file name is kept, the whole path otherwise.
+  const renamablePath = (path) =>
+    keptPath(path) ? '' : pathException(path) ? splitName(path)[0] : path
   const mapCode = (text) =>
     segments(text)
       .map((seg) => (seg.kind === 'literal' ? seg.text : mapText(seg.text)))
@@ -579,6 +600,8 @@ export function loadGenericRename({
     mapBytes,
     pathException,
     literalException,
+    keptPath,
+    renamablePath,
     residuals,
     spec,
     identity: id

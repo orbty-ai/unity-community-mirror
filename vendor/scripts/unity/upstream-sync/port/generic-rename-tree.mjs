@@ -360,10 +360,7 @@ export function normalize(mapper, repo, commits, selectors = [], { write = true 
   }
   for (const l of labels) {
     for (const path of listed[l].keys()) {
-      if (mapper.pathException(path) || mapper.literalException(path)) {
-        continue
-      }
-      for (const f of mapper.residuals(mapper.mapPath(path)).found) {
+      for (const f of mapper.residuals(mapper.renamablePath(mapper.mapPath(path))).found) {
         gate.push({ tree: l, kind: 'unclassified-name', path, value: f.context })
       }
     }
@@ -543,16 +540,16 @@ export function inventory(mapper, repo, commit) {
   const count = (bag, k) => (bag[k] = (bag[k] ?? 0) + 1)
   for (const [path, [, kind, oid]] of [...listed].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const exception = mapper.pathException(path)
+    const to = mapper.mapPath(path)
+    out.renamedPaths += to !== path ? 1 : 0
+    const p = mapper.residuals(mapper.renamablePath(to))
+    p.found.forEach((f) =>
+      out.residuals.push({ path, where: 'path', word: f.word, context: f.context })
+    )
     if (exception) {
       count(out.pathExceptions, exception)
       continue
     }
-    const to = mapper.mapPath(path)
-    out.renamedPaths += to !== path ? 1 : 0
-    const p = mapper.residuals(mapper.literalException(path) ? '' : to)
-    p.found.forEach((f) =>
-      out.residuals.push({ path, where: 'path', word: f.word, context: f.context })
-    )
     if (kind !== 'blob' || !hits.has(path)) {
       continue
     }
@@ -595,16 +592,16 @@ export function residualScan(mapper, repo, commit) {
   const blobs = readBlobs(repo, [...new Set(candidates.map(([, [, , oid]]) => oid))])
   for (const [path] of [...listed].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const exception = mapper.pathException(path)
+    const p = mapper.residuals(mapper.renamablePath(path))
+    for (const f of p.found) {
+      rows.push({ path, where: 'path', context: f.context })
+    }
+    p.kept.forEach((k) => (kept[k] = (kept[k] ?? 0) + 1))
     if (exception) {
       kept[exception] = (kept[exception] ?? 0) + 1
       continue
     }
     const literalMode = mapper.literalException(path)
-    const p = mapper.residuals(literalMode ? '' : path)
-    for (const f of p.found) {
-      rows.push({ path, where: 'path', context: f.context })
-    }
-    p.kept.forEach((k) => (kept[k] = (kept[k] ?? 0) + 1))
     if (!hits.has(path)) {
       continue
     }
