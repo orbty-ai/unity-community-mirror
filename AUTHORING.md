@@ -25,3 +25,8 @@ Report abuse through the catalog's report-plugin issue template; sensitive vulne
 
 ## Intake resource budgets
 Each repository may propose at most 32 previously unseen versions per scan, totaling at most 50 MiB of tree bytes. Larger batches require maintainer review and are rejected with a status reason. Each tree has at most 2,000 files. New-release processing stops requesting API data after a two-minute repository budget (an in-flight API retry may complete later). These limits do not certify code safety.
+
+### Global admission ceilings
+Each run examines up to 100 repositories in numeric-owner round-robin order, rotating the owner cursor between successful scans. At most 64 new-release attempts, 100 MiB of API response bytes, and ten minutes of API wall time are allowed. Per-repository temporary trees and installation profiles are deleted in finally blocks. New content is refused near a 1 GiB Git object-store ceiling, preserving historical tags and independent catalog revocation. The 100 MiB run growth ceiling applies to raw blobs (Git storage overhead is additional). Discovery above 5,000 repositories fails closed and requires partitioning by maintainers; this is a known availability limit, not complete Sybil resistance. Workflow hard timeout remains 20 minutes.
+
+The application must include the community revocation consumer from Unity PR 56 before this intake is enabled. Older application builds only fetch the official kill list. Enabling the disabled schedules is the final operation after approval; passing a dry run does not authorize enabling them.
