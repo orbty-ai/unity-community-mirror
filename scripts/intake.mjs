@@ -112,8 +112,8 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
     quota.check();
     const repo=await api('/repos/'+name);
     if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with weunity-plugin topic required'};continue;}
-    if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
     if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
+    if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
     for(const [boundId,bound] of Object.entries(state.identities))if(bound.repoId===repo.id&&(bound.repository!==name||bound.ownerId!==repo.owner.id)){
      const confirmed=confirmations[boundId];
      if(!confirmed||confirmed.repoId!==repo.id||confirmed.repository!==name||confirmed.ownerId!==repo.owner.id)throw Error('Repository rename/transfer held for maintainer confirmation');
