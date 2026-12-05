@@ -48,6 +48,7 @@ const modules = {
   installer: "src/main/plugins/installation/plugin-install-staging.ts",
 };
 const result = esbuild.buildSync({
+  absWorkingDir: root,
   stdin: {
     contents: Object.entries(modules)
       .map(([n, p]) => `export * as ${n} from './${p}'`)

@@ -33,9 +33,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/identity.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/identity.js
 var require_identity = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/identity.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/identity.js"(exports2) {
     "use strict";
     var ALIAS = /* @__PURE__ */ Symbol.for("yaml.alias");
     var DOC = /* @__PURE__ */ Symbol.for("yaml.document");
@@ -90,9 +90,9 @@ var require_identity = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/visit.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/visit.js
 var require_visit = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/visit.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/visit.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
@@ -248,9 +248,9 @@ var require_visit = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/directives.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/directives.js
 var require_directives = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/directives.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/directives.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var visit3 = require_visit();
@@ -419,9 +419,9 @@ var require_directives = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/anchors.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/anchors.js
 var require_anchors = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/anchors.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/anchors.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var visit3 = require_visit();
@@ -489,9 +489,9 @@ var require_anchors = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/applyReviver.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/applyReviver.js
 var require_applyReviver = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/applyReviver.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/applyReviver.js"(exports2) {
     "use strict";
     function applyReviver(reviver, obj, key, val) {
       if (val && typeof val === "object") {
@@ -539,9 +539,9 @@ var require_applyReviver = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/toJS.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/toJS.js
 var require_toJS = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/toJS.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/toJS.js"(exports2) {
     "use strict";
     var identity = require_identity();
     function toJS(value, arg, ctx) {
@@ -569,9 +569,9 @@ var require_toJS = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Node.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Node.js
 var require_Node = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Node.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Node.js"(exports2) {
     "use strict";
     var applyReviver = require_applyReviver();
     var identity = require_identity();
@@ -610,9 +610,9 @@ var require_Node = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Alias.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Alias.js
 var require_Alias = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Alias.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Alias.js"(exports2) {
     "use strict";
     var anchors = require_anchors();
     var visit3 = require_visit();
@@ -728,9 +728,9 @@ var require_Alias = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Scalar.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Scalar.js
 var require_Scalar = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Scalar.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Scalar.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Node = require_Node();
@@ -758,9 +758,9 @@ var require_Scalar = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/createNode.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/createNode.js
 var require_createNode = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/createNode.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/createNode.js"(exports2) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -833,9 +833,9 @@ var require_createNode = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Collection.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Collection.js
 var require_Collection = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Collection.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Collection.js"(exports2) {
     "use strict";
     var createNode = require_createNode();
     var identity = require_identity();
@@ -976,9 +976,9 @@ var require_Collection = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyComment.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyComment.js
 var require_stringifyComment = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyComment.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyComment.js"(exports2) {
     "use strict";
     var stringifyComment = (str) => str.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent) {
@@ -993,9 +993,9 @@ var require_stringifyComment = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/foldFlowLines.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/foldFlowLines.js
 var require_foldFlowLines = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/foldFlowLines.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/foldFlowLines.js"(exports2) {
     "use strict";
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
@@ -1129,9 +1129,9 @@ ${indent}${text4.slice(fold + 1, end2)}`;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyString.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyString.js
 var require_stringifyString = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyString.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyString.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var foldFlowLines = require_foldFlowLines();
@@ -1412,9 +1412,9 @@ ${indent}`);
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringify.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringify.js
 var require_stringify = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringify.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringify.js"(exports2) {
     "use strict";
     var anchors = require_anchors();
     var identity = require_identity();
@@ -1536,9 +1536,9 @@ ${ctx.indent}${str}`;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyPair.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyPair.js
 var require_stringifyPair = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyPair.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyPair.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1669,9 +1669,9 @@ ${ctx.indent}`;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js
 var require_log = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/log.js"(exports2) {
     "use strict";
     var node_process = require("process");
     function debug(logLevel, ...messages) {
@@ -1691,9 +1691,9 @@ var require_log = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/merge.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/merge.js
 var require_merge = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1751,9 +1751,9 @@ var require_merge = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/addPairToJSMap.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/addPairToJSMap.js
 var require_addPairToJSMap = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports2) {
     "use strict";
     var log = require_log();
     var merge2 = require_merge();
@@ -1815,9 +1815,9 @@ var require_addPairToJSMap = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Pair.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Pair.js
 var require_Pair = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Pair.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/Pair.js"(exports2) {
     "use strict";
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
@@ -1855,9 +1855,9 @@ var require_Pair = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyCollection.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyCollection.js
 var require_stringifyCollection = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var stringify = require_stringify();
@@ -2006,9 +2006,9 @@ ${indent}${end}`;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLMap.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLMap.js
 var require_YAMLMap = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLMap.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLMap.js"(exports2) {
     "use strict";
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
@@ -2150,9 +2150,9 @@ var require_YAMLMap = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/map.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/map.js
 var require_map = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/map.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/map.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var YAMLMap = require_YAMLMap();
@@ -2172,9 +2172,9 @@ var require_map = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLSeq.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLSeq.js
 var require_YAMLSeq = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLSeq.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/nodes/YAMLSeq.js"(exports2) {
     "use strict";
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
@@ -2288,9 +2288,9 @@ var require_YAMLSeq = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/seq.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/seq.js
 var require_seq = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/seq.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/seq.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var YAMLSeq = require_YAMLSeq();
@@ -2310,9 +2310,9 @@ var require_seq = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/string.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/string.js
 var require_string = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/string.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/string.js"(exports2) {
     "use strict";
     var stringifyString = require_stringifyString();
     var string4 = {
@@ -2329,9 +2329,9 @@ var require_string = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/null.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/null.js
 var require_null = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/null.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/common/null.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var nullTag = {
@@ -2347,9 +2347,9 @@ var require_null = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/bool.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/bool.js
 var require_bool = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/bool.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/bool.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var boolTag = {
@@ -2371,9 +2371,9 @@ var require_bool = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyNumber.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyNumber.js
 var require_stringifyNumber = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports2) {
     "use strict";
     function stringifyNumber({ format, minFractionDigits, tag, value }) {
       if (typeof value === "bigint")
@@ -2398,9 +2398,9 @@ var require_stringifyNumber = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/float.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/float.js
 var require_float = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/float.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/float.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2444,9 +2444,9 @@ var require_float = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/int.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/int.js
 var require_int = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/int.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/int.js"(exports2) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2489,9 +2489,9 @@ var require_int = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/schema.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/schema.js
 var require_schema = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/schema.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/core/schema.js"(exports2) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -2517,9 +2517,9 @@ var require_schema = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/json/schema.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/json/schema.js
 var require_schema2 = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/json/schema.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/json/schema.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var map2 = require_map();
@@ -2584,9 +2584,9 @@ var require_schema2 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/binary.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/binary.js
 var require_binary = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports2) {
     "use strict";
     var node_buffer = require("buffer");
     var Scalar = require_Scalar();
@@ -2650,9 +2650,9 @@ var require_binary = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/pairs.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/pairs.js
 var require_pairs = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -2728,9 +2728,9 @@ ${cn.comment}` : item.comment;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/omap.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/omap.js
 var require_omap = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var toJS = require_toJS();
@@ -2806,9 +2806,9 @@ var require_omap = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/bool.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/bool.js
 var require_bool2 = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     function boolStringify({ value, source }, ctx) {
@@ -2838,9 +2838,9 @@ var require_bool2 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/float.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/float.js
 var require_float2 = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2887,9 +2887,9 @@ var require_float2 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/int.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/int.js
 var require_int2 = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports2) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2966,9 +2966,9 @@ var require_int2 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/set.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/set.js
 var require_set = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -3055,9 +3055,9 @@ var require_set = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
 var require_timestamp = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports2) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     function parseSexagesimal(str, asBigInt) {
@@ -3143,9 +3143,9 @@ var require_timestamp = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/schema.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/schema.js
 var require_schema3 = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports2) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -3187,9 +3187,9 @@ var require_schema3 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/tags.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/tags.js
 var require_tags = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/tags.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/tags.js"(exports2) {
     "use strict";
     var map2 = require_map();
     var _null4 = require_null();
@@ -3281,9 +3281,9 @@ var require_tags = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/Schema.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/Schema.js
 var require_Schema = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/Schema.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/Schema.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var map2 = require_map();
@@ -3313,9 +3313,9 @@ var require_Schema = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyDocument.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyDocument.js
 var require_stringifyDocument = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var stringify = require_stringify();
@@ -3393,9 +3393,9 @@ var require_stringifyDocument = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/Document.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/Document.js
 var require_Document = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/Document.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/doc/Document.js"(exports2) {
     "use strict";
     var Alias = require_Alias();
     var Collection = require_Collection();
@@ -3702,9 +3702,9 @@ var require_Document = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js
 var require_errors = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js"(exports2) {
     "use strict";
     var YAMLError = class extends Error {
       constructor(name, pos, code, message) {
@@ -3767,9 +3767,9 @@ ${pointer}
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-props.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-props.js
 var require_resolve_props = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-props.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-props.js"(exports2) {
     "use strict";
     function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
@@ -3901,9 +3901,9 @@ var require_resolve_props = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-contains-newline.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-contains-newline.js
 var require_util_contains_newline = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-contains-newline.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-contains-newline.js"(exports2) {
     "use strict";
     function containsNewline(key) {
       if (!key)
@@ -3943,9 +3943,9 @@ var require_util_contains_newline = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-flow-indent-check.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-flow-indent-check.js
 var require_util_flow_indent_check = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports2) {
     "use strict";
     var utilContainsNewline = require_util_contains_newline();
     function flowIndentCheck(indent, fc, onError) {
@@ -3961,9 +3961,9 @@ var require_util_flow_indent_check = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-map-includes.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-map-includes.js
 var require_util_map_includes = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-map-includes.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-map-includes.js"(exports2) {
     "use strict";
     var identity = require_identity();
     function mapIncludes(ctx, items, search) {
@@ -3977,9 +3977,9 @@ var require_util_map_includes = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-map.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-map.js
 var require_resolve_block_map = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-map.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-map.js"(exports2) {
     "use strict";
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
@@ -4085,9 +4085,9 @@ var require_resolve_block_map = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-seq.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-seq.js
 var require_resolve_block_seq = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-seq.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-seq.js"(exports2) {
     "use strict";
     var YAMLSeq = require_YAMLSeq();
     var resolveProps = require_resolve_props();
@@ -4136,9 +4136,9 @@ var require_resolve_block_seq = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-end.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-end.js
 var require_resolve_end = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-end.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-end.js"(exports2) {
     "use strict";
     function resolveEnd(end, offset, reqSpace, onError) {
       let comment = "";
@@ -4179,9 +4179,9 @@ var require_resolve_end = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-collection.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-collection.js
 var require_resolve_flow_collection = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -4373,9 +4373,9 @@ var require_resolve_flow_collection = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-collection.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-collection.js
 var require_compose_collection = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-collection.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-collection.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4438,9 +4438,9 @@ var require_compose_collection = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-scalar.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-scalar.js
 var require_resolve_block_scalar = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     function resolveBlockScalar(ctx, scalar2, onError) {
@@ -4621,9 +4621,9 @@ var require_resolve_block_scalar = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-scalar.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-scalar.js
 var require_resolve_flow_scalar = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports2) {
     "use strict";
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
@@ -4842,9 +4842,9 @@ var require_resolve_flow_scalar = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-scalar.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-scalar.js
 var require_compose_scalar = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-scalar.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-scalar.js"(exports2) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4923,9 +4923,9 @@ var require_compose_scalar = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-empty-scalar-position.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-empty-scalar-position.js
 var require_util_empty_scalar_position = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports2) {
     "use strict";
     function emptyScalarPosition(offset, before, pos) {
       if (before) {
@@ -4953,9 +4953,9 @@ var require_util_empty_scalar_position = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-node.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-node.js
 var require_compose_node = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-node.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-node.js"(exports2) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -5059,9 +5059,9 @@ var require_compose_node = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-doc.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-doc.js
 var require_compose_doc = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-doc.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/compose-doc.js"(exports2) {
     "use strict";
     var Document = require_Document();
     var composeNode = require_compose_node();
@@ -5102,9 +5102,9 @@ var require_compose_doc = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/composer.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/composer.js
 var require_composer = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/composer.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/composer.js"(exports2) {
     "use strict";
     var node_process = require("process");
     var directives = require_directives();
@@ -5310,9 +5310,9 @@ ${end.comment}` : end.comment;
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-scalar.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-scalar.js
 var require_cst_scalar = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-scalar.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-scalar.js"(exports2) {
     "use strict";
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -5495,9 +5495,9 @@ var require_cst_scalar = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-stringify.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-stringify.js
 var require_cst_stringify = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-stringify.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-stringify.js"(exports2) {
     "use strict";
     var stringify = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
@@ -5556,9 +5556,9 @@ var require_cst_stringify = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-visit.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-visit.js
 var require_cst_visit = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-visit.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-visit.js"(exports2) {
     "use strict";
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
@@ -5618,9 +5618,9 @@ var require_cst_visit = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst.js
 var require_cst = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst.js"(exports2) {
     "use strict";
     var cstScalar = require_cst_scalar();
     var cstStringify = require_cst_stringify();
@@ -5720,9 +5720,9 @@ var require_cst = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/lexer.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/lexer.js
 var require_lexer = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/lexer.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/lexer.js"(exports2) {
     "use strict";
     var cst = require_cst();
     function isEmpty(ch) {
@@ -6309,9 +6309,9 @@ var require_lexer = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/line-counter.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/line-counter.js
 var require_line_counter = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/line-counter.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/line-counter.js"(exports2) {
     "use strict";
     var LineCounter = class {
       constructor() {
@@ -6340,9 +6340,9 @@ var require_line_counter = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/parser.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/parser.js
 var require_parser = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/parser.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/parser.js"(exports2) {
     "use strict";
     var node_process = require("process");
     var cst = require_cst();
@@ -7214,9 +7214,9 @@ var require_parser = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/public-api.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/public-api.js
 var require_public_api = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/public-api.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/public-api.js"(exports2) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7311,9 +7311,9 @@ var require_public_api = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/index.js
+// node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/index.js
 var require_dist = __commonJS({
-  "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/index.js"(exports2) {
+  "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/index.js"(exports2) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7363,9 +7363,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/constants.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/constants.js
 var require_constants = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/constants.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/constants.js"(exports2, module2) {
     "use strict";
     var SEMVER_SPEC_VERSION = "2.0.0";
     var MAX_LENGTH = 256;
@@ -7423,9 +7423,9 @@ var require_constants = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js
 var require_debug = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/debug.js"(exports2, module2) {
     "use strict";
     var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
     };
@@ -7433,9 +7433,9 @@ var require_debug = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/re.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/re.js
 var require_re = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/re.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/re.js"(exports2, module2) {
     "use strict";
     var {
       MAX_SAFE_COMPONENT_LENGTH,
@@ -7521,9 +7521,9 @@ var require_re = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/parse-options.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/parse-options.js
 var require_parse_options = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/parse-options.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/parse-options.js"(exports2, module2) {
     "use strict";
     var looseOption = Object.freeze({ loose: true });
     var emptyOpts = Object.freeze({});
@@ -7540,9 +7540,9 @@ var require_parse_options = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/identifiers.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/identifiers.js
 var require_identifiers = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/identifiers.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/identifiers.js"(exports2, module2) {
     "use strict";
     var numeric = /^[0-9]+$/;
     var compareIdentifiers = (a, b) => {
@@ -7565,9 +7565,9 @@ var require_identifiers = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js
 var require_semver = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/semver.js"(exports2, module2) {
     "use strict";
     var debug = require_debug();
     var { MAX_LENGTH, MAX_SAFE_INTEGER } = require_constants();
@@ -7857,9 +7857,9 @@ var require_semver = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js
 var require_parse = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var parse4 = (version2, options, throwErrors = false) => {
@@ -7879,9 +7879,9 @@ var require_parse = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js
 var require_valid = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js"(exports2, module2) {
     "use strict";
     var parse4 = require_parse();
     var valid = (version2, options) => {
@@ -7892,9 +7892,9 @@ var require_valid = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js
 var require_clean = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js"(exports2, module2) {
     "use strict";
     var parse4 = require_parse();
     var clean = (version2, options) => {
@@ -7905,9 +7905,9 @@ var require_clean = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js
 var require_inc = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var inc = (version2, release, options, identifier, identifierBase) => {
@@ -7929,9 +7929,9 @@ var require_inc = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/diff.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/diff.js
 var require_diff = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/diff.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/diff.js"(exports2, module2) {
     "use strict";
     var parse4 = require_parse();
     var diff = (version1, version2) => {
@@ -7973,9 +7973,9 @@ var require_diff = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/major.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/major.js
 var require_major = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/major.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/major.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var major = (a, loose) => new SemVer(a, loose).major;
@@ -7983,9 +7983,9 @@ var require_major = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/minor.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/minor.js
 var require_minor = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/minor.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/minor.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var minor = (a, loose) => new SemVer(a, loose).minor;
@@ -7993,9 +7993,9 @@ var require_minor = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/patch.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/patch.js
 var require_patch = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/patch.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/patch.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var patch = (a, loose) => new SemVer(a, loose).patch;
@@ -8003,9 +8003,9 @@ var require_patch = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js
 var require_prerelease = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js"(exports2, module2) {
     "use strict";
     var parse4 = require_parse();
     var prerelease = (version2, options) => {
@@ -8016,9 +8016,9 @@ var require_prerelease = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js
 var require_compare = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var compare = (a, b, loose) => new SemVer(a, loose).compare(new SemVer(b, loose));
@@ -8026,9 +8026,9 @@ var require_compare = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js
 var require_rcompare = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var rcompare = (a, b, loose) => compare(b, a, loose);
@@ -8036,9 +8036,9 @@ var require_rcompare = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js
 var require_compare_loose = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var compareLoose = (a, b) => compare(a, b, true);
@@ -8046,9 +8046,9 @@ var require_compare_loose = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-build.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-build.js
 var require_compare_build = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-build.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-build.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var compareBuild = (a, b, loose) => {
@@ -8060,9 +8060,9 @@ var require_compare_build = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/sort.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/sort.js
 var require_sort = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/sort.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/sort.js"(exports2, module2) {
     "use strict";
     var compareBuild = require_compare_build();
     var sort = (list, loose) => list.sort((a, b) => compareBuild(a, b, loose));
@@ -8070,9 +8070,9 @@ var require_sort = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rsort.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rsort.js
 var require_rsort = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rsort.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rsort.js"(exports2, module2) {
     "use strict";
     var compareBuild = require_compare_build();
     var rsort = (list, loose) => list.sort((a, b) => compareBuild(b, a, loose));
@@ -8080,9 +8080,9 @@ var require_rsort = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js
 var require_gt = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var gt = (a, b, loose) => compare(a, b, loose) > 0;
@@ -8090,9 +8090,9 @@ var require_gt = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js
 var require_lt = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var lt = (a, b, loose) => compare(a, b, loose) < 0;
@@ -8100,9 +8100,9 @@ var require_lt = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js
 var require_eq = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var eq = (a, b, loose) => compare(a, b, loose) === 0;
@@ -8110,9 +8110,9 @@ var require_eq = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js
 var require_neq = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var neq = (a, b, loose) => compare(a, b, loose) !== 0;
@@ -8120,9 +8120,9 @@ var require_neq = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js
 var require_gte = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var gte = (a, b, loose) => compare(a, b, loose) >= 0;
@@ -8130,9 +8130,9 @@ var require_gte = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js
 var require_lte = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js"(exports2, module2) {
     "use strict";
     var compare = require_compare();
     var lte = (a, b, loose) => compare(a, b, loose) <= 0;
@@ -8140,9 +8140,9 @@ var require_lte = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/cmp.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/cmp.js
 var require_cmp = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/cmp.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/cmp.js"(exports2, module2) {
     "use strict";
     var eq = require_eq();
     var neq = require_neq();
@@ -8190,9 +8190,9 @@ var require_cmp = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/coerce.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/coerce.js
 var require_coerce = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/coerce.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/coerce.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var parse4 = require_parse();
@@ -8236,9 +8236,9 @@ var require_coerce = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/truncate.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/truncate.js
 var require_truncate = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/truncate.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/truncate.js"(exports2, module2) {
     "use strict";
     var parse4 = require_parse();
     var constants = require_constants();
@@ -8277,9 +8277,9 @@ var require_truncate = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/lrucache.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/lrucache.js
 var require_lrucache = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/lrucache.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/lrucache.js"(exports2, module2) {
     "use strict";
     var LRUCache = class {
       constructor() {
@@ -8315,9 +8315,9 @@ var require_lrucache = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/trim-comparator-whitespace.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/trim-comparator-whitespace.js
 var require_trim_comparator_whitespace = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/trim-comparator-whitespace.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/trim-comparator-whitespace.js"(exports2, module2) {
     "use strict";
     var {
       MAX_LENGTH,
@@ -8506,9 +8506,9 @@ var require_trim_comparator_whitespace = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/range.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/range.js
 var require_range = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/range.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/range.js"(exports2, module2) {
     "use strict";
     var SPACE_CHARACTERS = /\s+/g;
     var Range = class _Range {
@@ -8891,9 +8891,9 @@ var require_range = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/comparator.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/comparator.js
 var require_comparator = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/comparator.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/classes/comparator.js"(exports2, module2) {
     "use strict";
     var ANY = /* @__PURE__ */ Symbol("SemVer ANY");
     var Comparator = class _Comparator {
@@ -9004,9 +9004,9 @@ var require_comparator = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js
 var require_satisfies = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js"(exports2, module2) {
     "use strict";
     var Range = require_range();
     var satisfies2 = (version2, range, options) => {
@@ -9021,9 +9021,9 @@ var require_satisfies = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/to-comparators.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/to-comparators.js
 var require_to_comparators = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/to-comparators.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/to-comparators.js"(exports2, module2) {
     "use strict";
     var Range = require_range();
     var toComparators = (range, options) => new Range(range, options).set.map((comp) => comp.map((c) => c.value).join(" ").trim().split(" "));
@@ -9031,9 +9031,9 @@ var require_to_comparators = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/max-satisfying.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/max-satisfying.js
 var require_max_satisfying = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/max-satisfying.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/max-satisfying.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var Range = require_range();
@@ -9060,9 +9060,9 @@ var require_max_satisfying = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-satisfying.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-satisfying.js
 var require_min_satisfying = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-satisfying.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-satisfying.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var Range = require_range();
@@ -9089,9 +9089,9 @@ var require_min_satisfying = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-version.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-version.js
 var require_min_version = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-version.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/min-version.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var Range = require_range();
@@ -9148,9 +9148,9 @@ var require_min_version = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/valid.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/valid.js
 var require_valid2 = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/valid.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/valid.js"(exports2, module2) {
     "use strict";
     var Range = require_range();
     var validRange2 = (range, options) => {
@@ -9164,9 +9164,9 @@ var require_valid2 = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/outside.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/outside.js
 var require_outside = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/outside.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/outside.js"(exports2, module2) {
     "use strict";
     var SemVer = require_semver();
     var Comparator = require_comparator();
@@ -9233,9 +9233,9 @@ var require_outside = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js
 var require_gtr = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js"(exports2, module2) {
     "use strict";
     var outside = require_outside();
     var gtr = (version2, range, options) => outside(version2, range, ">", options);
@@ -9243,9 +9243,9 @@ var require_gtr = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js
 var require_ltr = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js"(exports2, module2) {
     "use strict";
     var outside = require_outside();
     var ltr = (version2, range, options) => outside(version2, range, "<", options);
@@ -9253,9 +9253,9 @@ var require_ltr = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/intersects.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/intersects.js
 var require_intersects = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/intersects.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/intersects.js"(exports2, module2) {
     "use strict";
     var Range = require_range();
     var intersects = (r1, r2, options) => {
@@ -9267,9 +9267,9 @@ var require_intersects = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js
 var require_simplify = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js"(exports2, module2) {
     "use strict";
     var satisfies2 = require_satisfies();
     var compare = require_compare();
@@ -9317,9 +9317,9 @@ var require_simplify = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/subset.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/subset.js
 var require_subset = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/subset.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/subset.js"(exports2, module2) {
     "use strict";
     var Range = require_range();
     var Comparator = require_comparator();
@@ -9479,9 +9479,9 @@ var require_subset = __commonJS({
   }
 });
 
-// ../node_modules/.pnpm/semver@7.8.6/node_modules/semver/index.js
+// node_modules/.pnpm/semver@7.8.6/node_modules/semver/index.js
 var require_semver2 = __commonJS({
-  "../node_modules/.pnpm/semver@7.8.6/node_modules/semver/index.js"(exports2, module2) {
+  "node_modules/.pnpm/semver@7.8.6/node_modules/semver/index.js"(exports2, module2) {
     "use strict";
     var internalRe = require_re();
     var constants = require_constants();
@@ -9590,7 +9590,7 @@ __export(stdin_exports, {
 });
 module.exports = __toCommonJS(stdin_exports);
 
-// ../src/shared/plugins/catalog/plugin-marketplace.ts
+// src/shared/plugins/catalog/plugin-marketplace.ts
 var plugin_marketplace_exports = {};
 __export(plugin_marketplace_exports, {
   OFFICIAL_MARKETPLACE_GIT_SOURCE: () => OFFICIAL_MARKETPLACE_GIT_SOURCE,
@@ -9625,7 +9625,7 @@ __export(plugin_marketplace_exports, {
   splitQualifiedPluginKey: () => splitQualifiedPluginKey
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -9888,7 +9888,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/index.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -10205,7 +10205,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -11061,7 +11061,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -11183,7 +11183,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -11375,7 +11375,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -11535,7 +11535,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -11707,7 +11707,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -12183,7 +12183,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -12224,14 +12224,14 @@ ${content.join("\n")}
   }
 };
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -14673,7 +14673,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -14950,7 +14950,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/index.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -15018,7 +15018,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ar.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -15130,7 +15130,7 @@ function ar_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/az.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -15241,7 +15241,7 @@ function az_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/be.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -15410,7 +15410,7 @@ function be_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/bg.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -15536,7 +15536,7 @@ function bg_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/bn.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -15650,7 +15650,7 @@ function bn_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ca.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -15764,7 +15764,7 @@ function ca_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ckb.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -15897,7 +15897,7 @@ function ckb_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/cs.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -16014,7 +16014,7 @@ function cs_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/da.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -16135,7 +16135,7 @@ function da_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/de.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -16249,7 +16249,7 @@ function de_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/el.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -16362,7 +16362,7 @@ function el_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -16487,7 +16487,7 @@ function en_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/eo.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -16602,7 +16602,7 @@ function eo_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/es.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -16739,7 +16739,7 @@ function es_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fa.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -16859,7 +16859,7 @@ function fa_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fi.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -16977,7 +16977,7 @@ function fi_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fr.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -17107,7 +17107,7 @@ function fr_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fr-CA.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -17220,7 +17220,7 @@ function fr_CA_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/gu.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -17334,7 +17334,7 @@ function gu_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/he.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -17536,7 +17536,7 @@ function he_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hi.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -17648,7 +17648,7 @@ function hi_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hr.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -17775,7 +17775,7 @@ function hr_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hu.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -17889,7 +17889,7 @@ function hu_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hy.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count, one, many) {
   return Math.abs(count) === 1 ? one : many;
 }
@@ -18048,7 +18048,7 @@ function hy_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/id.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -18160,7 +18160,7 @@ function id_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/is.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -18275,7 +18275,7 @@ function is_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/it.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -18389,7 +18389,7 @@ function it_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ja.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -18502,7 +18502,7 @@ function ja_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ka.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -18620,7 +18620,7 @@ function ka_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/km.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -18736,12 +18736,12 @@ function km_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/kh.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/kn.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -18857,7 +18857,7 @@ function kn_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ko.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -18974,7 +18974,7 @@ function ko_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text4) => {
   return text4.charAt(0).toUpperCase() + text4.slice(1);
 };
@@ -19182,7 +19182,7 @@ function lt_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/mk.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -19297,7 +19297,7 @@ function mk_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ms.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -19410,7 +19410,7 @@ function ms_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ne.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -19522,7 +19522,7 @@ function ne_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/nl.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -19638,7 +19638,7 @@ function nl_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/nn.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -19752,7 +19752,7 @@ function nn_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/no.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -19866,7 +19866,7 @@ function no_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ota.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -19981,7 +19981,7 @@ function ota_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ps.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -20101,7 +20101,7 @@ function ps_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pl.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -20216,7 +20216,7 @@ function pl_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pt.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -20360,7 +20360,7 @@ function pt_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pt-BR.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -20505,7 +20505,7 @@ function pt_BR_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ro.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -20628,7 +20628,7 @@ function ro_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ru.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -20797,7 +20797,7 @@ function ru_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sk.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -20914,7 +20914,7 @@ function sk_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sl.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -21029,7 +21029,7 @@ function sl_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sv.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -21145,7 +21145,7 @@ function sv_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ta.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -21261,7 +21261,7 @@ function ta_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tg.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -21378,7 +21378,7 @@ function tg_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/th.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -21494,7 +21494,7 @@ function th_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tk.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -21602,7 +21602,7 @@ function tk_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tr.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -21713,7 +21713,7 @@ function tr_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/uk.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -21827,12 +21827,12 @@ function uk_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ua.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ur.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -21948,7 +21948,7 @@ function ur_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/uz.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -22062,7 +22062,7 @@ function uz_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/vi.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -22176,7 +22176,7 @@ function vi_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/zh-CN.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -22291,7 +22291,7 @@ function zh_CN_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/zh-TW.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -22404,7 +22404,7 @@ function zh_TW_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/yo.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -22517,7 +22517,7 @@ function yo_default() {
   };
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -22567,7 +22567,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/compile.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -24177,7 +24177,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -25236,7 +25236,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -25766,7 +25766,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -26514,7 +26514,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-generator.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -26592,10 +26592,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -26776,7 +26776,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/checks.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -26811,7 +26811,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/errors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -26857,7 +26857,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/parse.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -26871,7 +26871,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -28336,7 +28336,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/compat.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -28362,7 +28362,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/iso.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -28387,7 +28387,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/from-json-schema.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -29120,7 +29120,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/visit.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -29275,7 +29275,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/deep-partial.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -29287,7 +29287,7 @@ function deepPartial(schema) {
   });
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/in-out.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -29317,7 +29317,7 @@ function output(schema) {
   });
 }
 
-// ../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/coerce.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -29342,14 +29342,14 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../src/shared/text/display-text-safety.ts
+// src/shared/text/display-text-safety.ts
 var UNSAFE_DISPLAY_CHARACTER = /(?![\u200c\u200d])[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 var UNSAFE_DISPLAY_CHARACTERS = new RegExp(UNSAFE_DISPLAY_CHARACTER.source, "gu");
 function stripUnsafeDisplayCharacters(value) {
   return value.replace(UNSAFE_DISPLAY_CHARACTERS, "");
 }
 
-// ../src/shared/plugins/manifest/plugin-display-text.ts
+// src/shared/plugins/manifest/plugin-display-text.ts
 var LINE_BREAKS = /[\t\n\v\f\r\u0085\u2028\u2029]+/g;
 var DISPLAY_TEXT_KEYS = /* @__PURE__ */ new Set(["name", "title", "displayName", "description", "label"]);
 function sanitizePluginDisplayText(value) {
@@ -29376,7 +29376,7 @@ function unsafePluginDisplayTextPaths(raw, path = "") {
 }
 var UNSAFE_PLUGIN_DISPLAY_TEXT_MESSAGE = "must be one line without control, bidirectional or zero-width characters";
 
-// ../src/shared/schema/lazy-zod-schema.ts
+// src/shared/schema/lazy-zod-schema.ts
 var lazyResolvers = /* @__PURE__ */ new WeakMap();
 function lazyZodSchema(factory) {
   let materialized;
@@ -29444,7 +29444,7 @@ function unwrapLazyZodSchema(schema) {
   return resolve5();
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest.ts
+// src/shared/plugins/manifest/plugin-manifest.ts
 var plugin_manifest_exports = {};
 __export(plugin_manifest_exports, {
   PLUGIN_COMMAND_LIMIT: () => PLUGIN_COMMAND_LIMIT,
@@ -29467,15 +29467,15 @@ __export(plugin_manifest_exports, {
   unityEngineRangeSchema: () => unityEngineRangeSchema
 });
 
-// ../src/shared/plugins/manifest/plugin-engine-floor-keys.ts
+// src/shared/plugins/manifest/plugin-engine-floor-keys.ts
 var PLUGIN_ENUM_SINCE_KEY = "x-unity-enum-since";
 
-// ../src/shared/plugins/workers/plugin-host-method-spec.ts
+// src/shared/plugins/workers/plugin-host-method-spec.ts
 var ALL_SURFACES = ["worker", "panel", "editor"];
 var WORKER_ONLY = ["worker"];
 var spec = (entry) => entry;
 
-// ../src/shared/plugins/workers/plugin-host-api-appearance.ts
+// src/shared/plugins/workers/plugin-host-api-appearance.ts
 var PLUGIN_APPEARANCE_SINCE = "1.4.251";
 var revision = lazyZodSchema(() => external_exports.string().regex(/^[a-f0-9]{64}$/));
 var artifact = lazyZodSchema(
@@ -29516,13 +29516,13 @@ var PLUGIN_APPEARANCE_API = {
   })
 };
 
-// ../src/shared/plugins/workers/plugin-host-api-1-8.ts
+// src/shared/plugins/workers/plugin-host-api-1-8.ts
 var PLUGIN_HOST_API_1_8_SINCE = "1.4.259";
 
-// ../src/shared/plugins/workers/plugin-host-api-1-9.ts
+// src/shared/plugins/workers/plugin-host-api-1-9.ts
 var PLUGIN_HOST_API_1_9_SINCE = "1.4.259";
 
-// ../src/shared/plugins/manifest/plugin-schema-field-docs.ts
+// src/shared/plugins/manifest/plugin-schema-field-docs.ts
 var PLUGIN_SCHEMA_SINCE_V1 = "1.4.160";
 var PLUGIN_MANIFEST_V2_SINCE = "1.4.245";
 var PLUGIN_DERIVED_PUBLISHER_SINCE = "1.4.246";
@@ -29541,7 +29541,7 @@ function pluginFieldDoc(description, since, examples) {
   return examples ? { description, "x-unity-since": since, examples: [...examples] } : { description, "x-unity-since": since };
 }
 
-// ../src/shared/unity/branding/product-identity.json
+// src/shared/unity/branding/product-identity.json
 var product_identity_default = {
   name: "Unity",
   appId: "com.forge.unity",
@@ -29594,7 +29594,7 @@ var product_identity_default = {
   }
 };
 
-// ../src/shared/unity/branding/product-identity.ts
+// src/shared/unity/branding/product-identity.ts
 var PRODUCT_PUBLIC_LINKS = product_identity_default.publicLinks;
 var PRODUCT_NAME = product_identity_default.name;
 var PRODUCT_APP_ID = product_identity_default.appId;
@@ -29646,7 +29646,7 @@ var PRODUCT_URL_PREFIX = productUrl();
 var PRODUCT_FILE_PREFIX = PRODUCT_NAME.toLowerCase();
 var PRODUCT_TERMINAL_HOST_APP_BUNDLE = `${product_identity_default.terminalHostAppName}.app`;
 
-// ../src/shared/plugins/capabilities/plugin-capabilities.ts
+// src/shared/plugins/capabilities/plugin-capabilities.ts
 var PLUGIN_CAPABILITY_KINDS = [
   "workspace:read",
   "workspace:write",
@@ -29701,7 +29701,7 @@ function canonicalizeCapability(capability) {
   );
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-engine-range.ts
+// src/shared/plugins/manifest/plugin-manifest-engine-range.ts
 var unityEngineRangeSchema = lazyZodSchema(
   () => external_exports.string().max(64).regex(/^>=\d+\.\d+\.\d+$/, 'must be a ">=x.y.z" version range')
 );
@@ -29720,7 +29720,7 @@ function satisfiesUnityEngineRange(hostVersion, range) {
   return !/^[^+]*-/.test(hostVersion);
 }
 
-// ../src/shared/plugins/contributions/plugin-command-actions.ts
+// src/shared/plugins/contributions/plugin-command-actions.ts
 var PLUGIN_COMMAND_ALIAS_ACTION_IDS = [
   "worktree.history.back",
   "worktree.history.forward",
@@ -29760,7 +29760,7 @@ function isPluginCommandAliasActionId(value) {
   return PLUGIN_COMMAND_ALIAS_ACTION_ID_SET.has(value);
 }
 
-// ../src/shared/plugins/installation/plugin-path-safety.ts
+// src/shared/plugins/installation/plugin-path-safety.ts
 var WINDOWS_DEVICE_NAME_RE = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9\u00B9\u00B2\u00B3]|lpt[1-9\u00B9\u00B2\u00B3])(?:\..*)?$/i;
 var WINDOWS_FORBIDDEN_CHAR_RE = /[<>:"|?*]/;
 var PATH_SEGMENT = String.raw`[^<>:"|?*\x00-\x1f\\/]*[^<>:"|?*\x00-\x1f\\/. ]`;
@@ -29801,7 +29801,7 @@ function isPluginRepositoryPath(value) {
   return PLUGIN_REPOSITORY_PATH_RE.test(value) && pluginRelativePathError(value) === null;
 }
 
-// ../src/shared/plugins/installation/plugin-id-format.ts
+// src/shared/plugins/installation/plugin-id-format.ts
 var PLUGIN_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var DANGEROUS_PLUGIN_NAMES = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]);
 var PLUGIN_ID_MAX_LENGTH = 64;
@@ -29815,7 +29815,7 @@ function isPluginManifestId(value) {
   return PLUGIN_ID_RE.test(value);
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-fields.ts
+// src/shared/plugins/manifest/plugin-manifest-fields.ts
 var RELATIVE_PATH_MESSAGE = "must be a portable relative path inside the plugin directory";
 var pluginIdSchema = lazyZodSchema(
   () => external_exports.string().max(PLUGIN_ID_MAX_LENGTH).regex(PLUGIN_ID_RE, "must be kebab-case (a-z, 0-9, dashes)").refine((id) => !isReservedPluginName(id), "must not be a reserved name")
@@ -29833,7 +29833,7 @@ var pluginCommandIdSchema = lazyZodSchema(
   () => external_exports.string().min(1).max(256).regex(/^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$/, "must be a portable command id")
 );
 
-// ../src/shared/plugins/contributions/plugin-command-contribution.ts
+// src/shared/plugins/contributions/plugin-command-contribution.ts
 var PLUGIN_COMMAND_LIMIT = 256;
 var PLUGIN_COMMAND_REPLACES_SINCE = "1.4.248";
 var pluginCommandWhenSchema = lazyZodSchema(() => external_exports.enum(["global", "workspace"]));
@@ -29883,7 +29883,7 @@ var pluginCommandContributionSchema = external_exports.object({
   description: "A command palette entry. Requires the `declarative` execution profile or higher."
 });
 
-// ../src/shared/agent-launch/catalog/tui-agent-display-names.ts
+// src/shared/agent-launch/catalog/tui-agent-display-names.ts
 var TUI_AGENT_DISPLAY_NAMES = {
   claude: "Claude",
   "claude-agent-teams": "Claude Agent Teams",
@@ -29932,7 +29932,7 @@ var TUI_AGENT_DISPLAY_NAMES = {
 };
 var ALL_TUI_AGENTS = Object.keys(TUI_AGENT_DISPLAY_NAMES);
 
-// ../src/shared/keybindings/definitions-support.ts
+// src/shared/keybindings/definitions-support.ts
 function platformBindings(bindings) {
   return {
     darwin: bindings,
@@ -29941,7 +29941,7 @@ function platformBindings(bindings) {
   };
 }
 
-// ../src/shared/keybindings/definitions-core-1.ts
+// src/shared/keybindings/definitions-core-1.ts
 var KEYBINDING_DEFINITION_CORE_1 = [
   {
     id: "worktree.quickOpen",
@@ -30250,7 +30250,7 @@ var KEYBINDING_DEFINITION_CORE_1 = [
   }
 ];
 
-// ../src/shared/keybindings/definitions-core-2.ts
+// src/shared/keybindings/definitions-core-2.ts
 var KEYBINDING_DEFINITION_CORE_2 = [
   {
     id: "floatingWorkspace.minimize",
@@ -30551,7 +30551,7 @@ var KEYBINDING_DEFINITION_CORE_2 = [
   }
 ];
 
-// ../src/shared/keybindings/definitions-core-3.ts
+// src/shared/keybindings/definitions-core-3.ts
 var KEYBINDING_DEFINITION_CORE_3 = [
   {
     id: "browser.reload",
@@ -30859,7 +30859,7 @@ var KEYBINDING_DEFINITION_CORE_3 = [
   }
 ];
 
-// ../src/shared/keybindings/definitions-core-4.ts
+// src/shared/keybindings/definitions-core-4.ts
 var WINDOWS_LINUX_TOGGLE_BINDINGS = ["Mod+Shift+F11", "Mod+Shift+J"];
 var KEYBINDING_DEFINITION_CORE_4 = [
   {
@@ -31078,7 +31078,7 @@ var KEYBINDING_DEFINITION_CORE_4 = [
   }
 ];
 
-// ../src/shared/keybindings/definitions.ts
+// src/shared/keybindings/definitions.ts
 function agentTabActionId(agent) {
   return `tab.newAgent.${agent}`;
 }
@@ -31114,7 +31114,7 @@ var DEFINITION_IDS = new Set(
   KEYBINDING_DEFINITIONS.map((definition) => definition.id)
 );
 
-// ../src/shared/keybindings/parser.ts
+// src/shared/keybindings/parser.ts
 var SIMPLE_KEY_TOKENS = new Map(
   Object.entries({
     "[": "BracketLeft",
@@ -31359,7 +31359,7 @@ function isSafeBareKey(parsed) {
   ].includes(parsed.key);
 }
 
-// ../src/shared/keybindings/keybinding-diagnostic-copy.ts
+// src/shared/keybindings/keybinding-diagnostic-copy.ts
 var KEYBINDING_REASON_COPY = {
   invalidFormat: "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
   mixedModifiers: "Use either Mod or a platform-specific modifier, not both.",
@@ -31374,7 +31374,7 @@ function keybindingValidationFailure(errorCode) {
   return { ok: false, error: KEYBINDING_REASON_COPY[errorCode], errorCode };
 }
 
-// ../src/shared/keybindings/normalization.ts
+// src/shared/keybindings/normalization.ts
 function normalizeKeybindingWithOptions(binding, options = {}) {
   const parsed = parseKeybinding(binding);
   if (!parsed) {
@@ -31398,7 +31398,7 @@ function normalizeKeybinding(binding) {
   return normalizeKeybindingWithOptions(binding);
 }
 
-// ../src/shared/plugins/contributions/plugin-file-match.ts
+// src/shared/plugins/contributions/plugin-file-match.ts
 var PLUGIN_FILE_MATCH_LIMIT = 32;
 var pluginFileExtensionSchema = lazyZodSchema(
   () => external_exports.string().max(64).regex(/^\.[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*$/, "must look like .ext")
@@ -31428,7 +31428,7 @@ function pluginFileMatchFields(subject, since, examples) {
   };
 }
 
-// ../src/shared/plugins/contributions/plugin-content-pack-contributions.ts
+// src/shared/plugins/contributions/plugin-content-pack-contributions.ts
 var PLUGIN_LANGUAGE_PACK_LIMIT = 16;
 var PLUGIN_KEYBINDING_LIMIT = 256;
 var PLUGIN_VM_RECIPE_LIMIT = 64;
@@ -31575,7 +31575,7 @@ var pluginSyntaxContributionSchema = lazyZodSchema(
   }).strict().meta({ id: "SyntaxContribution", description: "Syntax highlighting for one language." })
 );
 
-// ../src/shared/plugins/contributions/plugin-font-contribution.ts
+// src/shared/plugins/contributions/plugin-font-contribution.ts
 var PLUGIN_FONTS_SINCE = "1.4.253";
 var SINCE = PLUGIN_FONTS_SINCE;
 var PLUGIN_FONT_LIMIT = 8;
@@ -31654,7 +31654,7 @@ var pluginFontContributionSchema = external_exports.object({
   description: "A font family the user can pick for the terminal, editor or interface. It applies only once picked."
 });
 
-// ../src/shared/styles/font-family-list.ts
+// src/shared/styles/font-family-list.ts
 var CSS_FONT_KEYWORDS = /* @__PURE__ */ new Set([
   "serif",
   "sans-serif",
@@ -31681,7 +31681,7 @@ function prepareFontFallbacks(fallbacks) {
   }));
 }
 
-// ../src/shared/styles/monospace-font-family.ts
+// src/shared/styles/monospace-font-family.ts
 var BUNDLED_SYMBOLS_FONT_FAMILY = "Unity Nerd Font Symbols";
 var FALLBACK_FONTS = [
   "SF Mono",
@@ -31700,7 +31700,7 @@ var FALLBACK_FONTS = [
 ];
 var FALLBACKS = prepareFontFallbacks(FALLBACK_FONTS);
 
-// ../src/shared/plugins/workers/plugin-host-api-editor-typography.ts
+// src/shared/plugins/workers/plugin-host-api-editor-typography.ts
 var PLUGIN_EDITOR_TYPOGRAPHY_SINCE = "1.4.257";
 var FONT_FAMILY_MAX = 8 * 1024;
 var pluginEditorTypographySchema = lazyZodSchema(
@@ -31733,7 +31733,7 @@ var PLUGIN_EDITOR_TYPOGRAPHY_API = {
   })
 };
 
-// ../src/shared/plugins/contributions/plugin-event-contribution.ts
+// src/shared/plugins/contributions/plugin-event-contribution.ts
 var PLUGIN_EVENT_NAMES = [
   "workspace.created",
   "workspace.removed",
@@ -31770,7 +31770,7 @@ var pluginEventContributionSchema = external_exports.object({
   description: "An event subscription. Requires `main`, the `trusted-worker` execution profile and the capability of the event's domain: `workspace:read` for workspace events, `agent:read` for agent events. Editor events need no capability."
 });
 
-// ../src/shared/plugins/contributions/plugin-hook-contribution.ts
+// src/shared/plugins/contributions/plugin-hook-contribution.ts
 var PLUGIN_HOOK_NAMES = [
   "terminal.send",
   "workspace.create.before",
@@ -31808,7 +31808,7 @@ var pluginHookContributionSchema = external_exports.object({
   description: "A hook Unity runs through the worker before (or after) it acts. Requires `main` and the `trusted-worker` execution profile."
 });
 
-// ../src/shared/plugins/images/plugin-image-fields.ts
+// src/shared/plugins/images/plugin-image-fields.ts
 var NEXT = PLUGIN_MANIFEST_V2_SINCE;
 var PLUGIN_IMAGE_RULES = {
   icon: {
@@ -31922,7 +31922,7 @@ var pluginCatalogImagesSchema = lazyZodSchema(() => {
   });
 });
 
-// ../src/shared/plugins/contributions/plugin-custom-editor-contribution.ts
+// src/shared/plugins/contributions/plugin-custom-editor-contribution.ts
 var PLUGIN_CUSTOM_EDITOR_LIMIT = 16;
 var PLUGIN_CUSTOM_EDITOR_PRIORITIES = ["default", "option"];
 var PLUGIN_CUSTOM_EDITOR_CONTENT_KINDS = ["text", "bytes"];
@@ -31986,7 +31986,7 @@ var pluginCustomEditorContributionSchema = external_exports.object({
   description: "An editor for the listed files, shown in the editor tab beside Source. It must list at least one extension or file name. Requires the `sandboxed-ui` execution profile or higher."
 });
 
-// ../src/shared/plugins/contributions/plugin-new-file-contribution.ts
+// src/shared/plugins/contributions/plugin-new-file-contribution.ts
 var PLUGIN_NEW_FILE_LIMIT = 16;
 var PLUGIN_NEW_FILE_TEMPLATE_MAX_BYTES = 256 * 1024;
 var pluginNewFileContributionSchema = external_exports.object({
@@ -32030,7 +32030,7 @@ var pluginNewFileContributionSchema = external_exports.object({
   description: "A kind of untitled file the user can create from the tab bar + menu or the command palette, in the active workspace."
 });
 
-// ../src/shared/plugins/contributions/plugin-panel-path-data.ts
+// src/shared/plugins/contributions/plugin-panel-path-data.ts
 var COMMAND_ARITY = {
   m: 2,
   l: 2,
@@ -32164,7 +32164,7 @@ function svgPathDataIssue(data) {
   return null;
 }
 
-// ../src/shared/plugins/contributions/plugin-panel-path-icon.ts
+// src/shared/plugins/contributions/plugin-panel-path-icon.ts
 var PLUGIN_PANEL_PATH_ICON_MODES = ["stroke", "fill"];
 var PLUGIN_PANEL_PATH_ICON_MAX_LENGTH = 4096;
 var PLUGIN_PANEL_PATH_ICON_DEFAULT_VIEW_BOX = "0 0 24 24";
@@ -32219,7 +32219,7 @@ function pluginPanelPathIconIssue(value) {
   return field ? `icon.${field} ${issue2.message}` : issue2.message;
 }
 
-// ../src/shared/plugins/contributions/plugin-panel-contribution.ts
+// src/shared/plugins/contributions/plugin-panel-contribution.ts
 var PLUGIN_PANEL_LIMIT = 64;
 var PLUGIN_PANEL_ICONS = [
   "activity",
@@ -32338,7 +32338,7 @@ var pluginPanelContributionSchema = external_exports.object({
   description: "A sidebar panel. Requires the `sandboxed-ui` execution profile or higher."
 });
 
-// ../src/shared/bot-tools.ts
+// src/shared/bot-tools.ts
 var BOT_TOOL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 var BotToolName = lazyZodSchema(() => string2().regex(BOT_TOOL_NAME_PATTERN));
 var BOT_TOOL_HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
@@ -32421,7 +32421,7 @@ var BotToolInputSchema = lazyZodSchema(
 );
 var botToolDetail = (server) => "url" in server ? server.url : [server.command, ...server.args].join(" ");
 
-// ../src/shared/plugins/contributions/plugin-mcp-server-contribution.ts
+// src/shared/plugins/contributions/plugin-mcp-server-contribution.ts
 var PLUGIN_MCP_SERVERS_SINCE = "1.4.276";
 var SINCE2 = PLUGIN_MCP_SERVERS_SINCE;
 var PLUGIN_MCP_SERVER_LIMIT = 16;
@@ -32466,7 +32466,7 @@ var pluginMcpServerListing = (contribution) => ({
   detail: botToolDetail(pluginMcpServerTool(contribution))
 });
 
-// ../src/shared/plugins/declarative/plugin-declarative-limits.ts
+// src/shared/plugins/declarative/plugin-declarative-limits.ts
 var PLUGIN_DECLARATIVE_LIMITS = {
   maxNodes: 5e3,
   maxDepth: 64,
@@ -32500,7 +32500,7 @@ var PLUGIN_DECLARATIVE_RENDER_LANE = {
   maxObjects: PLUGIN_DECLARATIVE_LIMITS.maxNodes * 8 + 1024
 };
 
-// ../src/shared/plugins/declarative/plugin-declarative-message-names.ts
+// src/shared/plugins/declarative/plugin-declarative-message-names.ts
 var PLUGIN_DECLARATIVE_VALUE_CONTROLS = {
   Input: { value: "value", change: "onChange" },
   Textarea: { value: "value", change: "onChange" },
@@ -32519,7 +32519,7 @@ var VALUE_CONTROL_BY_TYPE = new Map(
 );
 var PLUGIN_DECLARATIVE_EDIT_PROP = "$edit";
 
-// ../src/shared/plugins/declarative/plugin-declarative-prop-schemas.ts
+// src/shared/plugins/declarative/plugin-declarative-prop-schemas.ts
 var PLUGIN_DECLARATIVE_CALLBACK_ID = /^[A-Za-z0-9_.:-]+$/;
 var pluginDeclarativeCallbackSchema = lazyZodSchema(
   () => external_exports.object({
@@ -32550,7 +32550,7 @@ var editAck = {
   [PLUGIN_DECLARATIVE_EDIT_PROP]: external_exports.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional()
 };
 
-// ../src/shared/plugins/contributions/plugin-status-bar-item-contribution.ts
+// src/shared/plugins/contributions/plugin-status-bar-item-contribution.ts
 var PLUGIN_STATUS_BAR_SINCE = "1.4.248";
 var PLUGIN_STATUS_BAR_ITEM_LIMIT = 8;
 var PLUGIN_STATUS_BAR_TEXT_MAX_LENGTH = 64;
@@ -32612,7 +32612,7 @@ function validatePluginStatusBarItems(contributes, ctx) {
   }
 }
 
-// ../src/shared/plugins/contributions/plugin-settings-contribution.ts
+// src/shared/plugins/contributions/plugin-settings-contribution.ts
 var PLUGIN_SETTING_LIMIT = 64;
 var PLUGIN_SETTING_ENUM_LIMIT = 64;
 var PLUGIN_SETTING_STRING_MAX_LENGTH = 1e4;
@@ -32686,7 +32686,7 @@ function pluginSettingValueIssue(setting, value, checkEnum = true) {
   return null;
 }
 
-// ../src/shared/plugins/contributions/plugin-contribution-points.ts
+// src/shared/plugins/contributions/plugin-contribution-points.ts
 var PLUGIN_CONTRIBUTION_POINTS = [
   "panels",
   "commands",
@@ -32867,7 +32867,7 @@ var PLUGIN_CONTRIBUTION_POINT_POLICY = {
   mcpServers: { execution: "declarative", catalogType: "instructions", bindsContent: true }
 };
 
-// ../src/shared/plugins/catalog/plugin-detail-fields.ts
+// src/shared/plugins/catalog/plugin-detail-fields.ts
 var PLUGIN_CHANGELOG_MAX_LENGTH = 2e3;
 var SPDX_ID = String.raw`[A-Za-z0-9][A-Za-z0-9.+-]*`;
 var SPDX_EXPRESSION_RE = new RegExp(
@@ -32919,7 +32919,7 @@ var pluginCatalogReleaseDetailFields = {
   )
 };
 
-// ../src/shared/keybindings/matching-key.ts
+// src/shared/keybindings/matching-key.ts
 function platformModifiers(parsed, platform) {
   const isMac = platform === "darwin";
   return {
@@ -32965,7 +32965,7 @@ function getKeybindingConflictIdentity(binding, platform) {
   return parsed ? keybindingConflictIdentityForParsed(parsed, platform) : binding;
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-contribution-validation.ts
+// src/shared/plugins/manifest/plugin-manifest-contribution-validation.ts
 function rejectDuplicateValues(entries, valueOf, path, label2, ctx) {
   const seen = /* @__PURE__ */ new Set();
   for (const [index, entry] of entries.entries()) {
@@ -33185,12 +33185,12 @@ function validateCommandReplacements(commands, ctx) {
   }
 }
 
-// ../src/shared/plugins/manifest/plugin-json-object.ts
+// src/shared/plugins/manifest/plugin-json-object.ts
 function isPluginJsonObject(value) {
   return typeof value === "object" && value !== null;
 }
 
-// ../src/shared/plugins/manifest/plugin-schema-issues.ts
+// src/shared/plugins/manifest/plugin-schema-issues.ts
 var PLUGIN_SCHEMA_ISSUE_LIMIT = 8;
 function formatPluginSchemaPath(path) {
   let formatted = "";
@@ -33270,7 +33270,7 @@ function formatPluginSchemaIssues(issues, input2, limit = PLUGIN_SCHEMA_ISSUE_LI
   return pluginSchemaIssueLines(issues, input2, limit).join("; ");
 }
 
-// ../src/shared/plugins/manifest/plugin-engine-floor.ts
+// src/shared/plugins/manifest/plugin-engine-floor.ts
 function newer(current, version2, path) {
   if (typeof version2 !== "string") {
     return current;
@@ -33335,7 +33335,7 @@ function validatePluginEngineFloor(schema, manifest, ctx) {
   }
 }
 
-// ../src/shared/plugins/contributions/plugin-execution-profile.ts
+// src/shared/plugins/contributions/plugin-execution-profile.ts
 var PLUGIN_EXECUTION_PROFILES = [
   "data",
   "declarative",
@@ -33380,7 +33380,7 @@ function validatePluginExecutionProfile(manifest, ctx) {
   }
 }
 
-// ../src/shared/plugins/capabilities/plugin-capability-reach.ts
+// src/shared/plugins/capabilities/plugin-capability-reach.ts
 var WORKER_ONLY_CAPABILITIES = /* @__PURE__ */ new Set([
   "terminal:send",
   "terminal:read",
@@ -33396,7 +33396,7 @@ function pluginCapabilityReachable(kind, execution) {
   return execution === "trusted-worker" || !WORKER_ONLY_CAPABILITIES.has(kind);
 }
 
-// ../src/shared/plugins/frames/plugin-frame-source-modules.ts
+// src/shared/plugins/frames/plugin-frame-source-modules.ts
 var PLUGIN_SOURCE_MODULE_EXTENSIONS = [".ts", ".tsx", ".mts", ".jsx"];
 function isPluginSourceModulePath(path) {
   const lower = path.toLowerCase();
@@ -33407,7 +33407,7 @@ function isPluginWorkerSourcePath(path) {
   return lower.endsWith(".ts") || lower.endsWith(".mts");
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-v2-rules.ts
+// src/shared/plugins/manifest/plugin-manifest-v2-rules.ts
 function validatePluginManifestV2Rules(manifest, ctx) {
   if (manifest.pluginApi !== void 0 && !pluginExecutionAllows(manifest.execution, "sandboxed-ui")) {
     ctx.addIssue({
@@ -33468,7 +33468,7 @@ function validateSourceModuleEntryFloor(manifest, ctx) {
   }
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-v1-names.ts
+// src/shared/plugins/manifest/plugin-manifest-v1-names.ts
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -33536,7 +33536,7 @@ function upgradePluginManifestV1Names(raw) {
   };
 }
 
-// ../src/shared/plugins/manifest/plugin-panel-icon-fallback.ts
+// src/shared/plugins/manifest/plugin-panel-icon-fallback.ts
 var BUILT_IN_ICONS = new Set(PLUGIN_PANEL_ICONS);
 var CONTROL_CHARACTERS = /[\p{Cc}\p{Zl}\p{Zp}]+/gu;
 function loggable(value) {
@@ -33633,13 +33633,13 @@ function pluginPanelIconEngineFloorError(raw) {
   return index === -1 ? null : `engines.weunity: must be at least >=${PLUGIN_PANEL_PATH_ICON_SINCE}, because contributes.panels[${index}].icon needs Unity ${PLUGIN_PANEL_PATH_ICON_SINCE}`;
 }
 
-// ../src/shared/plugins/workers/plugin-host-api-major.ts
+// src/shared/plugins/workers/plugin-host-api-major.ts
 var PLUGIN_HOST_API_MAJOR = 1;
 var pluginApiMajorSchema = external_exports.number().refine((major) => major === PLUGIN_HOST_API_MAJOR, {
   error: (issue2) => typeof issue2.input === "number" && issue2.input > PLUGIN_HOST_API_MAJOR ? `targets host API ${issue2.input}, but this Unity supports only ${PLUGIN_HOST_API_MAJOR}; update Unity` : `must be ${PLUGIN_HOST_API_MAJOR}`
 }).meta({ const: PLUGIN_HOST_API_MAJOR });
 
-// ../src/shared/plugins/frames/plugin-tab-key.ts
+// src/shared/plugins/frames/plugin-tab-key.ts
 function isQualifiedPluginKey(value) {
   const parts = value.split(".");
   if (parts.length !== 2) {
@@ -33659,7 +33659,7 @@ function isPluginPanelTabKey(tab) {
   return extra.length === 0 && !!qualifiedKey && !!panelId && isQualifiedPluginKey(qualifiedKey) && isPluginManifestId(panelId);
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest.ts
+// src/shared/plugins/manifest/plugin-manifest.ts
 var SEMVER_RE = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 var V12 = PLUGIN_SCHEMA_SINCE_V1;
 var NEXT4 = PLUGIN_MANIFEST_V2_SINCE;
@@ -33817,7 +33817,7 @@ function parseHostPluginManifest(raw) {
   return parseWith(hostPluginManifestSchema, raw);
 }
 
-// ../src/shared/plugins/installation/plugin-install-lockfile.ts
+// src/shared/plugins/installation/plugin-install-lockfile.ts
 var PLUGIN_CONTENT_HASH_PATTERN = /^(?:[0-9a-f]{32}|[0-9a-f]{64})$/;
 var PLUGIN_COMMIT_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var pluginInstallSourceSchema = lazyZodSchema(
@@ -33936,7 +33936,7 @@ function parsePluginLockfile(raw) {
   return parsed.success ? parsed.data : emptyPluginLockfile();
 }
 
-// ../src/shared/plugins/catalog/plugin-catalog-release.ts
+// src/shared/plugins/catalog/plugin-catalog-release.ts
 var plugin_catalog_release_exports = {};
 __export(plugin_catalog_release_exports, {
   PLUGIN_CATALOG_TYPES: () => PLUGIN_CATALOG_TYPES,
@@ -33947,7 +33947,7 @@ __export(plugin_catalog_release_exports, {
   pluginCatalogTypes: () => pluginCatalogTypes
 });
 
-// ../src/shared/plugins/catalog/plugin-catalog-types.ts
+// src/shared/plugins/catalog/plugin-catalog-types.ts
 var PLUGIN_CATALOG_TYPES = [
   "interface-language",
   "app-theme",
@@ -33995,7 +33995,7 @@ function pluginCatalogReleaseTypes(release) {
   return PLUGIN_CATALOG_TYPES.filter((type) => declared.has(type));
 }
 
-// ../src/shared/plugins/contributions/plugin-contribution-summary.ts
+// src/shared/plugins/contributions/plugin-contribution-summary.ts
 var PLUGIN_CONTRIBUTION_SUMMARY_LIMIT = 64;
 var NEXT5 = PLUGIN_MANIFEST_V2_SINCE;
 var pluginContributionSummarySchema = external_exports.array(
@@ -34057,7 +34057,7 @@ function pluginContributionSummaryKey(items) {
   return items.map((item) => `${item.kind}\0${item.name}`).sort().join("");
 }
 
-// ../src/shared/plugins/contributions/plugin-file-type.ts
+// src/shared/plugins/contributions/plugin-file-type.ts
 var pluginFileTypeSchema = lazyZodSchema(
   () => external_exports.string().regex(/^[a-z0-9][a-z0-9+_-]{0,15}$/, "must be a lowercase extension without the dot")
 );
@@ -34075,7 +34075,7 @@ function pluginEditorFileTypes(contributes) {
   return catalogFileTypes(contributes.customEditors);
 }
 
-// ../src/shared/plugins/catalog/plugin-catalog-release.ts
+// src/shared/plugins/catalog/plugin-catalog-release.ts
 var NEXT6 = PLUGIN_MANIFEST_V2_SINCE;
 var hexColor = (description) => external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #rrggbb color").meta(pluginFieldDoc(description, NEXT6, ["#1b1430"]));
 var pluginCatalogReleaseSchema = external_exports.object({
@@ -34252,7 +34252,7 @@ function pluginCatalogReleaseError(input2) {
   return null;
 }
 
-// ../src/shared/plugins/catalog/plugin-publisher-reservation.ts
+// src/shared/plugins/catalog/plugin-publisher-reservation.ts
 var RESERVED_PLUGIN_PUBLISHERS = [
   "orbty-ai",
   "official",
@@ -34266,7 +34266,7 @@ function isReservedPluginPublisher(publisher) {
   return RESERVED_PLUGIN_PUBLISHER_PREFIXES.some((prefix) => name.startsWith(prefix)) || RESERVED_PLUGIN_PUBLISHERS.includes(name);
 }
 
-// ../src/shared/plugins/catalog/plugin-marketplace.ts
+// src/shared/plugins/catalog/plugin-marketplace.ts
 var NEXT7 = PLUGIN_MANIFEST_V2_SINCE;
 var PLUGIN_MARKETPLACE_FILENAME = "unity-marketplace.json";
 var PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2048;
@@ -34470,7 +34470,7 @@ function isOfficialMarketplaceGitSource(url2) {
   return source?.host === "github.com" && source.owner.toLowerCase() === OFFICIAL_MARKETPLACE_OWNER && source.repository.toLowerCase() === OFFICIAL_MARKETPLACE_REPOSITORY;
 }
 
-// ../src/shared/plugins/catalog/plugin-kill-list.ts
+// src/shared/plugins/catalog/plugin-kill-list.ts
 var plugin_kill_list_exports = {};
 __export(plugin_kill_list_exports, {
   PLUGIN_KILL_LIST_ENTRY_LIMIT: () => PLUGIN_KILL_LIST_ENTRY_LIMIT,
@@ -34515,7 +34515,7 @@ function findKilledPlugin(killList, pluginKey) {
   return killList.plugins.find((plugin) => plugin.pluginKey === pluginKey) ?? null;
 }
 
-// ../src/shared/plugins/catalog/plugin-catalog.ts
+// src/shared/plugins/catalog/plugin-catalog.ts
 var plugin_catalog_exports = {};
 __export(plugin_catalog_exports, {
   PLUGIN_CATALOG_FILENAME: () => PLUGIN_CATALOG_FILENAME,
@@ -34629,7 +34629,7 @@ function selectPluginCatalogRelease(releases, hostVersion) {
   )[0];
 }
 
-// ../src/main/plugins/catalog/plugin-marketplace-provenance.ts
+// src/main/plugins/catalog/plugin-marketplace-provenance.ts
 var plugin_marketplace_provenance_exports = {};
 __export(plugin_marketplace_provenance_exports, {
   cacheValidatedMarketplace: () => cacheValidatedMarketplace,
@@ -34718,7 +34718,7 @@ function validateMarketplaceProvenance(source, fetched) {
   }
 }
 
-// ../src/main/plugins/artifacts/plugin-content-hash.ts
+// src/main/plugins/artifacts/plugin-content-hash.ts
 var plugin_content_hash_exports = {};
 __export(plugin_content_hash_exports, {
   DEV_FOLDER_SKIPPED_DIRECTORIES: () => DEV_FOLDER_SKIPPED_DIRECTORIES,
@@ -34838,7 +34838,7 @@ function hashLength(hash2, length) {
   hash2.update(framedLength);
 }
 
-// ../src/main/plugins/installation/plugin-install-staging.ts
+// src/main/plugins/installation/plugin-install-staging.ts
 var plugin_install_staging_exports = {};
 __export(plugin_install_staging_exports, {
   inspectPluginInstallTree: () => inspectPluginInstallTree,
@@ -34848,12 +34848,12 @@ var import_node_fs7 = require("node:fs");
 var import_promises11 = require("node:fs/promises");
 var import_node_path11 = require("node:path");
 
-// ../src/shared/plugins/installation/plugin-publisher-derivation.ts
+// src/shared/plugins/installation/plugin-publisher-derivation.ts
 function withPluginPublisher(manifest, publisher) {
   return { ...manifest, publisher };
 }
 
-// ../src/shared/plugins/manifest/plugin-manifest-compatibility.ts
+// src/shared/plugins/manifest/plugin-manifest-compatibility.ts
 var PLUGIN_MANIFEST_VERSION_CURRENT = 2;
 function pluginManifestCompatibilityError(raw, hostVersion) {
   if (typeof raw !== "object" || raw === null) {
@@ -34872,7 +34872,7 @@ function pluginManifestCompatibilityError(raw, hostVersion) {
   return null;
 }
 
-// ../src/shared/plugins/approval/plugin-consent-fingerprint.ts
+// src/shared/plugins/approval/plugin-consent-fingerprint.ts
 var import_node_crypto2 = require("node:crypto");
 var CONTENT_BOUND_POINTS = PLUGIN_CONTRIBUTION_POINTS.filter(
   (point) => PLUGIN_CONTRIBUTION_POINT_POLICY[point].bindsContent
@@ -34901,16 +34901,16 @@ function fingerprintPluginConsent(manifest, contentIdentity) {
   return `sha256-${(0, import_node_crypto2.createHash)("sha256").update(canonicalizePluginConsent(manifest, contentIdentity)).digest("base64")}`;
 }
 
-// ../src/main/plugins/artifacts/plugin-artifact-validation.ts
+// src/main/plugins/artifacts/plugin-artifact-validation.ts
 var import_promises3 = require("node:fs/promises");
 var import_node_path4 = require("node:path");
 
-// ../src/shared/text/utf8-byte-limits.ts
+// src/shared/text/utf8-byte-limits.ts
 var MAX_UTF8_SCRATCH_BYTES = 1024 * 1024;
 var utf8Encoder = new TextEncoder();
 var utf8Scratch = new Uint8Array(0);
 
-// ../src/shared/plugins/artifacts/plugin-syntax-artifact.ts
+// src/shared/plugins/artifacts/plugin-syntax-artifact.ts
 var PLUGIN_SYNTAX_GRAMMAR_MAX_BYTES = 1024 * 1024;
 var PLUGIN_SYNTAX_CONFIGURATION_MAX_BYTES = 64 * 1024;
 var repositoryKey = lazyZodSchema(() => external_exports.string().regex(/^[A-Za-z0-9_.-]{1,128}$/));
@@ -34996,22 +34996,22 @@ var payloadSchema = lazyZodSchema(
   })
 );
 
-// ../src/shared/workspace-setup/unity-yaml.ts
+// src/shared/workspace-setup/unity-yaml.ts
 var import_yaml2 = __toESM(require_dist());
 
-// ../src/shared/workspace-setup/unity-yaml-merge-expansion.ts
+// src/shared/workspace-setup/unity-yaml-merge-expansion.ts
 var import_yaml = __toESM(require_dist());
 
-// ../src/shared/workspace-setup/unity-yaml-file-limit.ts
+// src/shared/workspace-setup/unity-yaml-file-limit.ts
 var MAX_UNITY_YAML_BYTES = 256 * 1024;
 var MAX_UNITY_YAML_CODE_UNITS = 256 * 1024;
 var MAX_UNITY_YAML_FIELD_BYTES = 64 * 1024;
 var MAX_UNITY_YAML_FIELD_CODE_UNITS = 64 * 1024;
 
-// ../src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts.ts
+// src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts.ts
 var MAX_EPHEMERAL_VM_RECIPE_TIMEOUT_SECONDS = 24 * 60 * 60;
 
-// ../src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env.ts
+// src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env.ts
 var RECIPE_BASE_ENV_NAMES = [
   "PATH",
   "HOME",
@@ -35053,11 +35053,11 @@ var RECIPE_BASE_ENV_NAMES = [
 ];
 var BASE_ENV_NAME_SET = new Set(RECIPE_BASE_ENV_NAMES);
 
-// ../src/shared/workspace-setup/unity-yaml.ts
+// src/shared/workspace-setup/unity-yaml.ts
 var UNITY_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 var UNITY_VM_RECIPE_ID_RULE = "Use 1-64 lowercase letters, numbers, dots, underscores, or hyphens, starting with a letter or number.";
 
-// ../src/shared/plugins/artifacts/plugin-vm-recipe-artifact.ts
+// src/shared/plugins/artifacts/plugin-vm-recipe-artifact.ts
 var recipeCommandSchema = lazyZodSchema(
   () => external_exports.string().trim().min(1).max(32 * 1024).refine((value) => !value.includes("\0"), "must not contain NUL bytes")
 );
@@ -35098,7 +35098,7 @@ function parsePluginVmRecipeArtifact(raw) {
   };
 }
 
-// ../src/shared/plugins/images/plugin-image-format.ts
+// src/shared/plugins/images/plugin-image-format.ts
 var PLUGIN_IMAGE_MAX_SIDE = 4096;
 var PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 function ascii(bytes, offset, length) {
@@ -35202,7 +35202,7 @@ function readPluginImageHeader(bytes) {
   return info;
 }
 
-// ../src/main/plugins/media/plugin-image-artifact-validation.ts
+// src/main/plugins/media/plugin-image-artifact-validation.ts
 function declaredPluginImages(manifest) {
   if (manifest.manifestVersion !== 2) {
     return [];
@@ -35255,19 +35255,19 @@ async function validatePluginImageArtifacts(rootDir, manifest, readContainedByte
   return { ok: true };
 }
 
-// ../src/main/plugins/artifacts/plugin-contained-artifact.ts
+// src/main/plugins/artifacts/plugin-contained-artifact.ts
 var import_node_fs2 = require("node:fs");
 var import_promises2 = require("node:fs/promises");
 var import_node_path3 = require("node:path");
 
-// ../src/shared/plugins/artifacts/plugin-root-containment.ts
+// src/shared/plugins/artifacts/plugin-root-containment.ts
 var import_node_path2 = require("node:path");
 function pathInsidePluginRoot(rootReal, artifactReal) {
   const fromRoot = (0, import_node_path2.relative)(rootReal, artifactReal);
   return fromRoot.length > 0 && !(0, import_node_path2.isAbsolute)(fromRoot) && fromRoot !== ".." && !fromRoot.startsWith(`..${import_node_path2.sep}`) ? fromRoot : null;
 }
 
-// ../src/main/plugins/artifacts/plugin-contained-artifact.ts
+// src/main/plugins/artifacts/plugin-contained-artifact.ts
 var PLUGIN_WORKER_ENTRY_MAX_BYTES = 50 * 1024 * 1024;
 async function resolveContainedPluginArtifact(rootDir, relativePath, maxBytes = PLUGIN_WORKER_ENTRY_MAX_BYTES) {
   const rootReal = await (0, import_promises2.realpath)((0, import_node_path3.resolve)(rootDir));
@@ -35311,7 +35311,7 @@ async function resolvePathFromRealRoot(rootDir, rootReal, relativePath, kind, ma
   return artifactReal;
 }
 
-// ../src/main/plugins/media/plugin-font-files.ts
+// src/main/plugins/media/plugin-font-files.ts
 async function readCheckedFont(rootDir, path) {
   const bytes = await readContainedPluginArtifactBytes(rootDir, path, PLUGIN_FONT_FILE_MAX_BYTES);
   const format = pluginFontFormat(path, bytes);
@@ -35342,13 +35342,13 @@ async function validatePluginFontArtifacts(rootDir, manifest) {
   return total > PLUGIN_FONTS_TOTAL_MAX_BYTES ? { ok: false, error: `fonts total more than ${PLUGIN_FONTS_TOTAL_MAX_BYTES / 1024 / 1024} MB` } : { ok: true };
 }
 
-// ../src/shared/plugins/frames/plugin-frame-entry-limits.ts
+// src/shared/plugins/frames/plugin-frame-entry-limits.ts
 var PLUGIN_PANEL_ENTRY_MAX_BYTES = 10 * 1024 * 1024;
 var PLUGIN_SOURCE_MODULE_MAX_BYTES = 1024 * 1024;
 var PLUGIN_FRAME_ASSET_MAX_BYTES = 32 * 1024 * 1024;
 var PLUGIN_FRAME_CHECKED_MAX_BYTES = 16 * 1024 * 1024;
 
-// ../src/main/plugins/artifacts/plugin-artifact-validation.ts
+// src/main/plugins/artifacts/plugin-artifact-validation.ts
 var PLUGIN_ICON_MAX_BYTES = 2 * 1024 * 1024;
 var PLUGIN_LANGUAGE_PACK_MAX_BYTES = 5 * 1024 * 1024;
 var PLUGIN_VM_RECIPE_MAX_BYTES = 256 * 1024;
@@ -35555,7 +35555,7 @@ async function readPluginNewFileTemplate(rootDir, relativePath) {
   }
 }
 
-// ../src/main/filesystem/windows-rename-retry.ts
+// src/main/filesystem/windows-rename-retry.ts
 var import_promises4 = require("node:fs/promises");
 var WINDOWS_RENAME_RETRY_DELAYS_MS = [50, 100, 150, 200, 250];
 async function renameWithWindowsRetry(source, target) {
@@ -35576,14 +35576,14 @@ async function renameWithWindowsRetry(source, target) {
   }
 }
 
-// ../src/main/plugins/installation/plugin-install-publication.ts
+// src/main/plugins/installation/plugin-install-publication.ts
 var import_promises9 = require("node:fs/promises");
 var import_node_path8 = require("node:path");
 
-// ../src/shared/unity-profiles/unity-cloud-team-policy.ts
+// src/shared/unity-profiles/unity-cloud-team-policy.ts
 var import_semver = __toESM(require_semver2());
 
-// ../src/shared/app-lifecycle/identity/app-version.ts
+// src/shared/app-lifecycle/identity/app-version.ts
 function parseVersion(value) {
   const normalized = value.trim().replace(/^v/i, "");
   const match = normalized.match(
@@ -35601,7 +35601,7 @@ function isValidAppVersion(value) {
   return parseVersion(value) !== null;
 }
 
-// ../src/shared/unity-profiles/unity-cloud-team-policy.ts
+// src/shared/unity-profiles/unity-cloud-team-policy.ts
 var UNITY_CLOUD_TEAM_SETTINGS = "team_settings";
 var UNITY_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: "relay.use",
@@ -35645,14 +35645,14 @@ var unityCloudTeamPolicySchema = lazyZodSchema(
   })
 );
 
-// ../src/shared/plugins/catalog/plugin-install-link.ts
+// src/shared/plugins/catalog/plugin-install-link.ts
 var COMMUNITY_MARKETPLACE_GIT_SOURCE = {
   kind: "git",
   url: "https://github.com/orbty-ai/unity-community-plugins.git",
   ref: "main"
 };
 
-// ../src/main/plugins/installation/plugin-atomic-file-write.ts
+// src/main/plugins/installation/plugin-atomic-file-write.ts
 var import_node_crypto3 = require("node:crypto");
 var import_promises5 = require("node:fs/promises");
 async function writePluginFileAtomically(target, contents, options) {
@@ -35665,7 +35665,7 @@ async function writePluginFileAtomically(target, contents, options) {
   }
 }
 
-// ../src/main/plugins/catalog/plugin-marketplace-store.ts
+// src/main/plugins/catalog/plugin-marketplace-store.ts
 var PLUGIN_MARKETPLACE_SOURCE_LIMIT = 64;
 var PLUGIN_MARKETPLACE_SOURCE_ID_PATTERN = /^[0-9a-f]{32}$/;
 var sourceIdSchema = lazyZodSchema(() => external_exports.string().regex(PLUGIN_MARKETPLACE_SOURCE_ID_PATTERN));
@@ -35711,7 +35711,7 @@ var seededDefaultsSchema = lazyZodSchema(
 var SOURCE_FILE_MAX_BYTES = 2 * 1024 * 1024;
 var SNAPSHOT_FILE_MAX_BYTES = 16 * 1024 * 1024;
 
-// ../src/main/plugins/catalog/plugin-marketplace-team-policy.ts
+// src/main/plugins/catalog/plugin-marketplace-team-policy.ts
 function sameCatalog(left, right) {
   return left.url === right.url && left.ref === right.ref;
 }
@@ -35740,12 +35740,12 @@ function allowsTeamCatalogSource(source, capabilities) {
   return capabilities?.flags[UNITY_CLOUD_TEAM_POLICY_FLAGS.allowMemberSources] !== false;
 }
 
-// ../src/main/unity-profiles/cloud-session/profile-cloud-session-identity.ts
+// src/main/unity-profiles/cloud-session/profile-cloud-session-identity.ts
 function sessionBelongsToProfile(session, cloud) {
   return !session.identity || !cloud || session.identity.userId === cloud.userId;
 }
 
-// ../src/main/unity-profiles/cloud-auth/active-team-capabilities.ts
+// src/main/unity-profiles/cloud-auth/active-team-capabilities.ts
 var active;
 function getActiveCloudSession() {
   const cloud = active?.profile.cloud;
@@ -35756,7 +35756,7 @@ function getActiveTeamCapabilities() {
   return getGoverningTeamCapabilities(getActiveCloudSession()?.capabilities);
 }
 
-// ../src/main/plugins/installation/required-plugin-release-policy.ts
+// src/main/plugins/installation/required-plugin-release-policy.ts
 var import_semver2 = __toESM(require_semver2());
 function requiredPluginReleaseAllowed(rules, pluginKey, version2, source) {
   return rules?.every(
@@ -35778,7 +35778,7 @@ function requiredPluginInstallError(entry, rules = getActiveTeamCapabilities()?.
   return requiredPluginReleaseAllowed(rules, entry.pluginKey, entry.version, source) ? null : "Your team requires a different catalog or version for this plugin.";
 }
 
-// ../src/main/plugins/installation/plugin-team-install-policy.ts
+// src/main/plugins/installation/plugin-team-install-policy.ts
 function teamAllowsMemberPluginSource() {
   const capabilities = getActiveTeamCapabilities();
   return capabilities?.flags[UNITY_CLOUD_TEAM_POLICY_FLAGS.plugins] !== false && capabilities?.flags[UNITY_CLOUD_TEAM_POLICY_FLAGS.allowMemberSources] !== false;
@@ -35798,7 +35798,7 @@ function findTeamPluginBlock(pluginKey) {
   return getActiveTeamCapabilities()?.teamPolicy?.blockedPlugins?.includes(pluginKey) ? { pluginKey, team: true, reason: "Blocked by your team." } : null;
 }
 
-// ../src/main/plugins/installation/plugin-current-pointer.ts
+// src/main/plugins/installation/plugin-current-pointer.ts
 var import_node_fs3 = require("node:fs");
 var import_promises6 = require("node:fs/promises");
 var import_node_path5 = require("node:path");
@@ -35836,12 +35836,12 @@ async function restorePluginCurrentPointer(pluginDir, previousContentHash) {
   await writePluginCurrentPointer(pluginDir, previousContentHash);
 }
 
-// ../src/main/plugins/installation/plugin-install-lockfile-store.ts
+// src/main/plugins/installation/plugin-install-lockfile-store.ts
 var import_node_fs5 = require("node:fs");
 var import_promises8 = require("node:fs/promises");
 var import_node_path7 = require("node:path");
 
-// ../src/main/plugins/installation/plugin-install-provenance.ts
+// src/main/plugins/installation/plugin-install-provenance.ts
 var import_node_fs4 = require("node:fs");
 var import_promises7 = require("node:fs/promises");
 var import_node_path6 = require("node:path");
@@ -35928,7 +35928,7 @@ async function prunePluginInstallProvenance(pluginDir, retained) {
   );
 }
 
-// ../src/main/plugins/installation/plugin-install-lockfile-store.ts
+// src/main/plugins/installation/plugin-install-lockfile-store.ts
 var PLUGIN_LOCKFILE_MAX_BYTES = 5 * 1024 * 1024;
 var lockfileAccessChains = /* @__PURE__ */ new Map();
 function pluginLockfilePath(pluginsDir) {
@@ -35986,7 +35986,7 @@ async function writePluginLockfileUnserialized(pluginsDir, lock) {
   );
 }
 
-// ../src/main/plugins/installation/plugin-install-publication.ts
+// src/main/plugins/installation/plugin-install-publication.ts
 async function publishPluginInstall(input2) {
   const previousContentHash = await readPluginCurrentPointer(input2.pluginDir);
   const currentLock = await readPluginLockfile(input2.pluginsDir);
@@ -36049,7 +36049,7 @@ async function pruneHistoricalVersions(pluginDir, retained) {
   await prunePluginInstallProvenance(pluginDir, retained);
 }
 
-// ../src/main/plugins/artifacts/plugin-manifest-file.ts
+// src/main/plugins/artifacts/plugin-manifest-file.ts
 var import_node_fs6 = require("node:fs");
 var import_node_path9 = require("node:path");
 var PLUGIN_MANIFEST_MAX_BYTES = 1024 * 1024;
@@ -36068,7 +36068,7 @@ async function readPluginManifestText(rootDir) {
   return Buffer.concat(chunks, totalBytes).toString("utf8");
 }
 
-// ../src/main/plugins/installation/plugin-install-trust.ts
+// src/main/plugins/installation/plugin-install-trust.ts
 function pluginInstallTrustError(pluginKey, source) {
   if (source.kind === "bundled") {
     return source.bundleId === pluginKey && hasOfficialPluginPublisher(pluginKey) ? null : "bundled plugins must use the official orbty-ai publisher";
@@ -36079,7 +36079,7 @@ function pluginInstallTrustError(pluginKey, source) {
   return source.kind === "marketplace" && isOfficialMarketplaceGitSource(source.marketplace.url) && isOfficialOrganizationGitSource(source.plugin.url) ? null : `${pluginKey} uses a name reserved for official Unity plugins; Unity installs it only from its official catalog`;
 }
 
-// ../src/main/plugins/installation/plugin-catalog-install-guard.ts
+// src/main/plugins/installation/plugin-catalog-install-guard.ts
 function pluginCatalogTakeoverError(pluginKey, installed, catalog) {
   if (installed?.kind !== "marketplace") {
     return null;
@@ -36092,7 +36092,7 @@ function pluginCatalogTakeoverError(pluginKey, installed, catalog) {
   return `${pluginKey} is installed from ${from.url}; remove it first to install it from ${target}`;
 }
 
-// ../src/shared/copy-path.ts
+// src/shared/copy-path.ts
 var import_promises10 = require("node:fs/promises");
 var import_node_path10 = require("node:path");
 async function copyPath(source, destination, options) {
@@ -36213,7 +36213,7 @@ function copyError(code, message, path) {
   return Object.assign(new Error(`${code}: ${message}`), { code, path, syscall: "cp" });
 }
 
-// ../src/main/plugins/installation/plugin-install-staging.ts
+// src/main/plugins/installation/plugin-install-staging.ts
 async function readInstallManifest(rootDir, hostVersion) {
   let raw;
   try {
