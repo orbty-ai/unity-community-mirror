@@ -22,16 +22,17 @@ export function entries(catalog,locks){
 }
 export function plan(catalog,locks,state,fp,{event='schedule',full=false}={}){
  const all=entries(catalog,locks),valid=state?.version===1&&state.fingerprint===fp&&state.records&&typeof state.records==='object';
- const records=valid?state.records:{};
+ const reset=Boolean(full&&valid&&!state.fullPending);
+ const records=valid&&!reset?state.records:{};
  const pending=all.filter(e=>records[key(e,fp)]?.commit!==e.release.commit).sort((a,b)=>key(a,fp).localeCompare(key(b,fp)));
  const needsFull=full||!valid||state.fullPending===true,allowed=!needsFull||event!=='schedule';
- const offset=valid&&state.cursor?pending.findIndex(e=>key(e,fp)>state.cursor):0;
+ const offset=valid&&!reset&&state.cursor?pending.findIndex(e=>key(e,fp)>state.cursor):0;
  const ordered=offset>0?[...pending.slice(offset),...pending.slice(0,offset)]:pending;
  const chosen=allowed?ordered.slice(0,LIMITS.shards*LIMITS.perShard):[];
- return {fingerprint:fp,persist:chosen.length>0||(!valid&&all.length===0),cursor:chosen.length?key(chosen.at(-1),fp):(state?.cursor??''),mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
+ return {fingerprint:fp,reset,persist:chosen.length>0||(!valid&&all.length===0),cursor:chosen.length?key(chosen.at(-1),fp):(state?.cursor??''),mode:needsFull?'full':'incremental',total:all.length,pending:pending.length,selected:chosen.length,deferred:!allowed&&pending.length>0,shards:Array.from({length:Math.ceil(chosen.length/LIMITS.perShard)},(_,id)=>({id,entries:chosen.slice(id*LIMITS.perShard,(id+1)*LIMITS.perShard)}))};
 }
 export function merge(catalog,locks,state,p,proofs){
- const records=state?.fingerprint===p.fingerprint?{...state.records}:{};
+ const records=!p.reset&&state?.fingerprint===p.fingerprint?{...state.records}:{};
  const allowed=new Map(p.shards.flatMap(s=>s.entries).map(e=>[key(e,p.fingerprint),e]));
  for(const proof of proofs){const e=allowed.get(proof.key);if(!e||proof.fingerprint!==p.fingerprint||proof.commit!==e.release.commit||proof.contentHash!==e.release.contentHash||proof.installed!==true)throw Error('Invalid proof');records[proof.key]={commit:proof.commit};}
  const left=entries(catalog,locks).filter(e=>records[key(e,p.fingerprint)]?.commit!==e.release.commit).length;
