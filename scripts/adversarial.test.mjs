@@ -19,7 +19,7 @@ test('hostile trees are rejected before unsafe writes',{concurrency:true},async 
    if(kind==='lfs'){const bytes=Buffer.from('version https://git-lfs.github.com/spec/v1\n');e.size=bytes.length;f.objects.get(e.sha).content=bytes.toString('base64');}
    await assert.rejects(materialize(f.api,f.repo.full_name,commit,f.root),/Unsafe|Symlinks|File budget|LFS/);
   }finally{await f.cleanup();}
- }))
+ })))
 });
 test('private, deleted, removed tag and re-push preserve immutable locks',async()=>{
  const f=await fixture();try{f.add('1.0.0');const s=await intake(f);f.repo.private=true;assert.equal((await intake(f)).active.length,0);f.repo.private=false;
