@@ -14,6 +14,7 @@ export function budget(limits=LIMITS,now=Date.now){
 export function fairOrder(repos,cursor=0){
  const groups=new Map();for(const r of [...repos].sort((a,b)=>a.id-b.id)){const key=r.owner?.id??r.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
  const keys=[...groups.keys()].sort((a,b)=>a-b);if(!keys.length)return [];
+ for(const key of keys){const group=groups.get(key),offset=Math.floor(cursor/keys.length)%group.length;groups.set(key,[...group.slice(offset),...group.slice(0,offset)]);}
  const rotated=[...keys.slice(cursor%keys.length),...keys.slice(0,cursor%keys.length)],out=[];
  for(let i=0;out.length<repos.length;i++)for(const key of rotated)if(groups.get(key)[i])out.push(groups.get(key)[i]);
  return out;

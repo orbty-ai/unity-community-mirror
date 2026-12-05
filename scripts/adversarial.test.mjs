@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './intake.test.mjs';
-import {intake,materialize} from './intake.mjs';
+import {intake,materialize,discover} from './intake.mjs';
 import {budget,LIMITS,fairOrder} from './budgets.mjs';
 test('release and repository selection budgets enforced through intake',async()=>{
  const f=await fixture();try{f.add('1.0.0');assert.equal((await intake({...f,limits:{...LIMITS,releases:0}})).active.length,0);const s=await intake(f);assert.deepEqual((await intake({...f,limits:{...LIMITS,repos:0}})).active,s.active);}finally{await f.cleanup();}
@@ -19,6 +19,12 @@ test('global byte, release and time ceilings are hard boundaries',()=>{
 test('numeric owner round robin and rotation defeat repository floods',()=>{
  const repos=Array.from({length:1000},(_,i)=>({id:i+1,owner:{id:1}}));repos.push({id:2000,owner:{id:2}});
  assert.equal(fairOrder(repos)[1].owner.id,2);assert.equal(fairOrder(repos,1)[0].owner.id,2);assert.deepEqual(fairOrder(repos),fairOrder([...repos].reverse()));
+});
+test('discovery checkpoint progresses across thousands of repositories',async()=>{
+ const ranges=Array.from({length:6},(_,i)=>[Date.UTC(2026,0,i+1),Date.UTC(2026,0,i+1)+999]);
+ const api=async route=>{const u=new URL('https://example.test'+route),q=u.searchParams.get('q'),page=Number(u.searchParams.get('page')),day=Number(q.match(/created:2026-01-(\d+)/)[1]);return {total_count:1000,incomplete_results:false,items:Array.from({length:100},(_,i)=>({id:day*10000+(page-1)*100+i,full_name:'author/repo-'+i,owner:{id:day}}))};};
+ const first=await discover(api,{pendingRanges:ranges});assert.equal(first.length,4000);assert.equal(first.pendingRanges.length,2);
+ const second=await discover(api,{pendingRanges:first.pendingRanges});assert.equal(second.length,2000);assert.equal(second.pendingRanges.length,0);assert(!first.some(x=>second.some(y=>x.id===y.id)));
 });
 test('hostile trees are rejected before unsafe writes',{concurrency:true},async t=>{
  await Promise.all(['symlink','submodule','rtl','homoglyph','absolute','traversal','deep','wide','lfs'].map(kind=>t.test(kind,async()=>{

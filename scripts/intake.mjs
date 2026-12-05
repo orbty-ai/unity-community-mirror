@@ -30,25 +30,27 @@ export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
   throw Error('GitHub API retry budget exhausted');
  };
 }
-export async function discover(api){
- const result=new Map();
- async function range(start,end){
-  const q=encodeURIComponent('topic:'+TOPIC+' is:public fork:true created:'+new Date(start).toISOString().slice(0,10)+'..'+new Date(end).toISOString().slice(0,10));
-  const first=await api('/search/repositories?q='+q+'&per_page=100&page=1');
+export async function discover(api,{pendingRanges=[]}={}){
+ const result=new Map(),ranges=pendingRanges.length?structuredClone(pendingRanges):[[Date.UTC(2007,0,1),Math.floor(Date.now()/1000)*1000]];
+ let queries=0;
+ while(ranges.length&&result.size<4000&&queries<80){
+  const [start,end]=ranges.shift();
+  const q=encodeURIComponent('topic:'+TOPIC+' is:public fork:true created:'+new Date(start).toISOString()+'..'+new Date(end).toISOString());
+  const route='/search/repositories?q='+q+'&sort=created&order=asc&per_page=100&page=';
+  const first=await api(route+'1');queries++;
   if(first.incomplete_results)throw Error('Incomplete GitHub search; no publication');
   if(first.total_count>1000){
-   if(end-start<86400000)throw Error('Search exceeds GitHub limit within one day; no publication');
-   const mid=Math.floor((start+end)/2/86400000)*86400000;
-   await range(start,mid);await range(mid+86400000,end);return;
+   if(end-start<1000)throw Error('Search exceeds 1000 repositories in one second; maintainer intervention required');
+   const mid=Math.floor((start+end)/2/1000)*1000;
+   ranges.unshift([start,mid],[mid+1000,end]);continue;
   }
   for(let page=1;page<=Math.ceil(first.total_count/100);page++){
-   const data=page===1?first:await api('/search/repositories?q='+q+'&per_page=100&page='+page);
+   const data=page===1?first:await api(route+page);
    if(data.incomplete_results)throw Error('Incomplete search page');
-   for(const r of data.items){result.set(r.id,r);if(result.size>LIMITS.discovery)throw Error('Discovery ceiling exceeded; maintainer partition required');}
+   for(const r of data.items)result.set(r.id,r);
   }
  }
- await range(Date.UTC(2007,0,1),Math.floor(Date.now()/86400000)*86400000);
- return [...result.values()].sort((a,b)=>a.full_name.localeCompare(b.full_name));
+ const found=[...result.values()].sort((a,b)=>a.id-b.id);found.pendingRanges=ranges;return found;
 }
 async function tags(api,repo){
  const all=[];
@@ -89,10 +91,13 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
  const quota=budget(limits);api??=apiClient(process.env.GH_TOKEN,quota);
  const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
  const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
- const discovered=await discover(api),ordered=fairOrder(discovered,state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
+ const found=state.discoveryPending?.length?state.discoveryPending:await discover(api,{pendingRanges:state.discoveryRanges||[]});if(found.pendingRanges)state.discoveryRanges=found.pendingRanges;
+ const candidates=new Map(Object.values(state.identities).map(x=>[x.repoId,{id:x.repoId,full_name:x.repository,owner:{id:x.ownerId}}]));for(const hit of found)candidates.set(hit.id,hit);
+ const discovered=[...candidates.values()],ordered=fairOrder(discovered,state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
  const selectedIds=new Set(selected.map(r=>r.id));
+ state.discoveryPending=found.filter(r=>!selectedIds.has(r.id));
  for(const id of state.active||[])if(discovered.some(r=>r.id===state.identities[id]?.repoId)&&!selectedIds.has(state.identities[id]?.repoId))active.add(id);
- state.cursor=((state.cursor||0)+limits.repos)%Math.max(1,new Set(discovered.map(r=>r.owner?.id??r.id)).size);
+ state.cursor=(state.cursor||0)+limits.repos;
  const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));
  let growth=0;const mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
@@ -192,7 +197,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
    }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
   }
   // Keep immutable history, but publish only repositories that still opt in.
-  for(const [name,status] of Object.entries(state.status))if(!discovered.some(r=>r.full_name===name))state.status[name]={...status,state:'rejected',reason:'Repository no longer discoverable with weunity-plugin topic'};
+  // Existing bindings are checked directly, even when a discovery slice omits them.
   state.active=[...active].sort();state.catalog.plugins.sort((a,b)=>a.id.localeCompare(b.id));
   state.directory.plugins.sort((a,b)=>a.id.localeCompare(b.id));
   await write(path.join(root,'snapshot.json'),state);

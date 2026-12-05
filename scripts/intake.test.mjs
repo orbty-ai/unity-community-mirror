@@ -31,7 +31,7 @@ test('positive pipeline: exact mirror bytes, real installer, new tag, idempotenc
  const f=await fixture();try{
   f.add('1.0.0',{omitDeprecated:true});const s=await intake(f);assert.equal(s.active.length,1,JSON.stringify(s.status));
   const p=s.catalog.plugins[0];assert.equal(git(f.root,'show',p.releases[0].commit+':LICENSE'),'MIT License\nCopyright fixture');
-  const before=await fs.readFile(path.join(f.root,'snapshot.json'),'utf8');await intake(f);assert.equal(await fs.readFile(path.join(f.root,'snapshot.json'),'utf8'),before);
+  const before=JSON.parse(await fs.readFile(path.join(f.root,'snapshot.json'),'utf8'));await intake(f);assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.root,'snapshot.json'),'utf8')),{...before,cursor:before.cursor+100});
   f.add('1.1.0');const next=await intake(f);assert.equal(next.catalog.plugins[0].releases.length,2);
   const kills={version:1,generatedAt:new Date().toISOString(),plugins:[]};const out=generate(next,kills);assert.equal(out['unity-catalog.json'].plugins.length,1);
   f.releases[0].commit.sha='f'.repeat(40);const moved=await intake(f);assert.match(moved.status[f.repo.full_name].releases[0].reason,/Moved tag/);
