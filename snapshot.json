@@ -1,0 +1,96 @@
+{
+  "catalog": {
+    "catalogVersion": 2,
+    "name": "Unity Community Plugins",
+    "owner": "orbty-ai",
+    "plugins": [
+      {
+        "id": "acardozzo.intake-test-fixture",
+        "source": {
+          "kind": "git",
+          "url": "https://github.com/orbty-ai/unity-community-mirror.git",
+          "ref": "acardozzo/weunity-plugin-fixture/1.0.0"
+        },
+        "description": "Temporary data-only community intake test fixture; will be deleted",
+        "categories": [],
+        "releases": [
+          {
+            "version": "1.0.0",
+            "commit": "68e547557bafbae385fd2438bfbdc04bf1b06aee",
+            "contentHash": "4160f27f1a0761ca5c0dbb0e4e228f18d778fe9e070d37e2ab197129bd2a01fa",
+            "execution": "data",
+            "minimumUnity": "1.4.246",
+            "name": "Intake Test Fixture",
+            "contributes": [
+              {
+                "kind": "syntaxes",
+                "name": "Fixture",
+                "detail": ".weunityfixture"
+              }
+            ],
+            "fileTypes": [
+              "weunityfixture"
+            ],
+            "license": "MIT"
+          }
+        ]
+      }
+    ]
+  },
+  "identities": {
+    "acardozzo.intake-test-fixture": {
+      "repoId": 1484777840,
+      "ownerId": 31668578,
+      "repository": "acardozzo/weunity-plugin-fixture",
+      "firstSeen": "2026-12-05T14:44:52.305Z"
+    }
+  },
+  "locks": {
+    "acardozzo/weunity-plugin-fixture@v1.0.0": {
+      "pluginId": "acardozzo.intake-test-fixture",
+      "version": "1.0.0",
+      "repoId": 1484777840,
+      "sourceCommit": "065b35b36beaa17c79e77a18719e88aca6a3d448",
+      "commit": "68e547557bafbae385fd2438bfbdc04bf1b06aee",
+      "contentHash": "4160f27f1a0761ca5c0dbb0e4e228f18d778fe9e070d37e2ab197129bd2a01fa",
+      "firstSeen": "2026-12-05T14:44:52.305Z"
+    }
+  },
+  "status": {
+    "acardozzo/weunity-plugin-fixture": {
+      "repoId": 1484777840,
+      "state": "listed",
+      "releases": [
+        {
+          "tag": "v1.0.0",
+          "state": "listed",
+          "pluginId": "acardozzo.intake-test-fixture"
+        }
+      ]
+    },
+    "orbty-ai/weunity-plugin-intake-test-fixture": {
+      "repoId": 1484776508,
+      "state": "rejected",
+      "releases": [
+        {
+          "tag": "v1.0.0",
+          "state": "rejected",
+          "reason": "orbty-ai.intake-test-fixture uses a name reserved for official Unity plugins; only Unity's official catalog may list it"
+        }
+      ]
+    }
+  },
+  "directory": {
+    "directoryVersion": 1,
+    "plugins": [
+      {
+        "id": "acardozzo.intake-test-fixture",
+        "repository": "acardozzo/weunity-plugin-fixture",
+        "stars": 0
+      }
+    ]
+  },
+  "active": [
+    "acardozzo.intake-test-fixture"
+  ]
+}
