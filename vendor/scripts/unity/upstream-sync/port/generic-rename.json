@@ -328,22 +328,32 @@
     {
       "from": "orCA",
       "to": "unTY",
+      "fixedWidth": true,
       "reason": "PNG private chunk names require four ASCII letters; preserves ancillary/private/reserved/unsafe-to-copy bits. Owner approved 2026-12-05; no legacy compatibility."
     },
     {
       "from": "orCp",
       "to": "unTp",
+      "fixedWidth": true,
       "reason": "Four-byte PNG pending chunk; preserves PNG property bits."
     },
     {
       "from": "ORCA-MARKUP",
       "to": "UNTY-MARKUP",
+      "fixedWidth": true,
       "reason": "Fixed-width JPEG APP9 signature; preserves offsets and segment capacity."
+    },
+    {
+      "from": "ORCA-PENDING",
+      "to": "UNTY-PENDING",
+      "fixedWidth": true,
+      "reason": "Fixed-width JPEG APP9 signature of Image Markup's unsaved stand-in note (ORCA-PENDING\\0, 13 bytes); same UNTY stem and length as UNTY-MARKUP, so the signature keeps its width. The generic rule gave UNITY-PENDING (14 bytes). Issue orbty-ai/unity#65, 2026-12-05; no legacy compatibility."
     },
     {
       "from": "orca-plugin",
       "to": "weunity-plugin",
       "standalone": true,
+      "fixedWidth": false,
       "reason": "GitHub opt-in topic: unity-plugin collides with Unity Technologies game-engine plugins. Owner decision 2026-12-05. Match standalone topic only, never manifest filenames or protocol prefixes."
     }
   ]

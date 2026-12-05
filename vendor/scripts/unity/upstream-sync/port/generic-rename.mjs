@@ -61,6 +61,44 @@ export function serviceAppIdentities(spec) {
   }
 }
 
+// Fixed-width format identifiers (a PNG chunk type, a NUL-terminated file signature) are byte
+// positions in a file format, not words: a rename keeps the byte length and, position by position,
+// the letter case (a PNG chunk name's case bits are its properties) and every non-letter byte.
+export function fixedWidthShapeError(from, to) {
+  if (Buffer.byteLength(from) !== Buffer.byteLength(to)) {
+    return `width ${Buffer.byteLength(from)} -> ${Buffer.byteLength(to)} bytes`
+  }
+  for (let i = 0; i < from.length; i++) {
+    const a = from[i]
+    const b = to[i]
+    const sameCase = (/[a-z]/.test(a) && /[a-z]/.test(b)) || (/[A-Z]/.test(a) && /[A-Z]/.test(b))
+    if (!sameCase && a !== b) {
+      return `byte ${i} ${JSON.stringify(a)} -> ${JSON.stringify(b)}`
+    }
+  }
+  return null
+}
+
+const NUL_ESCAPE = /\\0(?![0-9])|\\x00|\\u0000|\\u\{0+\}|\0/
+const ESCAPE = /\\(?:x([0-9A-Fa-f]{2})|u\{([0-9A-Fa-f]+)\}|u([0-9A-Fa-f]{4})|0(?![0-9])|([\s\S]))/g
+// The string a single-line JavaScript literal body stands for.
+const decodeLiteral = (body) =>
+  body.replace(ESCAPE, (all, x, braced, u, other) =>
+    x || braced || u
+      ? String.fromCodePoint(Number.parseInt(x || braced || u, 16))
+      : other === undefined
+        ? '\0'
+        : ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', v: '\v' }[other] ?? other)
+  )
+// A literal that looks like a fixed-width identifier: it holds a NUL byte (a terminated signature),
+// or it is four ASCII letters in a case no word uses (orCA, orCp: PNG chunk names).
+const fixedWidthCandidate = (value) =>
+  value.includes('\0') ||
+  (/^[A-Za-z]{4}$/.test(value) &&
+    value !== value.toLowerCase() &&
+    value !== value.toUpperCase() &&
+    value !== value[0].toUpperCase() + value.slice(1).toLowerCase())
+
 export function loadGenericRename({
   config = new URL('generic-rename.json', HERE),
   identity
@@ -117,6 +155,17 @@ export function loadGenericRename({
   // Reviewed words that contain the token in the middle (a Markdown anchor slug such as
   // frames-windoworca): mapped whole, as words.
   for (const adaptation of spec.formatAdaptations ?? []) {
+    if (typeof adaptation.fixedWidth !== 'boolean') {
+      throw new Error(
+        `generic-rename: format adaptation ${adaptation.from} must declare fixedWidth`
+      )
+    }
+    const error = adaptation.fixedWidth && fixedWidthShapeError(adaptation.from, adaptation.to)
+    if (error) {
+      throw new Error(
+        `generic-rename: fixed-width adaptation ${adaptation.from} -> ${adaptation.to} changes its shape (${error})`
+      )
+    }
     explicit.push([adaptation.from, adaptation.to, adaptation.standalone])
   }
   explicit.sort((a, b) => b[0].length - a[0].length || (a[0] < b[0] ? -1 : 1))
@@ -485,8 +534,45 @@ export function loadGenericRename({
       )
     })
   )
+  // Every string literal of `text` that looks like a fixed-width identifier and that the mapping
+  // renames must keep its shape (fixedWidthShapeError); each one that does not is returned. A
+  // converter fails on any: a reviewed formatAdaptations entry with fixedWidth gives the right name.
+  function fixedWidthViolations(text, path) {
+    const out = []
+    // From every quote, the shortest one-line literal it opens (overlapping, so a quote inside a
+    // comment or another literal cannot hide a signature). Fixed-width identifiers are short: longer
+    // spans and template substitutions are code, not identifiers.
+    for (const m of text.matchAll(/(?=((['"`])((?:\\[^\n]|(?!\2)[^\\\n]){1,64})\2))/g)) {
+      const [, literal, quote, body] = m
+      if (body.includes('${')) {
+        continue
+      }
+      if (!NUL_ESCAPE.test(body) && !fixedWidthCandidate(body)) {
+        continue
+      }
+      const before = decodeLiteral(body)
+      if (!fixedWidthCandidate(before)) {
+        continue
+      }
+      const mapped = mapText(literal, path)
+      if (mapped === literal) {
+        continue
+      }
+      const after =
+        mapped.startsWith(quote) && mapped.endsWith(quote)
+          ? decodeLiteral(mapped.slice(1, -1))
+          : null
+      const error = after === null ? 'quotes changed' : fixedWidthShapeError(before, after)
+      if (error) {
+        out.push({ index: m.index, literal, mapped, error })
+      }
+    }
+    return out
+  }
+
   return {
     version,
+    fixedWidthViolations,
     mapText,
     mapCode,
     mapPath,
