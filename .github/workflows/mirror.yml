@@ -16,7 +16,18 @@ concurrency:
   group: community-mirror
   cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      upstream: ${{ steps.pin.outputs.upstream }}
+    steps:
+      - id: pin
+        run: |
+          pin=$(git ls-remote https://github.com/stablyai/orca-community-plugins.git refs/heads/main | cut -f1)
+          test "${#pin}" = 40
+          printf 'upstream=%s\n' "$pin" >> "$GITHUB_OUTPUT"
   convert:
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +37,7 @@ jobs:
       UNITY_SYNC_SOURCE: community
       SHARD_COUNT: '16'
       SHARD_INDEX: ${{ matrix.shard }}
+      UPSTREAM_COMMIT: ${{ needs.plan.outputs.upstream }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -34,7 +46,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: orbty-ai/unity-plugins
-          ref: f7faefc6e5474719943e04c51bbffb019e42bcb1
+          ref: 4ae0a05be607b40c57e67c66c47ffff7c9f54c69
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -69,7 +81,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: orbty-ai/unity-plugins
-          ref: f7faefc6e5474719943e04c51bbffb019e42bcb1
+          ref: 4ae0a05be607b40c57e67c66c47ffff7c9f54c69
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
