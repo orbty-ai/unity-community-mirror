@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {intake,discover} from './intake.mjs';
 import {generate} from './catalog.mjs';
 const git=(root,...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8'}).trim();
-async function fixture(owner='fixture-author'){
+export async function fixture(owner='fixture-author'){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'intake-test-'));git(root,'init');git(root,'config','user.name','Test');git(root,'config','user.email','test@example.invalid');git(root,'commit','--allow-empty','-m','initial');
  const repo={id:1234,owner:{id:5678,login:owner},name:'intake-fixture',full_name:owner+'/intake-fixture',topics:['weunity-plugin'],stargazers_count:0};
  const releases=[],objects=new Map();

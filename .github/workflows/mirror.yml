@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: node --test scripts/intake.test.mjs
+      - run: node --test --test-concurrency=4 scripts/*.test.mjs
       - run: |
           git config user.name 'Unity Intake'
           git config user.email 'unity-intake@users.noreply.github.com'

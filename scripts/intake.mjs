@@ -4,22 +4,24 @@ import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import c from '../vendor/contracts.cjs';
 import {checkPolicy} from './policy.mjs';
+import {LIMITS,budget,fairOrder} from './budgets.mjs';
 export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
 export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
 export const TOPIC='weunity-plugin';
 const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:64*1024*1024}).trim();
 const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
 const write=(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
-export function apiClient(token=process.env.GH_TOKEN){
+export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
  return async function api(route){
   if(!route.startsWith('/')||route.startsWith('//'))throw Error('Invalid API route');
   for(let attempt=0;attempt<5;attempt++){
-   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(60000)});
-   if(r.ok)return r.json();
+   quota.check();
+   const r=await fetch('https://api.github.com'+route,{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(Math.max(1,Math.min(60000,quota.remaining())))});
+   if(r.ok){const chunks=[];try{for await(const chunk of r.body){quota.bytes(chunk.length);chunks.push(chunk);}}catch(e){await r.body.cancel().catch(()=>{});throw e;}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
    if([403,429,502,503].includes(r.status)){
     const reset=Number(r.headers.get('x-ratelimit-reset'))*1000-Date.now();
     const delay=Math.max(2000,Number(r.headers.get('retry-after'))*1000||0,r.headers.get('x-ratelimit-remaining')==='0'?reset:0);
-    if(delay>15*60*1000)throw Error('API rate limit: retry next scheduled run');
+    if(delay>Math.min(15000,quota.remaining()))throw Error('API rate limit: retry next scheduled run');
     await new Promise(resolve=>setTimeout(resolve,delay));continue;
    }
    throw Error('GitHub API '+r.status+' '+route);
@@ -41,7 +43,7 @@ export async function discover(api){
   for(let page=1;page<=Math.ceil(first.total_count/100);page++){
    const data=page===1?first:await api('/search/repositories?q='+q+'&per_page=100&page='+page);
    if(data.incomplete_results)throw Error('Incomplete search page');
-   for(const r of data.items)result.set(r.id,r);
+   for(const r of data.items){result.set(r.id,r);if(result.size>LIMITS.discovery)throw Error('Discovery ceiling exceeded; maintainer partition required');}
   }
  }
  await range(Date.UTC(2007,0,1),Math.floor(Date.now()/86400000)*86400000);
@@ -66,7 +68,7 @@ export async function materialize(api,repo,commit,dir){
  let total=0;
  for(const e of blobs){
   if(e.type!=='blob'||!['100644','100755'].includes(e.mode))throw Error('Symlinks and submodules are not accepted');
-  if(e.path.split('/').some(p=>!p||p==='.'||p==='..'||p.toLowerCase()==='.git')||e.path.includes('\\')||/[\x00-\x1f\x7f]/.test(e.path)||e.path.length>512)throw Error('Unsafe file path');
+  if(e.path.split('/').some(p=>!p||p==='.'||p==='..'||p.toLowerCase()==='.git')||e.path.includes('\\')||/[^\x20-\x7e]/.test(e.path)||e.path.length>512||e.path.split('/').length>32)throw Error('Unsafe file path');
   if(!Number.isSafeInteger(e.size)||e.size<0||e.size>5*1024*1024||(total+=e.size)>50*1024*1024)throw Error('Size limit: 5 MiB per file, 50 MiB per release');
  }
  // Download bounded batches; no author process, package script or build is executed.
@@ -74,6 +76,7 @@ export async function materialize(api,repo,commit,dir){
   const b=await api('/repos/'+repo+'/git/blobs/'+e.sha);
   if(b.encoding!=='base64')throw Error('Unsupported blob encoding');
   const bytes=Buffer.from(b.content,'base64');
+  if(bytes.subarray(0,100).toString().startsWith('version https://git-lfs.github.com/spec/v1'))throw Error('LFS pointers are not accepted; commit actual bytes');
   if(bytes.length!==e.size)throw Error('Blob size mismatch');
   const {createHash}=await import('node:crypto');
   if(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==e.sha)throw Error('Git blob hash mismatch');
@@ -81,17 +84,25 @@ export async function materialize(api,repo,commit,dir){
  }));
  return blobs;
 }
-export async function intake({root=process.cwd(),api=apiClient()}={}){
+export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
+ const quota=budget(limits);api??=apiClient(process.env.GH_TOKEN,quota);
  const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
  const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
- const discovered=await discover(api),active=new Set();
+ const discovered=await discover(api),ordered=fairOrder(discovered,state.cursor||0),selected=ordered.slice(0,limits.repos),active=new Set();
+ const selectedIds=new Set(selected.map(r=>r.id));
+ for(const id of state.active||[])if(discovered.some(r=>r.id===state.identities[id]?.repoId)&&!selectedIds.has(state.identities[id]?.repoId))active.add(id);
+ state.cursor=((state.cursor||0)+limits.repos)%Math.max(1,new Set(discovered.map(r=>r.owner?.id??r.id)).size);
+ const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));
+ let growth=0;const mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
  try{
-  for(const hit of discovered){
+  for(const hit of selected){
    const name=hit.full_name;
-   if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(name))throw Error('Invalid repository name');
    let id;
+   const repoTemp=await fs.mkdtemp(path.join(temp,'repo-'));
    try{
+    if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(name))throw Error('Invalid repository name');
+    quota.check();
     const repo=await api('/repos/'+name);
     if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with weunity-plugin topic required'};continue;}
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
@@ -120,8 +131,10 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
        }
        active.add(id);states.push({tag:tag.name,state:'listed',pluginId:id});continue;
       }
-      const dir=await fs.mkdtemp(path.join(temp,'tree-'));
+      quota.release();if(mirrorBytes+growth+limits.repoBytes>limits.mirrorBytes)throw Error('Mirror total size ceiling reached; no new releases admitted');
+      const dir=await fs.mkdtemp(path.join(repoTemp,'tree-'));
       const blobs=await materialize(boundedApi,name,tag.commit.sha,dir);
+      const size=blobs.reduce((n,b)=>n+b.size,0);if(growth+size>limits.bytes)throw Error('Mirror per-run growth budget exceeded');growth+=size;
       await checkPolicy(dir,blobs);
       const raw=await json(path.join(dir,'unity-plugin.json'),null);
       if(!raw)throw Error('Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted');
@@ -147,7 +160,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       if(Object.values(state.locks).some(x=>x.pluginId===id&&x.version===manifest.version))throw Error('Version already frozen');
       const hashed=await c.hash.hashPluginTree(dir);if(!hashed.ok)throw Error(hashed.error);
       // Build a Git tree from exact blobs, bypassing .gitattributes, filters and hooks.
-      const index=path.join(temp,'index-'+Math.random().toString(16).slice(2));
+      const index=path.join(repoTemp,'index-'+Math.random().toString(16).slice(2));
       const env={...process.env,GIT_INDEX_FILE:index};
       const run=(args,input)=>execFileSync('git',['-C',root,...args],{env,input,encoding:'utf8'}).trim();
       run(['read-tree','--empty']);
@@ -155,7 +168,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
       const tree=run(['write-tree']);
       const commit=run(['commit-tree',tree,'-m','Freeze '+name+' '+tag.name]);
       const record={...c.release.pluginCatalogReleaseEntry(manifest,{commit,contentHash:hashed.hash}),license:manifest.license,repository:'https://github.com/'+name};
-      const result=await c.installer.installStagedPluginTree({pluginsDir:path.join(temp,'profile-'+commit,'plugins'),stagingDir:dir,hostVersion:'1.5.2',identity:{pluginKey:id},resolvedCommit:commit,release:record,source:{kind:'marketplace',marketplace:{url:CATALOG,ref:'main',resolvedCommit:git(root,'rev-parse','HEAD')},plugin:source}});
+      const result=await c.installer.installStagedPluginTree({pluginsDir:path.join(repoTemp,'profile-'+commit,'plugins'),stagingDir:dir,hostVersion:'1.5.2',identity:{pluginKey:id},resolvedCommit:commit,release:record,source:{kind:'marketplace',marketplace:{url:CATALOG,ref:'main',resolvedCommit:git(root,'rev-parse','HEAD')},plugin:source}});
       if(!result.ok)throw Error(result.error);
       const entry={id,source,ownerId:repo.owner.id,description:manifest.description||manifest.name,categories:[],releases:[record]};
       const check=c.catalog.pluginCatalogSchema.parse({...state.catalog,plugins:[entry]});
@@ -173,7 +186,7 @@ export async function intake({root=process.cwd(),api=apiClient()}={}){
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
     if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
-   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}
+   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
   }
   // Keep immutable history, but publish only repositories that still opt in.
   for(const [name,status] of Object.entries(state.status))if(!discovered.some(r=>r.full_name===name))state.status[name]={...status,state:'rejected',reason:'Repository no longer discoverable with weunity-plugin topic'};
