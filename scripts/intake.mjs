@@ -8,7 +8,8 @@ import {LIMITS,budget,fairOrder} from './budgets.mjs';
 export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
 export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
 export const TOPIC='weunity-plugin';
-const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:64*1024*1024}).trim();
+const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:10000}).trim();
+const objectBytes=root=>{const counts=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));return (Number(counts.size)+Number(counts['size-pack']))*1024;};
 const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
 const write=(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
 export function apiClient(token=process.env.GH_TOKEN,quota=budget()){
@@ -162,11 +163,12 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
       // Build a Git tree from exact blobs, bypassing .gitattributes, filters and hooks.
       const index=path.join(repoTemp,'index-'+Math.random().toString(16).slice(2));
       const env={...process.env,GIT_INDEX_FILE:index};
-      const run=(args,input)=>execFileSync('git',['-C',root,...args],{env,input,encoding:'utf8'}).trim();
+      const run=(args,input)=>{quota.check();if(Date.now()>deadline)throw Error('Repository time budget exceeded');return execFileSync('git',['-C',root,...args],{env,input,encoding:'utf8',timeout:Math.max(1,Math.min(10000,quota.remaining(),deadline-Date.now()))}).trim();};
       run(['read-tree','--empty']);
       for(const b of blobs){const hash=run(['hash-object','-w','--stdin'],await fs.readFile(path.join(dir,b.path)));run(['update-index','--add','--cacheinfo',b.mode+','+hash+','+b.path]);}
       const tree=run(['write-tree']);
       const commit=run(['commit-tree',tree,'-m','Freeze '+name+' '+tag.name]);
+      const used=objectBytes(root);if(used>limits.mirrorBytes||used-mirrorBytes>limits.bytes)throw Error('Git storage growth or total ceiling exceeded; no new tag published');
       const record={...c.release.pluginCatalogReleaseEntry(manifest,{commit,contentHash:hashed.hash}),license:manifest.license,repository:'https://github.com/'+name};
       const result=await c.installer.installStagedPluginTree({pluginsDir:path.join(repoTemp,'profile-'+commit,'plugins'),stagingDir:dir,hostVersion:'1.5.2',identity:{pluginKey:id},resolvedCommit:commit,release:record,source:{kind:'marketplace',marketplace:{url:CATALOG,ref:'main',resolvedCommit:git(root,'rev-parse','HEAD')},plugin:source}});
       if(!result.ok)throw Error(result.error);
@@ -186,7 +188,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
     state.status[name]={repoId:repo.id,state:states.some(s=>s.state==='listed')?'listed':'rejected',releases:states};
     state.directory.plugins=state.directory.plugins.filter(p=>p.repository!==name);
     if(id&&active.has(id))state.directory.plugins.push({id,repository:name,stars:repo.stargazers_count||0,stats:null});
-   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
+   }catch(e){state.status[name]={state:'rejected',reason:e.message.slice(0,3000)};if(/budget|ceiling/.test(e.message))for(const previousId of state.active||[])if(state.identities[previousId]?.repoId===hit.id)active.add(previousId);}finally{await fs.rm(repoTemp,{recursive:true,force:true});}
   }
   // Keep immutable history, but publish only repositories that still opt in.
   for(const [name,status] of Object.entries(state.status))if(!discovered.some(r=>r.full_name===name))state.status[name]={...status,state:'rejected',reason:'Repository no longer discoverable with weunity-plugin topic'};
