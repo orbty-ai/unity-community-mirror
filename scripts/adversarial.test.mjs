@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import {fixture} from './intake.test.mjs';
 import {intake,materialize} from './intake.mjs';
 import {budget,LIMITS,fairOrder} from './budgets.mjs';
+test('release and repository selection budgets enforced through intake',async()=>{
+ const f=await fixture();try{f.add('1.0.0');assert.equal((await intake({...f,limits:{...LIMITS,releases:0}})).active.length,0);const s=await intake(f);assert.deepEqual((await intake({...f,limits:{...LIMITS,repos:0}})).active,s.active);}finally{await f.cleanup();}
+});
+test('official look-alike publisher held before mirroring',async()=>{
+ const f=await fixture('orbty-a1');try{f.add('1.0.0');const s=await intake(f);assert.equal(s.active.length,0);assert.match(s.status[f.repo.full_name].releases[0].reason,/resembles reserved/);}finally{await f.cleanup();}
+});
+test('a different repository cannot claim another community identity',async()=>{
+ const f=await fixture();try{f.add('1.0.0');const s=await intake(f);f.repo.id=7777;f.repo.name='other';f.repo.full_name='fixture-author/other';f.releases.length=0;f.add('1.1.0',{omitDeprecated:true});const next=await intake(f);assert.equal(next.active.length,0);assert.match(next.status[f.repo.full_name].releases[0].reason,/Identity already bound/);assert.deepEqual(next.locks,s.locks);}finally{await f.cleanup();}
+});
 test('global byte, release and time ceilings are hard boundaries',()=>{
  let clock=0;const q=budget({...LIMITS,bytes:10,releases:1,milliseconds:10},()=>clock);
  q.bytes(10);assert.throws(()=>q.bytes(1),/byte budget/);q.release();assert.throws(()=>q.release(),/release budget/);clock=10;assert.throws(()=>q.check(),/time budget/);

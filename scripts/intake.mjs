@@ -4,7 +4,7 @@ import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import c from '../vendor/contracts.cjs';
 import {checkPolicy} from './policy.mjs';
-import {LIMITS,budget,fairOrder} from './budgets.mjs';
+import {LIMITS,budget,fairOrder,resemblesOfficial} from './budgets.mjs';
 export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
 export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
 export const TOPIC='weunity-plugin';
@@ -144,6 +144,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS}={}){
       id=manifest.publisher+'.'+manifest.id;
       if(manifest.publisher&&manifest.publisher.toLowerCase()!==repo.owner.login.toLowerCase())throw Error('Publisher must equal GitHub repository owner');
       id=repo.owner.login.toLowerCase()+'.'+manifest.id;
+      if(repo.owner.login.toLowerCase()!=='orbty-ai'&&resemblesOfficial(repo.owner.login))throw Error('Publisher resembles reserved official identity; maintainer review required');
       if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
       if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
       if(manifest.repository&&manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Declared manifest repository must equal the public GitHub source');
