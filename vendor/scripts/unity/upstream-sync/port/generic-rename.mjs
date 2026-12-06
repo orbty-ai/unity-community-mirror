@@ -14,7 +14,7 @@
 //   node generic-rename.mjs residual    {repo, commit}            (old names left in paths/text)
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { segments, textOf } from './generic-rename-lexer.mjs'
+import { incidentalWord, segments, textOf } from './generic-rename-lexer.mjs'
 import {
   normalize,
   applyToCommit,
@@ -289,7 +289,8 @@ export function loadGenericRename({
     dev: id.devCommand,
     ide: id.ideCommand,
     command: id.command,
-    internal: id.command
+    internal: id.command,
+    internal_compound: id.command
   }
   const originFields = up.fields ?? {}
   const from = {
@@ -333,6 +334,11 @@ export function loadGenericRename({
   // key it reads would disagree. Hyphen, underscore and @ compounds (<c>-foo, <c>_id) keep the
   // identifier target; camelCase, continuations and the Title / UPPER forms keep the visible name.
   add('f_command', `(?:(?<![A-Za-z0-9_@-])|${ESCAPED})${from.command}(?![A-Za-z0-9_@-])`)
+  // A command that is not the token (w<token>) is unambiguous: any compound of it no field rule above
+  // matched (<command>-x, .<command>-<hash>) takes the destination command. Never when command = token.
+  if (from.command !== escape(old.lower)) {
+    add('f_internal_compound', `(?:(?<![A-Za-z0-9_@])|${ESCAPED})${from.command}(?=[-_.][A-Za-z0-9])`)
+  }
   add('lower', `(?:(?<![A-Za-z])|${ESCAPED})${old.lower}(?=${continuation(words.lower)}(?![a-z]))`)
   add('title', `(?:(?<![A-Z])|${ESCAPED})${old.title}(?=${continuation(words.title)}(?![a-z]))`)
   add('upper', `(?:(?<![A-Z])|${ESCAPED})${old.upper}(?=${continuation(words.upper)}(?![A-Z]))`)
@@ -572,7 +578,7 @@ export function loadGenericRename({
       while (b < rest.length && /[A-Za-z0-9_]/.test(rest[b])) {
         b++
       }
-      if (incidental.has(rest.slice(a, b))) {
+      if (incidentalWord(incidental, rest.slice(a, b), m.index - a, m.index - a + m[0].length)) {
         continue
       }
       const start = Math.max(0, m.index - 24)
