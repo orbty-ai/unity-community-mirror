@@ -90,3 +90,32 @@ Revocation publication depends only on catalog generation, never on planning, in
 | INC_07 | PERMISSIONS | Busy checks need actions:read; validators retain contents:read. Only independent publication and proof-persistence jobs have contents:write. No plugin process runs in either. |
 
 The API summary counts successful REST response bodies, not total wire traffic, Git packs, cache/artifact transfers, or protocol headers. Installation proofs separately report packed Git bytes, tree bytes and elapsed milliseconds. Budget alerts: >300 intake calls/run, >800/hour including overhead, pending daily reconciliation at the next UTC day, or search saturation. Public repositories on standard GitHub-hosted runners still have free compute; larger runners and private usage change the billing model. See https://docs.github.com/en/billing/concepts/product-billing/github-actions.
+
+## Known failure mode: dispatched runs that never plan (observed 2026-12-05/06)
+
+**Symptom.** A `workflow_dispatch` run is created and stays `queued` forever. It has **zero jobs**, and its run name is never resolved (it shows the workflow name, not `Intake <validation_id>` / `Catalog <validation_id>`). `gh run cancel` answers "Cannot cancel a workflow run that is completed". `POST /actions/runs/{id}/force-cancel` answers 409 "Cannot cancel a workflow run that has not been queued yet". The run never starts, writes nothing and holds no artifacts.
+
+**Observed runs (still queued at 2026-12-06T02:57Z).**
+
+| ID | REPOSITORY | RUN | REF | CREATED (UTC) |
+|---|---|---|---|---|
+| F01 | unity-community-plugins (`catalog.yml`) | 47545881229 | main | 2026-12-05T17:06:33Z |
+| F02 | unity-community-plugins (`catalog.yml`) | 47595605083 | main | 2026-12-06T01:56:10Z |
+| F03 | unity-community-mirror (`mirror.yml`) | 47536995643 | review/intake-complete | 2026-12-05T15:34:35Z |
+| F04 | unity-community-mirror (`mirror.yml`) | 47537186068 | review/intake-complete | 2026-12-05T15:36:30Z |
+| F05 | unity-community-mirror (`mirror.yml`) | 47543858518 | review/incremental-verification | 2026-12-05T16:45:33Z |
+| F06 | unity-community-mirror (`mirror.yml`) | 47569365523 | fix/pr67-fixed-width-vendor | 2026-12-05T21:07:35Z |
+| F07 | unity-community-mirror (`mirror.yml`) | 47586740689 | fix/pr70-legal-scope-review | 2026-12-06T00:15:05Z |
+| F08 | unity-community-mirror (`mirror.yml`) | 47587014254 | fix/pr70-legal-scope-review | 2026-12-06T00:18:06Z |
+
+Counts: 2 in `unity-community-plugins`, 6 in `unity-community-mirror`. F02 was dispatched with the workflow **enabled** and left enabled for an hour. It never started, and no scheduled run fired at 02:23 or 02:53 UTC during that hour. Some of the others were dispatched shortly before the workflow was disabled again. That is not a sufficient explanation: F02 froze while enabled, and the same enable-then-dispatch sequence passed 30 minutes earlier on a branch (run 47593066928).
+
+**Ruled out.**
+- *Concurrency.* Neither workflow has workflow-level `concurrency`. `catalog.yml` only has job-level groups (`community-catalog-writes` for publish/persist, `community-verification-<shard>` for verification); `mirror.yml` has none. A run with zero jobs never enters a job-level group.
+- *A frozen run blocking later runs on the same ref.* F01 (main, 17:06:33Z) did not block main run 47546240868 (17:10:10Z), which completed successfully. Likewise, mirror main run 47545876235 (17:06:30Z) succeeded while other refs had frozen runs.
+
+**Cause: not identified.** The repository configuration does not explain it. Do not delete frozen runs as a remedy: there is no evidence that they affect later runs.
+
+**Detection.** A run of these workflows with no job **10 minutes** after creation is frozen (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq .total_count` returns 0, `status` is `queued`). Generation and validation jobs have 5–20 minute timeouts, so a healthy run has jobs within a minute. Do not treat a frozen dispatch as a pass or as a failure of the code under test: dispatch a new run and record both ids.
+
+**When the robots are turned on.** Enabling a workflow is not enough. For **each** workflow (`mirror.yml` here, `catalog.yml` in unity-community-plugins), confirm that the **first scheduled run actually starts (has jobs) and completes**. Until it does, the robots are **not** on: a schedule that only creates frozen runs silently stops intake, the catalog and revocation publishing. If the first scheduled run freezes, disable the workflow, record the run id here, and escalate to the owner.
