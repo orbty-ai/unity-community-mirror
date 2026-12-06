@@ -3,14 +3,20 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 
-export function refreshBundledPluginHashes(tree, read) {
+// The packaged plugin verifier, relative to the checkout root. Its hash domain belongs to the product,
+// so a rename hashes with the renamed verifier (passed as `verifier`); the sync uses the checkout's.
+export const PLUGIN_VERIFIER_PATH =
+  'config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs'
+
+export function refreshBundledPluginHashes(
+  tree,
+  read,
+  verifier = createRequire(import.meta.url)(`../../../../${PLUGIN_VERIFIER_PATH}`)
+) {
   const indexPath = 'resources/plugins/launch/bundled-plugins.json'
   if (!tree[indexPath]) {
     return null
   }
-  const verifier = createRequire(import.meta.url)(
-    '../../../../config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs'
-  )
   const original = read(tree[indexPath][2])
   const index = JSON.parse(original)
   if (index.version !== 1 || !Array.isArray(index.plugins)) {
