@@ -12,7 +12,11 @@ import { refreshBundledSkillHashes } from './bundled-skill-hashes.mjs'
 import { refreshLockfileContentHashes } from './lockfile-content-hashes.mjs'
 import { assertGeneratedDeclarations, generatedObjectIds } from './generated-artifacts.mjs'
 
-const GIT = process.env.UNITY_SYNC_GIT ?? 'git'
+// The git binary; the mapper sets it from the run's environment when it is compiled.
+let GIT = 'git'
+export function setGitBinary(binary) {
+  GIT = binary
+}
 function git(repo, args, input) {
   const r = spawnSync(GIT, ['-C', repo, ...args], { input, maxBuffer: 2 ** 31 })
   if (r.status !== 0) {
@@ -34,10 +38,10 @@ function lsTree(repo, commit) {
   }
   return entries
 }
-function grepCandidates(repo, commit) {
+function grepCandidates(repo, commit, needle) {
   const r = spawnSync(
     GIT,
-    ['-C', repo, 'grep', '-l', '-z', '-i', '-a', '-F', '-e', 'orca', commit],
+    ['-C', repo, 'grep', '-l', '-z', '-i', '-a', '-F', '-e', needle, commit],
     {
       maxBuffer: 2 ** 31
     }
@@ -80,7 +84,7 @@ function writeBlobs(repo, contents, write = true) {
   if (!contents.length) {
     return []
   }
-  const dir = mkdtempSync(join(tmpdir(), 'unity-generic-rename-'))
+  const dir = mkdtempSync(join(tmpdir(), 'generic-rename-'))
   try {
     const files = contents.map((bytes, i) => {
       const file = join(dir, String(i))
@@ -104,7 +108,6 @@ function writeBlobs(repo, contents, write = true) {
 // specifier. Each must be in the reviewed inventory (generic-rename.json externalReviewed) with its
 // decision; a new one fails closed instead of being renamed silently (an upstream dependency, a third-party
 // host or protocol endpoint must byte-match the real external system).
-const TOKEN = /(?<![A-Za-z])orca|(?<![A-Z])Orca|(?<![A-Z])ORCA/
 const HOST_RE = /\bhttps?:\/\/([A-Za-z0-9.-]+)/g
 const GITHUB_RE = /\bgithub\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/g
 const SPECIFIER_RE =
@@ -113,6 +116,7 @@ const packageName = (specifier) =>
   specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
 export function externalCandidates(mapper, path, text, workspaceNames) {
   const reviewed = mapper.spec.externalReviewed
+  const TOKEN = mapper.tokenPattern
   const found = []
   const seen = (kind, value) => {
     if (!Object.hasOwn(reviewed[kind] ?? {}, value)) {
@@ -122,7 +126,10 @@ export function externalCandidates(mapper, path, text, workspaceNames) {
   const covered = (value) => mapper.residuals(value).found.length === 0
   for (const m of text.matchAll(HOST_RE)) {
     const host = m[1].replace(/\.$/, '')
-    if (TOKEN.test(host) && !/(?:^|\.)(?:on)?orca\.dev$/i.test(host)) {
+    const ownService = mapper.originServiceDomains.some(
+      (domain) => host.toLowerCase() === domain || host.toLowerCase().endsWith(`.${domain}`)
+    )
+    if (TOKEN.test(host) && !ownService) {
       seen('hosts', host)
     }
   }
@@ -132,8 +139,9 @@ export function externalCandidates(mapper, path, text, workspaceNames) {
       TOKEN.test(repo) &&
       m[1] !== 'apps' &&
       !covered(m[0]) &&
-      // GitHub owners are case-insensitive (StablyAI/Orca is the upstream repository).
-      m[1].toLowerCase() !== mapper.spec.upstreamIdentity.sourceRepo.split('/')[0].toLowerCase()
+      // GitHub owners are case-insensitive (the upstream repository may be spelled in any case).
+      m[1].toLowerCase() !==
+        (mapper.spec.upstreamIdentity.sourceRepo ?? '').split('/')[0].toLowerCase()
     ) {
       seen('githubRepos', repo)
     }
@@ -239,7 +247,7 @@ export function normalize(mapper, repo, commits, selectors = [], { write = true 
   const stats = { opaque: new Set() }
   const pending = []
   for (const l of labels) {
-    const hits = grepCandidates(repo, commits[l])
+    const hits = grepCandidates(repo, commits[l], mapper.old.lower)
     for (const [path, [mode, kind, oid]] of listed[l]) {
       const symlink = mode === '120000'
       if (kind === 'blob' && (hits.has(path) || symlink) && !cache.has(`${path}\0${oid}`)) {
@@ -430,7 +438,7 @@ export function applyToCommit(mapper, repo, commit) {
 }
 
 function writeTree(repo, entries) {
-  const dir = mkdtempSync(join(tmpdir(), 'unity-generic-rename-index-'))
+  const dir = mkdtempSync(join(tmpdir(), 'generic-rename-index-'))
   try {
     const env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index') }
     const info = Object.entries(entries)
@@ -459,7 +467,7 @@ function writeTree(repo, entries) {
 /** What the mapping would leave in a tree: maps every path and text blob in memory, then scans. */
 export function inventory(mapper, repo, commit) {
   const listed = lsTree(repo, commit)
-  const hits = grepCandidates(repo, commit)
+  const hits = grepCandidates(repo, commit, mapper.old.lower)
   const blobs = readBlobs(repo, [
     ...new Set(
       [...listed].filter(([p, [, k]]) => k === 'blob' && hits.has(p)).map(([, [, , o]]) => o)
@@ -523,7 +531,7 @@ export function inventory(mapper, repo, commit) {
 /** Every old-name occurrence left in a tree's paths and decodable text, minus the exceptions. */
 export function residualScan(mapper, repo, commit) {
   const listed = lsTree(repo, commit)
-  const hits = grepCandidates(repo, commit)
+  const hits = grepCandidates(repo, commit, mapper.old.lower)
   const rows = []
   const kept = {}
   const opaque = []
