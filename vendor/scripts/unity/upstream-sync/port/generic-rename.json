@@ -155,6 +155,10 @@
       "orca-benchmark-fs": "rename: virtual module inside this product's benchmark tool"
     }
   },
+  "internalNameCompounds": {
+    "about": "Internal process, scope and temporary names that another product's server would also create on the same host: the token before these suffixes takes the command name (orca-daemon- -> weunity-daemon-, .orca-daemon- -> .weunity-daemon-, orca_ptys_ -> weunity_ptys_). Only what the user sees keeps the visible name. Owner decision 2026-12-06 (item 561, D06): no compatibility with the earlier unity- names; an in-place upgrade stops the server and its terminal daemon first.",
+    "suffixes": ["-daemon", "-jcode", "_ptys", "_pty"]
+  },
   "reviewedCompounds": {
     "about": "Words containing the token in the middle that are this product, mapped whole.",
     "words": {

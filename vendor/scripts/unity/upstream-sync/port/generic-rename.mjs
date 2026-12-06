@@ -262,9 +262,20 @@ export function loadGenericRename({
     dev_wt: id.devWorktreeProfilesDirectory,
     dev: id.devCommand,
     ide: id.ideCommand,
-    command: id.command
+    command: id.command,
+    internal: id.command
   }
   add('f_runtime', `${BARE}${old.lower}-runtime\\.json${END}`)
+  // Internal names another product's server would also create on this host (process scopes, PTY
+  // slices, /tmp directories): the token takes the command name before these reviewed suffixes, with
+  // or without a leading dot, and whatever follows the suffix (orca_ptys_x.slice, orca-daemon-*).
+  const internalSuffixes = spec.internalNameCompounds?.suffixes ?? []
+  if (internalSuffixes.length) {
+    add(
+      'f_internal',
+      `(?<![A-Za-z0-9_])${old.lower}(?=(?:${internalSuffixes.map(escape).join('|')})(?![A-Za-z0-9]))`
+    )
+  }
   add('f_scheme', `${BARE}${old.lower}(?=://)`)
   // The state directory itself (.orca, also x.orca and .orca/...) and its reviewed hidden siblings
   // (.orca-remote, .orca-wsl, .orca-relay-...). Any other .orca-<word> is an ordinary compound.
