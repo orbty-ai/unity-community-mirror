@@ -40,13 +40,24 @@
   "serverDaemonName": "unityd",
   "providerExecName": "unity-provider-exec",
   "serviceDomain": "weunity.dev",
-  "serviceDomainProvisional": true,
-  "serviceBackendsAvailable": false,
+  "serviceBackends": {
+    "site": false,
+    "whatsNew": false,
+    "feedback": false,
+    "pluginStats": false,
+    "cloudSignIn": false,
+    "relay": false,
+    "push": false,
+    "connectors": false,
+    "share": false,
+    "telemetry": false
+  },
   "agentModelRequirementsUrl": null,
   "mobile": {
     "appId": "com.forge.unity.mobile",
     "androidPackage": "com.forge.unity.mobile",
     "appStoreId": null,
+    "androidApkPublished": false,
     "onGooglePlay": false,
     "pushProject": null
   },

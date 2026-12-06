@@ -1,6 +1,6 @@
 {
   "repository": "orbty-ai/unity",
-  "commit": "fe4a267406ffd2f85b15b8f2f2d351bc04e8087d",
+  "commit": "b4c066a66afcfcb4d7fbaab09affa262c59ba848",
   "hostVersion": "1.5.4",
   "files": {
     "scripts/unity/upstream-sync/port/generic-rename.mjs": "26e79ae5cc354a55a8a1ea7fabc738d7761a9b744bf45e167c87d46abeabde81",
@@ -14,7 +14,7 @@
     "scripts/unity/upstream-sync/port/bundled-skill-hashes.mjs": "0f692e6d9a8cf212efddd078c7fdb422a1fff38a3967a513c5bfe35eb918d6fc",
     "scripts/unity/upstream-sync/port/lockfile-content-hashes.mjs": "e83b697f463322ee119d61b6fc0098c265331b0d02904a49f07f408fb29a08e3",
     "scripts/unity/upstream-sync/rules.json": "3d1da13cf3e306446680a4629b38cb1fc8c24c08b8612a761729a5d2c3e21eb2",
-    "src/shared/unity/branding/product-identity.json": "1a25c545ab913174e88c086852162d8c7c165bbba1443bdc0eebcbe89f846aab",
+    "src/shared/unity/branding/product-identity.json": "7b5b865e593e9565a189143e273d3205dd6a94b85d0e1270186f830b7a2acc6f",
     "LICENSE": "ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3",
     "src/shared/text/display-text-safety.ts": "8861f3bb46c11652ef501dfa7ac0ed8b0cb699937016fcc4ce4f75da0d6dae1f",
     "src/shared/plugins/manifest/plugin-display-text.ts": "c09bd22f9b2379211fcaae8dc0a1dd12e48ab7382acc503a5e1038da1ae10613",
@@ -25,7 +25,7 @@
     "src/shared/plugins/workers/plugin-host-api-1-8.ts": "dfa47915173db6af68287198af58650f63829f635a888a995dce78c079720e48",
     "src/shared/plugins/workers/plugin-host-api-1-9.ts": "9c633bc883f83b705eaecab6cf72a869fb1a317039bafe5cdca33f56f50cb8ee",
     "src/shared/plugins/manifest/plugin-schema-field-docs.ts": "ca9cfc1d3f98ee7a7ae6829dcd43528ccd25a26799c9103a4eb7039280bd90b3",
-    "src/shared/unity/branding/product-identity.ts": "2b6b743fa37b98d4c3b31dc2a886b8ab2445a5fa668f380aab49f70d398bace9",
+    "src/shared/unity/branding/product-identity.ts": "1e89201321d971954311b5280dbb31b70a795550e736668bbb78b0d9f8ab7975",
     "src/shared/plugins/capabilities/plugin-capabilities.ts": "e225ea98c589a99f26f0332f6a1bdd5dd1cba9c7070d28e5c6f7cf4ae300d802",
     "src/shared/plugins/manifest/plugin-manifest-engine-range.ts": "cab6ef56265fd35187d424acde084a8be9f4b08d0e1b3b17e6db84bcc427a891",
     "src/shared/plugins/contributions/plugin-command-actions.ts": "44db133d75ef1dc63cbd4755aa253e1367cbf5d57aee2df8a812108bc5396af0",
@@ -137,6 +137,6 @@
     "src/shared/copy-path.ts": "fc1c8497a2a553bde7f8ed60f868f371d9b94abc711d55d7711dd6692d614daf",
     "src/main/plugins/installation/plugin-install-staging.ts": "5b24e0a64bd5254e238a49206154d43e3072a35f260647761869dd3dd12fa07e"
   },
-  "bundleHash": "677895d666ecf7105eb178f1b573022183f8e5ea1dc972e52d745de099a028b8",
+  "bundleHash": "28518bae07c7922af4d343b9fbcb518801082f23d1cbfaed46e90de555fdb236",
   "upstreamHash": "8885c8e804117677c9ccc8e90394839a76b86362a9a8a5f606ad340f1d669179"
 }

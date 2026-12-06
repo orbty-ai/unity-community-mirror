@@ -29584,13 +29584,24 @@ var product_identity_default = {
   serverDaemonName: "unityd",
   providerExecName: "unity-provider-exec",
   serviceDomain: "weunity.dev",
-  serviceDomainProvisional: true,
-  serviceBackendsAvailable: false,
+  serviceBackends: {
+    site: false,
+    whatsNew: false,
+    feedback: false,
+    pluginStats: false,
+    cloudSignIn: false,
+    relay: false,
+    push: false,
+    connectors: false,
+    share: false,
+    telemetry: false
+  },
   agentModelRequirementsUrl: null,
   mobile: {
     appId: "com.forge.unity.mobile",
     androidPackage: "com.forge.unity.mobile",
     appStoreId: null,
+    androidApkPublished: false,
     onGooglePlay: false,
     pushProject: null
   },
@@ -29637,14 +29648,11 @@ var PRODUCT_SERVE_SERVICE_NAME = product_identity_default.serveServiceName;
 var PRODUCT_SERVER_DAEMON_NAME = product_identity_default.serverDaemonName;
 var PRODUCT_PROVIDER_EXEC_NAME = product_identity_default.providerExecName;
 var PRODUCT_SERVICE_DOMAIN = product_identity_default.serviceDomain;
-var PRODUCT_SERVICE_DOMAIN_PROVISIONAL = product_identity_default.serviceDomainProvisional;
-var PRODUCT_SERVICE_BACKENDS_AVAILABLE = product_identity_default.serviceBackendsAvailable;
 var PRODUCT_AGENT_MODEL_REQUIREMENTS_URL = product_identity_default.agentModelRequirementsUrl ?? null;
 function productServiceOrigin(subdomain = "") {
   return `https://${subdomain ? `${subdomain}.` : ""}${PRODUCT_SERVICE_DOMAIN}`;
 }
 var PRODUCT_RELAY_URL = productServiceOrigin("relay");
-var PRODUCT_SERVICE_UNAVAILABLE_MESSAGE = `This ${product_identity_default.name} service is not available yet.`;
 var PRODUCT_BUNDLE_IDS = product_identity_default.bundleIds;
 var PRODUCT_MOBILE_APP_ID = product_identity_default.mobile.appId;
 var PRODUCT_MOBILE_ANDROID_PACKAGE = product_identity_default.mobile.androidPackage;

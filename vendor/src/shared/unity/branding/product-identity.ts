@@ -59,13 +59,7 @@ export const PRODUCT_SERVER_DAEMON_NAME: string = identity.serverDaemonName
 export const PRODUCT_PROVIDER_EXEC_NAME: string = identity.providerExecName
 /** The one place every product web host derives from (site, docs, app links, cloud services). */
 export const PRODUCT_SERVICE_DOMAIN: string = identity.serviceDomain
-/** TODO(owner): the service domain is provisional until the final domain is decided. */
-export const PRODUCT_SERVICE_DOMAIN_PROVISIONAL: boolean = identity.serviceDomainProvisional
-/**
- * False until Unity runs its own backends: every data-sending service (feedback, diagnostics, push,
- * relay, connector webhooks, artifact upload, cloud sign-in, catalog fetches) refuses before any request.
- */
-export const PRODUCT_SERVICE_BACKENDS_AVAILABLE: boolean = identity.serviceBackendsAvailable
+// Which services on it run: product-services.ts (`serviceBackends`), one switch per service.
 /**
  * Public URL of the agent CLI model-requirements list (TODO(owner): publish it from the releases
  * repository). Null: the app uses the list it shipped with and makes no request.
@@ -86,8 +80,6 @@ export function productServiceUrl(path: string, subdomain = ''): string {
 /** Default cloud relay director origin; overridable via envVar('RELAY_URL'). */
 export const PRODUCT_RELAY_URL: string = productServiceOrigin('relay')
 
-/** Thrown (or reported) instead of contacting a Unity backend that does not exist yet. */
-export const PRODUCT_SERVICE_UNAVAILABLE_MESSAGE = `This ${identity.name} service is not available yet.`
 export const PRODUCT_BUNDLE_IDS: Readonly<typeof identity.bundleIds> = identity.bundleIds
 
 /** Mobile app ids: iOS bundle id and Android package. Variants append `.<variant>`. */
