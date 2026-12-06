@@ -25,6 +25,7 @@ for (const name of [
   "generic-rename.json",
   "generic-rename-lexer.mjs",
   "generic-rename-tree.mjs",
+  "generic-rename-path-plan.mjs",
   "generated-artifacts.mjs",
   "generated-artifacts.json",
   "bundled-plugin-hashes.mjs",

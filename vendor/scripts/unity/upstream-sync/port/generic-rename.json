@@ -31,7 +31,7 @@
   "pathExceptions": [
     {
       "id": "license-attribution",
-      "pattern": "(?:^|/)(?:LICEN[CS]E|NOTICE|COPYING|AUTHORS)(?:[._-][A-Za-z0-9.]+)?$|^resources/licenses/",
+      "pattern": "(?:^|/)(?:LICEN[CS]E|NOTICE|COPYING|AUTHORS|COPYRIGHT)(?:[._-][A-Za-z0-9.]+)?$|^resources/licenses/",
       "paths": "directory",
       "reason": "Legal files and third-party license texts at every depth are never rewritten: bytes and file name stay. Their directories follow the rename like their siblings', so a license stays with what it licenses (the bundled themes' LICENSE moves with stablyai.orca-* -> orbty-ai.unity-*); a directory kept whole by another exception keeps the whole path"
     },

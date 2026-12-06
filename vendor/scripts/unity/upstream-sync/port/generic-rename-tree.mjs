@@ -1,3 +1,5 @@
+import { planPaths } from './generic-rename-path-plan.mjs'
+export { planPaths } from './generic-rename-path-plan.mjs'
 // Git tree operations of the generic rename (see generic-rename.mjs): normalize, apply, inventory,
 // residual scan and the fail-closed gate for external-shaped names.
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -97,14 +99,6 @@ function writeBlobs(repo, contents, write = true) {
     rmSync(dir, { recursive: true, force: true })
   }
 }
-
-const SAFE = (p) =>
-  p.length > 0 &&
-  !p.startsWith('/') &&
-  !p.includes('\\') &&
-  !p.includes('\0') &&
-  p.split('/').every((s) => s && s !== '.' && s !== '..')
-const fold = (p) => p.normalize('NFC').toLowerCase()
 
 // External-shaped names carrying the token: a URL host, a GitHub owner/repo, a dependency or a bare module
 // specifier. Each must be in the reviewed inventory (generic-rename.json externalReviewed) with its
@@ -229,61 +223,6 @@ export function producedNames(mapper, path, before, after) {
     }
   }
   return [...new Map(found.map((f) => [f.value, f])).values()]
-}
-
-/** Path plan for one tree: refusals are computed from paths alone, before any object is written. */
-export function planPaths(mapper, label, paths) {
-  const problems = []
-  const dest = new Map()
-  const source = new Map()
-  for (const path of [...paths].sort()) {
-    const to = mapper.mapPath(path)
-    dest.set(path, to)
-    if (!SAFE(to)) {
-      problems.push({ tree: label, kind: 'unsafe-path', path: to, sources: [path] })
-    }
-    source.set(to, [...(source.get(to) ?? []), path])
-  }
-  for (const [to, from] of source) {
-    if (from.length > 1) {
-      problems.push({ tree: label, kind: 'duplicate-destination', path: to, sources: from })
-    }
-  }
-  const folded = new Map()
-  for (const to of source.keys()) {
-    folded.set(fold(to), [...(folded.get(fold(to)) ?? []), to])
-  }
-  const renamed = (to) => source.get(to).some((p) => p !== to)
-  for (const group of folded.values()) {
-    if (group.length > 1 && group.some(renamed)) {
-      problems.push({
-        tree: label,
-        kind: 'case-fold-collision',
-        path: group[0],
-        sources: group.flatMap((g) => source.get(g))
-      })
-    }
-  }
-  const dirs = new Map()
-  for (const to of source.keys()) {
-    const parts = to.split('/')
-    for (let i = 1; i < parts.length; i++) {
-      const dir = parts.slice(0, i).join('/')
-      dirs.set(fold(dir), [...(dirs.get(fold(dir)) ?? []), to])
-    }
-  }
-  for (const to of source.keys()) {
-    const under = dirs.get(fold(to))
-    if (under && (renamed(to) || under.some(renamed))) {
-      problems.push({
-        tree: label,
-        kind: 'file-directory-collision',
-        path: to,
-        sources: [...source.get(to), ...under.flatMap((u) => source.get(u))]
-      })
-    }
-  }
-  return { dest, source, problems }
 }
 
 // write: false computes the same trees and object ids without writing any object (a pre-merge check

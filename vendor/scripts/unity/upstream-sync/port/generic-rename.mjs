@@ -545,6 +545,7 @@ export function loadGenericRename({
             'generic-rename.mjs',
             'generic-rename-lexer.mjs',
             'generic-rename-tree.mjs',
+            'generic-rename-path-plan.mjs',
             'generated-artifacts.mjs',
             'generated-artifacts.json',
             'bundled-plugin-hashes.mjs',
