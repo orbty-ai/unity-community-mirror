@@ -137,3 +137,20 @@ export function textOf(path, bytes) {
   }
   return text
 }
+
+// A word on the reviewed incidental list is not the token. A one-segment lower-case incidental word (an
+// English word that holds the token) is also exempt as the lexical segment of a longer identifier that
+// holds the match [from, to), in any case form: camelCase, PascalCase, UPPER_SNAKE.
+const SEGMENT = /[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+/g
+export function incidentalWord(incidental, word, from, to) {
+  if (incidental.has(word)) {
+    return true
+  }
+  for (const s of word.matchAll(SEGMENT)) {
+    if (s.index <= from && to <= s.index + s[0].length) {
+      const segment = s[0].toLowerCase()
+      return /^[a-z]+$/.test(segment) && incidental.has(segment)
+    }
+  }
+  return false
+}
