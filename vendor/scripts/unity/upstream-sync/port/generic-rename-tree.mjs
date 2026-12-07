@@ -1,8 +1,23 @@
-import { planPaths } from './generic-rename-path-plan.mjs'
+import { externalCandidates, producedNames } from './generic-rename-identities.mjs'
+export { externalCandidates, producedNames } from './generic-rename-identities.mjs'
+import { planPathsInStore } from './generic-rename-path-plan.mjs'
+import {
+  blobSlices,
+  gitRecords,
+  openTreeStore,
+  rowSlices,
+  temporaryTreeStore,
+  reportList,
+  reportValues,
+  materializeReport,
+  materializeDiagnostic,
+  boundedBlobReader
+} from './tree-store.mjs'
+import { setEntry, entryOf } from './tree-entries.mjs'
 export { planPaths } from './generic-rename-path-plan.mjs'
 // Git tree operations of the generic rename (see generic-rename.mjs): normalize, apply, inventory,
 // residual scan and the fail-closed gate for external-shaped names.
-import { writeFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { closeSync, openSync, writeFileSync, writeSync, mkdtempSync, rmSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,13 +25,14 @@ import { segments, textOf } from './generic-rename-lexer.mjs'
 import { refreshBundledPluginHashes } from './bundled-plugin-hashes.mjs'
 import { refreshBundledSkillHashes } from './bundled-skill-hashes.mjs'
 import { refreshLockfileContentHashes } from './lockfile-content-hashes.mjs'
-import { assertGeneratedDeclarations, generatedObjectIds } from './generated-artifacts.mjs'
+import { assertGeneratedDeclarations } from './generated-artifacts.mjs'
 
 // The git binary; the mapper sets it from the run's environment when it is compiled.
 let GIT = 'git'
 export function setGitBinary(binary) {
   GIT = binary
 }
+export const gitBinary = () => GIT
 function git(repo, args, input) {
   const r = spawnSync(GIT, ['-C', repo, ...args], { input, maxBuffer: 2 ** 31 })
   if (r.status !== 0) {
@@ -24,7 +40,7 @@ function git(repo, args, input) {
   }
   return r.stdout
 }
-function lsTree(repo, commit) {
+export function lsTree(repo, commit) {
   const entries = new Map()
   for (const record of git(repo, ['ls-tree', '-r', '-z', '--full-tree', commit])
     .toString('utf8')
@@ -38,7 +54,7 @@ function lsTree(repo, commit) {
   }
   return entries
 }
-function grepCandidates(repo, commit, needle) {
+export function grepCandidates(repo, commit, needle) {
   const r = spawnSync(
     GIT,
     ['-C', repo, 'grep', '-l', '-z', '-i', '-a', '-F', '-e', needle, commit],
@@ -61,7 +77,7 @@ function grepCandidates(repo, commit, needle) {
       .map((p) => (p.startsWith(prefix) ? p.slice(prefix.length) : p))
   )
 }
-function readBlobs(repo, oids) {
+export function readBlobs(repo, oids) {
   const out = new Map()
   if (!oids.length) {
     return out
@@ -104,296 +120,350 @@ function writeBlobs(repo, contents, write = true) {
   }
 }
 
-// External-shaped names carrying the token: a URL host, a GitHub owner/repo, a dependency or a bare module
-// specifier. Each must be in the reviewed inventory (generic-rename.json externalReviewed) with its
-// decision; a new one fails closed instead of being renamed silently (an upstream dependency, a third-party
-// host or protocol endpoint must byte-match the real external system).
-const HOST_RE = /\bhttps?:\/\/([A-Za-z0-9.-]+)/g
-const GITHUB_RE = /\bgithub\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/g
-const SPECIFIER_RE =
-  /(?:\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]([^'"./][^'"]*)['"]/gm
-const packageName = (specifier) =>
-  specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
-export function externalCandidates(mapper, path, text, workspaceNames) {
-  const reviewed = mapper.spec.externalReviewed
-  const TOKEN = mapper.tokenPattern
-  const found = []
-  const seen = (kind, value) => {
-    if (!Object.hasOwn(reviewed[kind] ?? {}, value)) {
-      found.push({ kind, value, path })
-    }
-  }
-  const covered = (value) => mapper.residuals(value).found.length === 0
-  for (const m of text.matchAll(HOST_RE)) {
-    const host = m[1].replace(/\.$/, '')
-    const ownService = mapper.originServiceDomains.some(
-      (domain) => host.toLowerCase() === domain || host.toLowerCase().endsWith(`.${domain}`)
-    )
-    if (TOKEN.test(host) && !ownService) {
-      seen('hosts', host)
-    }
-  }
-  for (const m of text.matchAll(GITHUB_RE)) {
-    const repo = `${m[1]}/${m[2].replace(/\.git$/, '')}`
-    if (
-      TOKEN.test(repo) &&
-      m[1] !== 'apps' &&
-      !covered(m[0]) &&
-      // GitHub owners are case-insensitive (the upstream repository may be spelled in any case).
-      m[1].toLowerCase() !==
-        (mapper.spec.upstreamIdentity.sourceRepo ?? '').split('/')[0].toLowerCase()
-    ) {
-      seen('githubRepos', repo)
-    }
-  }
-  const packages = new Set()
-  if (/(^|\/)package\.json$/.test(path)) {
-    try {
-      const manifest = JSON.parse(text)
-      for (const field of [
-        'dependencies',
-        'devDependencies',
-        'peerDependencies',
-        'optionalDependencies'
-      ]) {
-        Object.keys(manifest[field] ?? {}).forEach((name) => packages.add(name))
-      }
-    } catch {
-      // not JSON: no dependency names
-    }
-  } else if (/\.[cm]?[jt]sx?$/.test(path)) {
-    for (const m of text.matchAll(SPECIFIER_RE)) {
-      packages.add(packageName(m[1]))
-    }
-  }
-  for (const name of packages) {
-    if (TOKEN.test(name) && !workspaceNames.has(name)) {
-      seen('packages', name)
-    }
-  }
-  return found
-}
-
-// B06: every URL the mapping changes must be this product's (its service domain, a reviewed owned or
-// to-create name) or reserved sample data; an invented third-party name refuses the sync.
-const URL_RE = /\b(?:https?|git|ssh):\/\/[^\s'"`)<>\]]+|\bgit@github\.com:[^\s'"`)<>\]]+/g
-const RESERVED_HOST =
-  /^(?:localhost|127\.0\.0\.1|\[::1\]|(?:[a-z0-9-]+\.)*(?:example|test|invalid|localhost)|(?:[a-z0-9-]+\.)*example\.(?:com|net|org))$/i
-function urlKey(url) {
-  try {
-    const parsed = new URL(url.replace(/^git@github\.com:/, 'ssh://git@github.com/'))
-    return `${parsed.hostname}${parsed.pathname}`.replace(/\.$/, '').toLowerCase()
-  } catch {
-    return null
-  }
-}
-export function producedNames(mapper, path, before, after) {
-  const seen = new Set(before.match(URL_RE) ?? [])
-  const reviewed = Object.keys(mapper.spec.producedReviewed?.prefixes ?? {}).map((k) =>
-    k.toLowerCase()
-  )
-  const found = []
-  for (const url of after.match(URL_RE) ?? []) {
-    const key = urlKey(url)
-    if (seen.has(url) || !key) {
-      continue
-    }
-    const host = key
-      .split('/')[0]
-      .replace(/[^a-z0-9.:[\]-].*$/, '')
-      .replace(/\.$/, '')
-    if (
-      host === mapper.identity.serviceDomain ||
-      host.endsWith(`.${mapper.identity.serviceDomain}`) ||
-      RESERVED_HOST.test(host) ||
-      reviewed.some(
-        (prefix) =>
-          key === prefix ||
-          key.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`) ||
-          key.startsWith(`${prefix}.`)
-      )
-    ) {
-      continue
-    }
-    found.push({ kind: 'produced-name', value: key, path })
-  }
-  // Repository slugs produced outside URLs (Homebrew taps, CI repository references).
-  const owner = mapper.identity.updateFeed.repo.split('/')[0]
-  const slugRe = new RegExp(`(?<![A-Za-z0-9_.-])${owner}/[A-Za-z0-9_.-]+`, 'g')
-  const beforeSlugs = new Set(before.match(slugRe) ?? [])
-  for (const slug of after.match(slugRe) ?? []) {
-    const key = `github.com/${slug.replace(/\.git$/, '')}`.toLowerCase()
-    if (
-      !beforeSlugs.has(slug) &&
-      !reviewed.some((p) => key === p || key.startsWith(`${p}/`) || key.startsWith(`${p}.`))
-    ) {
-      found.push({ kind: 'produced-name', value: key, path })
-    }
-  }
-  return [...new Map(found.map((f) => [f.value, f])).values()]
-}
-
 // write: false computes the same trees and object ids without writing any object (a pre-merge check
 // that may still refuse, such as the integration plan, must leave the repository unchanged).
-export function normalize(mapper, repo, commits, selectors = [], { write = true } = {}) {
+// SY_06 (S16d part 2): every per-path structure lives in a disk-backed store and blobs are read in
+// slices bounded by bytes. With `store` (a SQLite file shared with sync.py) the normalized trees are
+// written there under `${prefix}${label}` and only the summary is returned; without it the trees and
+// sources are returned as before (small callers and tests).
+export function normalize(
+  mapper,
+  repo,
+  commits,
+  selectors = [],
+  { write = true, store: file, prefix = '' } = {}
+) {
+  const store = file ? openTreeStore(file) : temporaryTreeStore()
+  try {
+    const result = normalizeInStore(mapper, repo, commits, selectors, { write, store, prefix })
+    if (file || result.status !== 'clean') {
+      return file ? result : materializeReport(store, result)
+    }
+    const trees = {}
+    const sources = {}
+    for (const l of Object.keys(commits).sort()) {
+      trees[l] = Object.fromEntries(store.view(`${prefix}${l}`).entries())
+      sources[l] = Object.fromEntries(
+        store.db
+          .prepare(
+            `SELECT s.path, s.origin FROM source s JOIN tree t ON t.label = s.label AND t.path = s.path
+              WHERE s.label = ? ORDER BY t.seq`
+          )
+          .all(`${prefix}${l}`)
+          .map((r) => [r.path, r.origin])
+      )
+    }
+    const { selectors: mapped, stats, version, status } = result
+    return materializeReport(store, { status, version, trees, sources, selectors: mapped, stats })
+  } catch (error) {
+    throw file ? error : materializeDiagnostic(error)
+  } finally {
+    store.close()
+  }
+}
+
+function normalizeInStore(mapper, repo, commits, selectors, { write, store, prefix }) {
+  const gitArgv = [GIT, '-C', repo]
   const labels = Object.keys(commits).sort()
-  const listed = Object.fromEntries(labels.map((l) => [l, lsTree(repo, commits[l])]))
-  const plans = Object.fromEntries(labels.map((l) => [l, planPaths(mapper, l, listed[l].keys())]))
-  const problems = labels.flatMap((l) => plans[l].problems)
-  if (problems.length) {
+  const src = (l) => `src:${prefix}${l}`
+  const out = (l) => `${prefix}${l}`
+  for (const l of labels) {
+    store.load(src(l), gitArgv, commits[l])
+  }
+  const problems = reportList(
+    store,
+    (function* () {
+      for (const l of labels) {
+        yield* reportValues(
+          store,
+          planPathsInStore(mapper, store, src(l), l, { streamed: true }).problems
+        )
+      }
+    })()
+  )
+  if (problems.__syncReportArray_v1.count) {
     return { status: 'refused', version: mapper.version, problems }
   }
-  const cache = new Map()
-  const stats = { opaque: new Set() }
-  const pending = []
-  for (const l of labels) {
-    const hits = grepCandidates(repo, commits[l], mapper.old.lower)
-    for (const [path, [mode, kind, oid]] of listed[l]) {
-      const symlink = mode === '120000'
-      if (kind === 'blob' && (hits.has(path) || symlink) && !cache.has(`${path}\0${oid}`)) {
-        pending.push({ path, oid, symlink })
-        cache.set(`${path}\0${oid}`, null)
-      }
-    }
-  }
-  const blobs = readBlobs(repo, [
-    ...new Set([...pending.map((p) => p.oid), ...generatedObjectIds(listed)])
-  ])
-  // Fail closed before writing: unreviewed external-shaped names and unclassified words.
-  const gate = []
-  for (const l of labels) {
-    const manifests = [...listed[l]].filter(([p]) => /(^|\/)package\.json$/.test(p))
-    const workspace = new Set()
-    for (const [, [, , oid]] of manifests) {
-      const bytes = blobs.get(oid) ?? readBlobs(repo, [oid]).get(oid)
-      try {
-        const name = JSON.parse(bytes.toString('utf8')).name
-        if (name) {
-          workspace.add(name)
+  const { db } = store
+  db.exec(`
+    DROP TABLE IF EXISTS temp.nz_hits; DROP TABLE IF EXISTS temp.nz_pending; DROP TABLE IF EXISTS temp.nz_gate;
+    DROP TABLE IF EXISTS temp.nz_mapped; DROP TABLE IF EXISTS temp.nz_opaque;
+    CREATE TEMP TABLE nz_hits (label TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY (label, path)) WITHOUT ROWID;
+    CREATE TEMP TABLE nz_pending (seq INTEGER PRIMARY KEY, path TEXT NOT NULL, oid TEXT NOT NULL, symlink INTEGER NOT NULL,
+      UNIQUE (path, oid));
+    CREATE TEMP TABLE nz_gate (seq INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, json TEXT NOT NULL);
+    CREATE TEMP TABLE nz_mapped (path TEXT NOT NULL, oid TEXT NOT NULL, mapped TEXT NOT NULL, PRIMARY KEY (path, oid)) WITHOUT ROWID;
+    CREATE INDEX temp.nz_mapped_oid ON nz_mapped (mapped);
+    CREATE TEMP TABLE nz_opaque (path TEXT PRIMARY KEY) WITHOUT ROWID;
+  `)
+  const insHit = db.prepare('INSERT OR IGNORE INTO nz_hits (label, path) VALUES (?, ?)')
+  const isHit = db.prepare('SELECT 1 AS x FROM nz_hits WHERE label = ? AND path = ?')
+  const insPending = db.prepare(
+    'INSERT OR IGNORE INTO nz_pending (seq, path, oid, symlink) VALUES (?, ?, ?, ?)'
+  )
+  let seq = 0
+  store.transaction(() => {
+    for (const l of labels) {
+      const prefixOut = `${commits[l]}:`
+      for (const hit of gitRecords(
+        gitArgv,
+        ['grep', '-l', '-z', '-i', '-a', '-F', '-e', mapper.old.lower, commits[l]],
+        { ok: [0, 1] }
+      )) {
+        if (hit) {
+          insHit.run(l, hit.startsWith(prefixOut) ? hit.slice(prefixOut.length) : hit)
         }
-      } catch {
-        // not a manifest
+      }
+      for (const [path, [mode, kind, oid]] of store.view(src(l)).entries()) {
+        const symlink = mode === '120000'
+        if (kind === 'blob' && (symlink || isHit.get(l, path) !== undefined)) {
+          insPending.run(seq++, path, oid, symlink ? 1 : 0)
+        }
       }
     }
-    for (const p of pending) {
-      if (
-        !listed[l].has(p.path) ||
-        listed[l].get(p.path)[2] !== p.oid ||
-        mapper.pathException(p.path)
-      ) {
-        continue
+  })
+  // Pending blobs, slice by slice in pending order, each slice bounded by bytes.
+  const pendingPage = db.prepare(
+    'SELECT seq, path, oid, symlink FROM nz_pending WHERE seq > ? ORDER BY seq LIMIT 2000'
+  )
+  function* pendingSlices() {
+    let after = -1
+    for (;;) {
+      const rows = pendingPage.all(after)
+      if (!rows.length) {
+        return
       }
-      const text = textOf(p.path, blobs.get(p.oid))
-      if (text === null) {
-        continue
-      }
-      gate.push(
-        ...externalCandidates(mapper, p.path, text, workspace).map((c) => ({ tree: l, ...c }))
+      after = rows.at(-1).seq
+      yield* rowSlices(gitArgv, rows)
+    }
+  }
+  const blobOf = (slice, row) => slice.blobs.get(row.oid)
+  // Fail closed before writing: unreviewed external-shaped names and unclassified words. The order of
+  // the findings is the order of the in-memory version: label by label, pending order, then paths.
+  const upsertGate = db.prepare(
+    'INSERT INTO nz_gate (key, json) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET json = excluded.json'
+  )
+  const gate = (g) => upsertGate.run(`${g.kind}\0${g.value}\0${g.path}`, JSON.stringify(g))
+  const entryOfSrc = db.prepare('SELECT oid FROM tree WHERE label = ? AND path = ?')
+  let unsafeSymlink = null
+  store.transaction(() => {
+    for (const l of labels) {
+      db.exec(
+        'DROP TABLE IF EXISTS temp.nz_workspace; CREATE TEMP TABLE nz_workspace (name TEXT PRIMARY KEY) WITHOUT ROWID'
       )
-      const output = mapper.literalException(p.path)
-        ? mapper.mapCode(text)
-        : mapper.mapText(text, p.path)
-      gate.push(...producedNames(mapper, p.path, text, output).map((c) => ({ tree: l, ...c })))
-      const mapped = mapper.literalException(p.path)
-        ? segments(mapper.mapCode(text))
-            .filter((x) => x.kind !== 'literal')
-            .map((x) => x.text)
-            .join('\n')
-        : mapper.mapText(text, p.path)
-      for (const f of mapper.residuals(mapped, p.path).found) {
-        gate.push({ tree: l, kind: 'unclassified-name', path: p.path, value: f.context })
+      const addWorkspace = db.prepare('INSERT OR IGNORE INTO nz_workspace VALUES (?)')
+      const hasWorkspace = db.prepare('SELECT 1 FROM nz_workspace WHERE name = ?')
+      const workspace = { has: (name) => hasWorkspace.get(name) !== undefined }
+      let manifests = []
+      const flushManifests = () => {
+        for (const { blobs } of rowSlices(gitArgv, manifests)) {
+          for (const bytes of blobs.values()) {
+            try {
+              const name = JSON.parse(bytes.toString('utf8')).name
+              if (typeof name === 'string' && name) {
+                addWorkspace.run(name)
+              }
+            } catch {
+              /* not a manifest */
+            }
+          }
+        }
+        manifests = []
+      }
+      for (const [p, [, , oid]] of store.view(src(l)).entries()) {
+        if (/(^|\/)package\.json$/.test(p)) {
+          manifests.push({ oid })
+          if (manifests.length === 2000) {
+            flushManifests()
+          }
+        }
+      }
+      flushManifests()
+      for (const slice of pendingSlices()) {
+        for (const p of slice.rows) {
+          const bytes = blobOf(slice, p)
+          if (l === labels[0] && p.symlink && unsafeSymlink === null) {
+            const result = mapper.mapBytes(p.path, bytes)
+            if (result.changed) {
+              const target = result.bytes.toString('utf8')
+              if (
+                target.startsWith('/') ||
+                target.split('/').includes('..') !==
+                  bytes.toString('utf8').split('/').includes('..')
+              ) {
+                unsafeSymlink = p
+              }
+            }
+          }
+          const entry = entryOfSrc.get(src(l), p.path)
+          if (!entry || entry.oid !== p.oid || mapper.pathException(p.path)) {
+            continue
+          }
+          const text = textOf(p.path, bytes)
+          if (text === null) {
+            continue
+          }
+          for (const c of externalCandidates(mapper, p.path, text, workspace)) {
+            gate({ tree: l, ...c })
+          }
+          const output = mapper.literalException(p.path)
+            ? mapper.mapCode(text)
+            : mapper.mapText(text, p.path)
+          for (const c of producedNames(mapper, p.path, text, output)) {
+            gate({ tree: l, ...c })
+          }
+          const mapped = mapper.literalException(p.path)
+            ? segments(mapper.mapCode(text))
+                .filter((x) => x.kind !== 'literal')
+                .map((x) => x.text)
+                .join('\n')
+            : mapper.mapText(text, p.path)
+          for (const f of mapper.residuals(mapped, p.path).found) {
+            gate({ tree: l, kind: 'unclassified-name', path: p.path, value: f.context })
+          }
+        }
       }
     }
-  }
-  for (const l of labels) {
-    for (const path of listed[l].keys()) {
-      for (const f of mapper.residuals(mapper.renamablePath(mapper.mapPath(path))).found) {
-        gate.push({ tree: l, kind: 'unclassified-name', path, value: f.context })
+    for (const l of labels) {
+      for (const [path] of store.view(src(l)).entries()) {
+        for (const f of mapper.residuals(mapper.renamablePath(mapper.mapPath(path))).found) {
+          gate({ tree: l, kind: 'unclassified-name', path, value: f.context })
+        }
       }
     }
-  }
-  if (gate.length) {
-    const unique = [...new Map(gate.map((g) => [`${g.kind}\0${g.value}\0${g.path}`, g])).values()]
+  })
+  const total = db.prepare('SELECT count(*) AS n FROM nz_gate').get().n
+  if (total) {
     return {
       status: 'refused',
       version: mapper.version,
-      problems: unique.slice(0, 200),
-      total: unique.length
+      problems: db
+        .prepare('SELECT json FROM nz_gate ORDER BY seq LIMIT 200')
+        .all()
+        .map((r) => JSON.parse(r.json)),
+      total
     }
   }
-  const toWrite = []
-  for (const p of pending) {
-    const result = mapper.mapBytes(p.path, blobs.get(p.oid))
-    if (result.kind === 'opaque') {
-      stats.opaque.add(p.path)
+  if (unsafeSymlink) {
+    return {
+      status: 'refused',
+      version: mapper.version,
+      problems: [
+        { kind: 'unsafe-symlink-target', path: unsafeSymlink.path, sources: [unsafeSymlink.path] }
+      ]
     }
-    if (result.changed && p.symlink) {
-      const target = result.bytes.toString('utf8')
-      if (
-        target.startsWith('/') ||
-        target.split('/').includes('..') !==
-          blobs.get(p.oid).toString('utf8').split('/').includes('..')
-      ) {
-        return {
-          status: 'refused',
-          version: mapper.version,
-          problems: [{ kind: 'unsafe-symlink-target', path: p.path, sources: [p.path] }]
+  }
+  // Mapped objects: each slice is mapped, hashed (and written when `write`) and only its id is kept.
+  const insMapped = db.prepare(
+    'INSERT OR REPLACE INTO nz_mapped (path, oid, mapped) VALUES (?, ?, ?)'
+  )
+  const insOpaque = db.prepare('INSERT OR IGNORE INTO nz_opaque (path) VALUES (?)')
+  store.transaction(() => {
+    for (const slice of pendingSlices()) {
+      const toWrite = []
+      for (const p of slice.rows) {
+        const result = mapper.mapBytes(p.path, blobOf(slice, p))
+        if (result.kind === 'opaque') {
+          insOpaque.run(p.path)
+        }
+        if (result.changed) {
+          toWrite.push({ p, bytes: result.bytes })
+        }
+      }
+      const oids = writeBlobs(
+        repo,
+        toWrite.map((w) => w.bytes),
+        write
+      )
+      toWrite.forEach((w, i) => insMapped.run(w.p.path, w.p.oid, oids[i]))
+    }
+  })
+  // The normalized trees, in the order of their source paths (the order the in-memory trees had).
+  const mappedOf = db.prepare('SELECT mapped FROM nz_mapped WHERE path = ? AND oid = ?')
+  const destOf = db.prepare('SELECT value FROM pathset WHERE name = ? AND path = ?')
+  let renamedPaths = 0
+  store.transaction(() => {
+    for (const l of labels) {
+      store.clear(out(l))
+      let order = 0
+      for (const [path, [mode, kind, oid]] of store.view(src(l)).entries()) {
+        const to = destOf.get(`dest:${l}`, path).value
+        const mapped = mappedOf.get(path, oid)?.mapped ?? oid
+        store.q.upsert.run(out(l), to, mode, kind, mapped, order++)
+        if (to !== path) {
+          store.q.source.run(out(l), to, path)
+          renamedPaths++
         }
       }
     }
-    if (result.changed) {
-      toWrite.push({ key: `${p.path}\0${p.oid}`, bytes: result.bytes })
+  })
+  // A mapped object that was not written is rebuilt from its original when it is read.
+  const originOf = db.prepare('SELECT path, oid FROM nz_mapped WHERE mapped = ? LIMIT 1')
+  const read = (oid) => {
+    const origin = originOf.get(oid)
+    if (origin) {
+      return mapper.mapBytes(origin.path, readBlobs(repo, [origin.oid]).get(origin.oid)).bytes
     }
+    return readBlobs(repo, [oid]).get(oid)
   }
-  const oids = writeBlobs(
-    repo,
-    toWrite.map((w) => w.bytes),
-    write
-  )
-  toWrite.forEach((w, i) => cache.set(w.key, oids[i]))
-  const mappedBytes = new Map(toWrite.map((w, i) => [oids[i], w.bytes]))
-  const trees = {}
-  const sources = {}
-  let renamedPaths = 0
+  const readMany = (oids) => {
+    const result = new Map()
+    const plain = []
+    const origins = []
+    for (const oid of oids) {
+      const origin = originOf.get(oid)
+      if (origin) {
+        origins.push({ oid: origin.oid, path: origin.path, mapped: oid })
+      } else {
+        plain.push(oid)
+      }
+    }
+    for (const { rows, blobs } of rowSlices(gitArgv, origins)) {
+      for (const r of rows) {
+        result.set(
+          r.mapped,
+          Buffer.from(mapper.mapBytes(r.path, blobs.get(r.oid)).bytes.subarray(0, 600))
+        )
+      }
+    }
+    for (const blobs of blobSlices(gitArgv, [...new Set(plain)])) {
+      for (const [oid, bytes] of blobs) {
+        result.set(oid, Buffer.from(bytes.subarray(0, 600)))
+      }
+    }
+    return result
+  }
   let rewritten = 0
-  for (const l of labels) {
-    trees[l] = {}
-    sources[l] = {}
-    for (const [path, [mode, kind, oid]] of [...listed[l]].sort(([a], [b]) => (a < b ? -1 : 1))) {
-      const to = plans[l].dest.get(path)
-      const mapped = cache.get(`${path}\0${oid}`) ?? oid
-      trees[l][to] = [mode, kind, mapped]
-      if (to !== path) {
-        sources[l][to] = path
-        renamedPaths++
-      }
-    }
-  }
   for (const label of labels) {
-    const tree = trees[label]
-    const read = (oid) => {
-      if (!blobs.has(oid) && !mappedBytes.has(oid)) {
-        blobs.set(oid, readBlobs(repo, [oid]).get(oid))
-      }
-      return mappedBytes.get(oid) ?? blobs.get(oid)
-    }
-    assertGeneratedDeclarations(tree, read)
+    const tree = store.view(out(label))
+    store.transaction(() => assertGeneratedDeclarations(tree, read, readMany, store))
     refreshDerivedEntries(repo, tree, read, write)
-    rewritten += [...listed[label]].filter(
-      ([path, [, , oid]]) => tree[plans[label].dest.get(path)][2] !== oid
-    ).length
+    rewritten += db
+      .prepare(
+        `SELECT count(*) AS n FROM tree s JOIN pathset d ON d.name = ? AND d.path = s.path
+           JOIN tree o ON o.label = ? AND o.path = d.value WHERE s.label = ? AND o.oid != s.oid`
+      )
+      .get(`dest:${label}`, out(label), src(label)).n
   }
+  const opaqueKept = reportList(
+    store,
+    (function* () {
+      for (const r of db.prepare('SELECT path FROM nz_opaque ORDER BY path').iterate()) {
+        yield r.path
+      }
+    })()
+  )
+  for (const l of labels) {
+    store.clear(src(l))
+    db.prepare('DELETE FROM pathset WHERE name = ?').run(`dest:${l}`)
+  }
+  db.exec(`DROP TABLE temp.nz_hits; DROP TABLE temp.nz_pending; DROP TABLE temp.nz_gate;
+    DROP TABLE temp.nz_mapped; DROP TABLE temp.nz_opaque;`)
   return {
     status: 'clean',
     version: mapper.version,
-    trees,
-    sources,
     selectors: Object.fromEntries(selectors.map((s) => [s, mapper.mapPath(s)])),
-    stats: {
-      renamedPaths,
-      rewrittenEntries: rewritten,
-      opaqueKept: [...stats.opaque].sort()
-    }
+    stats: { renamedPaths, rewrittenEntries: rewritten, opaqueKept }
   }
 }
 
@@ -405,53 +475,82 @@ function refreshDerivedEntries(repo, tree, read, write = true) {
     ...refreshLockfileContentHashes(tree, read)
   ]
   for (const output of outputs) {
-    tree[output.path][2] = writeBlobs(repo, [output.bytes], write)[0]
+    const [mode, kind] = entryOf(tree, output.path)
+    setEntry(tree, output.path, [mode, kind, writeBlobs(repo, [output.bytes], write)[0]])
   }
   return outputs.length
 }
 
 export function refreshDerivedOutputs(repo, revision) {
-  const tree = Object.fromEntries(lsTree(repo, revision))
-  const blobs = new Map()
-  const read = (oid) => {
-    if (!blobs.has(oid)) {
-      blobs.set(oid, readBlobs(repo, [oid]).get(oid))
-    }
-    return blobs.get(oid)
+  // The tree is read into a disk-backed store; only the derived inputs it reads are cached.
+  const store = temporaryTreeStore()
+  try {
+    const tree = store.load('R', [GIT, '-C', repo], revision)
+    const read = boundedBlobReader((oid) => readBlobs(repo, [oid]).get(oid))
+    const changed = refreshDerivedEntries(repo, tree, read)
+    return { status: 'clean', tree: writeTree(repo, tree), changed }
+  } finally {
+    store.close()
   }
-  const changed = refreshDerivedEntries(repo, tree, read)
-  return { status: 'clean', tree: writeTree(repo, tree), changed }
 }
 
 /** The renamed tree of one commit (paths and text), written as a git tree object; nothing else changes. */
 export function applyToCommit(mapper, repo, commit) {
-  const result = normalize(mapper, repo, { U: commit })
-  if (result.status !== 'clean') {
-    return result
-  }
-  return {
-    status: 'clean',
-    version: mapper.version,
-    tree: writeTree(repo, result.trees.U),
-    stats: result.stats
+  const store = temporaryTreeStore()
+  try {
+    const result = normalizeInStore(mapper, repo, { U: commit }, [], {
+      write: true,
+      store,
+      prefix: ''
+    })
+    if (result.status !== 'clean') {
+      return materializeReport(store, result)
+    }
+    return {
+      status: 'clean',
+      version: mapper.version,
+      tree: writeTree(repo, store.view('U')),
+      stats: materializeReport(store, result.stats)
+    }
+  } catch (error) {
+    throw materializeDiagnostic(error)
+  } finally {
+    store.close()
   }
 }
 
+// A tree object from entries (a plain object or a disk-backed view), the index fed from a file.
 function writeTree(repo, entries) {
   const dir = mkdtempSync(join(tmpdir(), 'generic-rename-index-'))
   try {
     const env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index') }
-    const info = Object.entries(entries)
-      .sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([path, [mode, , oid]]) => `${mode} ${oid}\t${path}\0`)
-      .join('')
+    const infoFile = join(dir, 'info')
+    const fd = openSync(infoFile, 'w')
+    try {
+      const rows =
+        typeof entries.entries === 'function'
+          ? entries.entries()
+          : Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1))
+      for (const [path, [mode, , oid]] of rows) {
+        writeSync(fd, `${mode} ${oid}\t${path}\0`)
+      }
+    } finally {
+      closeSync(fd)
+    }
     for (const args of [
       ['read-tree', '--empty'],
       ['update-index', '-z', '--index-info']
     ]) {
-      const r = spawnSync(GIT, ['-C', repo, ...args], { env, input: info, maxBuffer: 2 ** 31 })
-      if (r.status !== 0) {
-        throw new Error(`git ${args[0]} failed: ${r.stderr.toString()}`)
+      const input = args[0] === 'update-index' ? openSync(infoFile, 'r') : 'ignore'
+      try {
+        const r = spawnSync(GIT, ['-C', repo, ...args], { env, stdio: [input, 'ignore', 'pipe'] })
+        if (r.status !== 0) {
+          throw new Error(`git ${args[0]} failed: ${r.stderr.toString()}`)
+        }
+      } finally {
+        if (typeof input === 'number') {
+          closeSync(input)
+        }
       }
     }
     const result = spawnSync(GIT, ['-C', repo, 'write-tree'], { env })
@@ -464,112 +563,4 @@ function writeTree(repo, entries) {
   }
 }
 
-/** What the mapping would leave in a tree: maps every path and text blob in memory, then scans. */
-export function inventory(mapper, repo, commit) {
-  const listed = lsTree(repo, commit)
-  const hits = grepCandidates(repo, commit, mapper.old.lower)
-  const blobs = readBlobs(repo, [
-    ...new Set(
-      [...listed].filter(([p, [, k]]) => k === 'blob' && hits.has(p)).map(([, [, , o]]) => o)
-    )
-  ])
-  const out = {
-    commit,
-    version: mapper.version,
-    entries: listed.size,
-    renamedPaths: 0,
-    rewrittenBlobs: 0,
-    pathExceptions: {},
-    tokenExceptions: {},
-    opaque: [],
-    residuals: []
-  }
-  const count = (bag, k) => (bag[k] = (bag[k] ?? 0) + 1)
-  for (const [path, [, kind, oid]] of [...listed].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const exception = mapper.pathException(path)
-    const to = mapper.mapPath(path)
-    out.renamedPaths += to !== path ? 1 : 0
-    const p = mapper.residuals(mapper.renamablePath(to))
-    p.found.forEach((f) =>
-      out.residuals.push({ path, where: 'path', word: f.word, context: f.context })
-    )
-    if (exception) {
-      count(out.pathExceptions, exception)
-      continue
-    }
-    if (kind !== 'blob' || !hits.has(path)) {
-      continue
-    }
-    const r = mapper.mapBytes(path, blobs.get(oid))
-    if (r.kind === 'opaque') {
-      out.opaque.push(path)
-      continue
-    }
-    out.rewrittenBlobs += r.changed ? 1 : 0
-    const decoded = r.bytes.toString('utf8')
-    const literalMode = mapper.literalException(path)
-    if (literalMode) {
-      count(out.pathExceptions, literalMode)
-    }
-    const t = mapper.residuals(
-      literalMode
-        ? segments(decoded)
-            .filter((seg) => seg.kind !== 'literal')
-            .map((seg) => seg.text)
-            .join('\n')
-        : decoded,
-      path
-    )
-    t.kept.forEach((k) => count(out.tokenExceptions, k))
-    t.found.forEach((f) =>
-      out.residuals.push({ path, where: 'text', word: f.word, context: f.context })
-    )
-  }
-  return out
-}
-
-/** Every old-name occurrence left in a tree's paths and decodable text, minus the exceptions. */
-export function residualScan(mapper, repo, commit) {
-  const listed = lsTree(repo, commit)
-  const hits = grepCandidates(repo, commit, mapper.old.lower)
-  const rows = []
-  const kept = {}
-  const opaque = []
-  const candidates = [...listed].filter(([path, [, kind]]) => kind === 'blob' && hits.has(path))
-  const blobs = readBlobs(repo, [...new Set(candidates.map(([, [, , oid]]) => oid))])
-  for (const [path] of [...listed].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const exception = mapper.pathException(path)
-    const p = mapper.residuals(mapper.renamablePath(path))
-    for (const f of p.found) {
-      rows.push({ path, where: 'path', context: f.context })
-    }
-    p.kept.forEach((k) => (kept[k] = (kept[k] ?? 0) + 1))
-    if (exception) {
-      kept[exception] = (kept[exception] ?? 0) + 1
-      continue
-    }
-    const literalMode = mapper.literalException(path)
-    if (!hits.has(path)) {
-      continue
-    }
-    const text = textOf(path, blobs.get(listed.get(path)[2]))
-    if (text === null) {
-      opaque.push(path)
-      continue
-    }
-    const r = mapper.residuals(
-      literalMode
-        ? segments(text)
-            .filter((seg) => seg.kind !== 'literal')
-            .map((seg) => seg.text)
-            .join('\n')
-        : text,
-      path
-    )
-    r.kept.forEach((k) => (kept[k] = (kept[k] ?? 0) + 1))
-    for (const f of r.found) {
-      rows.push({ path, where: 'text', context: f.context })
-    }
-  }
-  return { commit, version: mapper.version, residuals: rows, exceptionsKept: kept, opaque }
-}
+export { inventory, residualScan } from './generic-rename-scan.mjs'

@@ -1,3 +1,5 @@
+import { serviceAppIdentities } from './generic-rename-identities.mjs'
+export { serviceAppIdentities } from './generic-rename-identities.mjs'
 // Generic rename from one origin identity to a destination identity: one deterministic mapping for paths
 // and text. The engine knows no product: the origin (spec.upstreamIdentity) and its reviewed exceptions
 // come from the run configuration (generic-rename.json for the upstream sync, a preset built by the
@@ -6,7 +8,7 @@
 // compared in the destination namespace and a mapping change re-baselines the product side too.
 //
 // CLI (stdin JSON -> stdout JSON):
-//   node generic-rename.mjs normalize   {repo, commits: {B, U, N}, selectors?: [path]}
+//   node generic-rename.mjs normalize   {repo, commits: {B, U, N}, selectors?: [path], store?, prefix?}
 //   node generic-rename.mjs map         {files: [{path, bytes(base64)}]}
 //   node generic-rename.mjs apply       {repo, commit}            (renamed tree object of a commit)
 //   node generic-rename.mjs refresh-derived {repo, commit}        (integrity records only)
@@ -14,6 +16,7 @@
 //   node generic-rename.mjs residual    {repo, commit}            (old names left in paths/text)
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { emitDiagnostic } from './tree-store.mjs'
 import { incidentalWord, segments, textOf } from './generic-rename-lexer.mjs'
 import {
   normalize,
@@ -28,41 +31,6 @@ const HERE = new URL('.', import.meta.url)
 const ROOT = new URL('../../../../', HERE)
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-
-/** Reviewed identity values of the upstream company's apps, from the sync rules (see the spec's key pattern). */
-export function serviceAppIdentities(spec) {
-  const config = spec.serviceAppIdentities
-  if (!config) {
-    return { keys: [], values: [], bytes: Buffer.alloc(0) }
-  }
-  const bytes = readFileSync(new URL(config.rules, HERE))
-  const files = JSON.parse(bytes).files
-  // App keys: those whose reviewed source identity has an app role (E-connector); their values in
-  // every locale stay as written, whatever key namespace account wording shares with them.
-  const roles = new Set(config.roles)
-  const keys = new Set()
-  for (const file of files) {
-    for (const entry of file.sourceIdentities ?? []) {
-      if (roles.has(entry.role)) {
-        keys.add(entry.key)
-      }
-    }
-  }
-  const values = new Set()
-  for (const file of files) {
-    for (const entry of [...(file.sourceIdentities ?? []), ...(file.catalogIdentities ?? [])]) {
-      if (keys.has(entry.key) && typeof entry.value === 'string') {
-        values.add(entry.value)
-      }
-    }
-  }
-  // Longest first, so a value never loses to a shorter one it contains.
-  return {
-    keys: [...keys].sort(),
-    values: [...values].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)),
-    bytes
-  }
-}
 
 // Fixed-width format identifiers (a PNG chunk type, a NUL-terminated file signature) are byte
 // positions in a file format, not words: a rename keeps the byte length and, position by position,
@@ -337,7 +305,10 @@ export function loadGenericRename({
   // A command that is not the token (w<token>) is unambiguous: any compound of it no field rule above
   // matched (<command>-x, .<command>-<hash>) takes the destination command. Never when command = token.
   if (from.command !== escape(old.lower)) {
-    add('f_internal_compound', `(?:(?<![A-Za-z0-9_@])|${ESCAPED})${from.command}(?=[-_.][A-Za-z0-9])`)
+    add(
+      'f_internal_compound',
+      `(?:(?<![A-Za-z0-9_@])|${ESCAPED})${from.command}(?=[-_.][A-Za-z0-9])`
+    )
   }
   add('lower', `(?:(?<![A-Za-z])|${ESCAPED})${old.lower}(?=${continuation(words.lower)}(?![a-z]))`)
   add('title', `(?:(?<![A-Z])|${ESCAPED})${old.title}(?=${continuation(words.title)}(?![a-z]))`)
@@ -604,12 +575,17 @@ export function loadGenericRename({
             'generic-rename.mjs',
             'generic-rename-lexer.mjs',
             'generic-rename-tree.mjs',
+            'generic-rename-identities.mjs',
             'generic-rename-path-plan.mjs',
             'generated-artifacts.mjs',
             'generated-artifacts.json',
             'bundled-plugin-hashes.mjs',
             'bundled-skill-hashes.mjs',
-            'lockfile-content-hashes.mjs'
+            'lockfile-content-hashes.mjs',
+            'generic-rename-scan.mjs',
+            'tree-store.mjs',
+            'merge-limits.json',
+            'tree-entries.mjs'
           ].map((f) => readFileSync(new URL(f, HERE)))
         )
       )
@@ -689,37 +665,47 @@ if (
   process.argv[1] &&
   new URL(import.meta.url).pathname === new URL(`file://${process.argv[1]}`).pathname
 ) {
-  const command = process.argv[2]
-  const request = JSON.parse(readFileSync(0, 'utf8'))
-  const mapper = loadGenericRename()
-  let out
-  if (command === 'normalize') {
-    out = normalize(mapper, request.repo, request.commits, request.selectors ?? [], {
-      write: request.write !== false
-    })
-  } else if (command === 'map') {
-    out = {
-      version: mapper.version,
-      files: request.files.map((f) => ({
-        path: mapper.mapPath(f.path),
-        bytes: mapper.mapBytes(f.path, Buffer.from(f.bytes, 'base64')).bytes.toString('base64')
-      }))
+  try {
+    const command = process.argv[2]
+    const request = JSON.parse(readFileSync(0, 'utf8'))
+    const mapper = loadGenericRename()
+    let out
+    if (command === 'normalize') {
+      out = normalize(mapper, request.repo, request.commits, request.selectors ?? [], {
+        write: request.write !== false,
+        store: request.store,
+        prefix: request.prefix ?? ''
+      })
+    } else if (command === 'map') {
+      out = {
+        version: mapper.version,
+        files: request.files.map((f) => ({
+          path: mapper.mapPath(f.path),
+          bytes: mapper.mapBytes(f.path, Buffer.from(f.bytes, 'base64')).bytes.toString('base64')
+        }))
+      }
+    } else if (command === 'apply') {
+      out = applyToCommit(mapper, request.repo, request.commit)
+    } else if (command === 'refresh-derived') {
+      out = refreshDerivedOutputs(request.repo, request.commit)
+    } else if (command === 'inventory') {
+      out = inventory(mapper, request.repo, request.commit)
+    } else if (command === 'residual') {
+      out = residualScan(mapper, request.repo, request.commit, { store: request.store })
+    } else {
+      throw new Error(
+        'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
+      )
     }
-  } else if (command === 'apply') {
-    out = applyToCommit(mapper, request.repo, request.commit)
-  } else if (command === 'refresh-derived') {
-    out = refreshDerivedOutputs(request.repo, request.commit)
-  } else if (command === 'inventory') {
-    out = inventory(mapper, request.repo, request.commit)
-  } else if (command === 'residual') {
-    out = residualScan(mapper, request.repo, request.commit)
-  } else {
-    throw new Error(
-      'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
-    )
-  }
-  process.stdout.write(JSON.stringify(out))
-  if (out.status === 'refused') {
-    process.exitCode = 3
+    process.stdout.write(JSON.stringify(out))
+    if (out.status === 'refused') {
+      process.exitCode = 3
+    }
+  } catch (error) {
+    if (!error.diagnosticFile) {
+      throw error
+    }
+    emitDiagnostic(error)
+    process.exitCode = 1
   }
 }

@@ -1,8 +1,10 @@
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import { entriesOf, entryOf } from './tree-entries.mjs'
 
 export function refreshBundledSkillHashes(tree, read) {
   const manifestPath = 'resources/skills/current-manifest.json'
-  if (!tree[manifestPath]) {
+  if (!entryOf(tree, manifestPath)) {
     return []
   }
   const {
@@ -15,22 +17,31 @@ export function refreshBundledSkillHashes(tree, read) {
   } = createRequire(import.meta.url)(
     '../../../../config/scripts/skills/bundle-generation/skill-manifest-content.mjs'
   )
-  const manifest = JSON.parse(read(tree[manifestPath][2]))
+  const manifest = JSON.parse(read(entryOf(tree, manifestPath)[2]))
   if (manifest.schemaVersion !== 3 || !Array.isArray(manifest.skills)) {
     throw new Error('generic-rename: unsupported skill manifest')
   }
+  const maxBytes = JSON.parse(
+    readFileSync(new URL('./merge-limits.json', import.meta.url))
+  ).maxSideBytes
+  let metadataBytes = 0
   const additions = []
   for (const skill of manifest.skills) {
     const prefix = `${skill.sourcePath}/`
     const files = []
-    for (const [path, [mode, kind, oid]] of Object.entries(tree)) {
+    for (const [path, [mode, kind, oid]] of entriesOf(tree)) {
       if (!path.startsWith(prefix)) {
         continue
       }
       if (mode !== '100644' || kind !== 'blob') {
         throw new Error(`generic-rename: invalid skill file ${path}`)
       }
-      files.push(describeFile(path.slice(prefix.length), read(oid), false))
+      const description = describeFile(path.slice(prefix.length), read(oid), false)
+      metadataBytes += Buffer.byteLength(JSON.stringify(description)) + 1
+      if (metadataBytes > maxBytes) {
+        throw new Error('generic-rename: skill manifest exceeds supported side bytes')
+      }
+      files.push(description)
     }
     skill.files = sortManifestFiles(files)
     const main = skill.files.find((file) => file.path === 'SKILL.md')
@@ -41,8 +52,8 @@ export function refreshBundledSkillHashes(tree, read) {
     additions.push([skill.name, [main.textNormalizedSha256]])
   }
   const ledgerPath = 'resources/skills/released-digests.json'
-  const ledger = tree[ledgerPath]
-    ? withDigests(JSON.parse(read(tree[ledgerPath][2])), additions)
+  const ledger = entryOf(tree, ledgerPath)
+    ? withDigests(JSON.parse(read(entryOf(tree, ledgerPath)[2])), additions)
     : null
   const outputs = [
     { path: manifestPath, bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) }
@@ -52,11 +63,13 @@ export function refreshBundledSkillHashes(tree, read) {
   }
   const sourcesPath = 'src/main/skills/bundled-skill-install/bundled-skill-sources.ts'
   const aliasesPath = 'src/shared/skills/bundled/bundled-skill-renames.json'
-  if (ledger && tree[sourcesPath]) {
-    const aliases = tree[aliasesPath] ? JSON.parse(read(tree[aliasesPath][2])) : {}
+  if (ledger && entryOf(tree, sourcesPath)) {
+    const aliases = entryOf(tree, aliasesPath)
+      ? JSON.parse(read(entryOf(tree, aliasesPath)[2]))
+      : {}
     const sources = manifest.skills.map((skill) => ({
       name: skill.name,
-      text: normalizeText(read(tree[`${skill.sourcePath}/SKILL.md`][2])).toString('utf8'),
+      text: normalizeText(read(entryOf(tree, `${skill.sourcePath}/SKILL.md`)[2])).toString('utf8'),
       ...(aliases[skill.name] ? { aliases: aliases[skill.name] } : {}),
       releasedDigests: [
         ...new Set(
@@ -66,5 +79,5 @@ export function refreshBundledSkillHashes(tree, read) {
     }))
     outputs.push({ path: sourcesPath, bytes: Buffer.from(renderBundledSources(sources)) })
   }
-  return outputs.filter(({ path, bytes }) => !bytes.equals(read(tree[path][2])))
+  return outputs.filter(({ path, bytes }) => !bytes.equals(read(entryOf(tree, path)[2])))
 }

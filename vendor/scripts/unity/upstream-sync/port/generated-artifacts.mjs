@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
+import { entriesOf, entryOf } from './tree-entries.mjs'
+import { fileDiagnostic } from './tree-store.mjs'
 
 export const generatedArtifacts = JSON.parse(
   readFileSync(new URL('./generated-artifacts.json', import.meta.url), 'utf8')
@@ -82,14 +84,78 @@ export function proposeGeneratedDeclaration(path, has) {
   return { path, proposal: { id, outputs: [path], ...generator.declare(dir, at) } }
 }
 
-export function assertGeneratedDeclarations(tree, read) {
-  const undeclared = undeclaredGeneratedFiles(
-    Object.entries(tree)
-      .filter(([path, [, kind]]) => kind === 'blob' && isGeneratedCandidate(path))
-      .map(([path, [, , oid]]) => ({ path, text: read(oid).subarray(0, 600).toString('utf8') }))
-  )
+// readMany (optional): oids -> Map oid -> bytes, so a disk-backed tree is scanned in batches.
+export function assertGeneratedDeclarations(tree, read, readMany, store) {
+  if (store) {
+    store.db.exec(
+      'DROP TABLE IF EXISTS temp.generated_unknown; CREATE TEMP TABLE generated_unknown (seq INTEGER PRIMARY KEY, path TEXT)'
+    )
+  }
+  const add = store?.db.prepare('INSERT INTO generated_unknown (path) VALUES (?)')
+  let count = 0
+  const undeclared = store
+    ? {
+        push: (...paths) => {
+          for (const path of paths) {
+            add.run(path)
+            count++
+          }
+        }
+      }
+    : []
+  let slice = []
+  const flush = () => {
+    const bytes = readMany ? readMany(slice.map(([, oid]) => oid)) : null
+    undeclared.push(
+      ...undeclaredGeneratedFiles(
+        slice.map(([path, oid]) => ({
+          path,
+          text: (bytes ? bytes.get(oid) : read(oid)).subarray(0, 600).toString('utf8')
+        }))
+      )
+    )
+    slice = []
+  }
+  for (const [path, [, kind, oid]] of entriesOf(tree)) {
+    if (kind === 'blob' && isGeneratedCandidate(path)) {
+      slice.push([path, oid])
+      if (slice.length === 512) {
+        flush()
+      }
+    }
+  }
+  if (slice.length) {
+    flush()
+  }
+  if (store && count) {
+    const paths = function* () {
+      for (const r of store.db
+        .prepare('SELECT path FROM generated_unknown ORDER BY seq')
+        .iterate()) {
+        yield r.path
+      }
+    }
+    const has = (path) => entryOf(tree, path)?.[1] === 'blob'
+    throw fileDiagnostic(
+      (function* () {
+        yield 'generic-rename: generated outputs need declarations: '
+        let first = true
+        for (const path of paths()) {
+          yield (first ? '' : ', ') + path
+          first = false
+        }
+        yield '; review and declare them in generated-artifacts.json (discovery never declares): ['
+        first = true
+        for (const path of paths()) {
+          yield (first ? '' : ',') + JSON.stringify(proposeGeneratedDeclaration(path, has))
+          first = false
+        }
+        yield ']'
+      })()
+    )
+  }
   if (undeclared.length) {
-    const has = (path) => tree[path]?.[1] === 'blob'
+    const has = (path) => entryOf(tree, path)?.[1] === 'blob'
     const review = undeclared.map((path) => proposeGeneratedDeclaration(path, has))
     throw new Error(
       `generic-rename: generated outputs need declarations: ${undeclared.join(', ')}; review and declare them in generated-artifacts.json (discovery never declares): ${JSON.stringify(review)}`
