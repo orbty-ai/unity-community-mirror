@@ -14,7 +14,7 @@ import {
 /** What the mapping would leave in a tree: maps every path and text blob in memory, then scans. */
 export function inventory(mapper, repo, commit) {
   const listed = lsTree(repo, commit)
-  const hits = grepCandidates(repo, commit, mapper.old.lower)
+  const hits = grepCandidates(repo, commit, mapper.needles ?? [mapper.old.lower])
   const blobs = readBlobs(repo, [
     ...new Set(
       [...listed].filter(([p, [, k]]) => k === 'blob' && hits.has(p)).map(([, [, , o]]) => o)
@@ -88,7 +88,16 @@ export function residualScan(mapper, repo, commit, { store: file } = {}) {
     store.transaction(() => {
       for (const hit of gitRecords(
         gitArgv,
-        ['grep', '-l', '-z', '-i', '-a', '-F', '-e', mapper.old.lower, commit],
+        [
+          'grep',
+          '-l',
+          '-z',
+          '-i',
+          '-a',
+          '-F',
+          ...(mapper.needles ?? [mapper.old.lower]).flatMap((value) => ['-e', value]),
+          commit
+        ],
         { ok: [0, 1] }
       )) {
         if (hit) {

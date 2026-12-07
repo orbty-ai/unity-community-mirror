@@ -57,7 +57,18 @@ export function lsTree(repo, commit) {
 export function grepCandidates(repo, commit, needle) {
   const r = spawnSync(
     GIT,
-    ['-C', repo, 'grep', '-l', '-z', '-i', '-a', '-F', '-e', needle, commit],
+    [
+      '-C',
+      repo,
+      'grep',
+      '-l',
+      '-z',
+      '-i',
+      '-a',
+      '-F',
+      ...[needle].flat().flatMap((value) => ['-e', value]),
+      commit
+    ],
     {
       maxBuffer: 2 ** 31
     }
@@ -207,7 +218,16 @@ function normalizeInStore(mapper, repo, commits, selectors, { write, store, pref
       const prefixOut = `${commits[l]}:`
       for (const hit of gitRecords(
         gitArgv,
-        ['grep', '-l', '-z', '-i', '-a', '-F', '-e', mapper.old.lower, commits[l]],
+        [
+          'grep',
+          '-l',
+          '-z',
+          '-i',
+          '-a',
+          '-F',
+          ...(mapper.needles ?? [mapper.old.lower]).flatMap((value) => ['-e', value]),
+          commits[l]
+        ],
         { ok: [0, 1] }
       )) {
         if (hit) {
