@@ -94,3 +94,9 @@ test('REFUSALS: malformed documents and collisions never yield names',()=>{
   ['no owner',d=>{delete d.bindings.owner;},/bindings.owner/],
  ]){const d=structuredClone(fixture('set-a'));mutate(d);assert.throws(()=>mirrorNames(d),error,name);}
 });
+
+test("ROLES: core SYNC roles are enforced", () => {
+ for (const mutate of [d => d.destinationIdentity.role = "UPSTREAM", d => d.originIdentities[0].role = "DESTINATION", d => d.originIdentities[0].role = "HISTORICAL"]) {
+ const d = JSON.parse(fs.readFileSync(new URL("../mirror-identity.json", import.meta.url), "utf8")); mutate(d); assert.throws(() => mirrorNames(d), /SYNC requires/);
+ }
+});

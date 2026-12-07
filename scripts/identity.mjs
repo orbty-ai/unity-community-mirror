@@ -49,6 +49,8 @@ export function mirrorNames(document) {
     throw Error("mirror identity: at least one origin identity required");
   const origins = document.originIdentities.map((value, i) => identity(value, `originIdentities[${i}]`, i === 0));
   const destination = identity(document.destinationIdentity, "destinationIdentity");
+  if (destination.role !== "DESTINATION" || origins.some(i => i.role === "DESTINATION") || !origins.some(i => i.role === "UPSTREAM"))
+    throw Error("mirror identity: SYNC requires UPSTREAM origins and a DESTINATION destination");
   for (const key of ["id", "visibleName", "identifierRoot", "internalName"]) {
     const seen = new Set();
     for (const value of [...origins, destination]) {
