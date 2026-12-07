@@ -1,0 +1,27 @@
+{
+  "id": {
+    "type": "string",
+    "pattern": "^[A-Z][A-Z0-9_]*$"
+  },
+  "role": {
+    "description": "CURRENT_PRODUCT: the identity the tree carries now (its productIdentity must match the tree). UPSTREAM: a source the tree is translated from. HISTORICAL: an earlier identity that may remain in data or text.",
+    "enum": [
+      "CURRENT_PRODUCT",
+      "UPSTREAM",
+      "HISTORICAL",
+      "DESTINATION"
+    ]
+  },
+  "visibleName": {
+    "type": "string",
+    "pattern": "^[A-Z][a-z]+$"
+  },
+  "identifierRoot": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9]*$"
+  },
+  "internalName": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+  }
+}

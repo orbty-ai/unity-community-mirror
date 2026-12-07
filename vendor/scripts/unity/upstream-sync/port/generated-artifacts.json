@@ -153,13 +153,21 @@
       "id": "cargo-windows-cli-launcher",
       "outputs": ["native/windows-cli-launcher/Cargo.lock"],
       "inputs": ["native/windows-cli-launcher/Cargo.toml", "native/windows-cli-launcher/.cargo/**"],
-      "cargoRoot": "native/windows-cli-launcher"
+      "cargoRoot": "native/windows-cli-launcher",
+      "toolchain": {
+        "cargo": "1.100.1",
+        "rustc": "1.100.1"
+      }
     },
     {
       "id": "cargo-windows-agent-hook",
       "outputs": ["native/windows-agent-hook/Cargo.lock"],
       "inputs": ["native/windows-agent-hook/Cargo.toml", "native/windows-agent-hook/.cargo/**"],
-      "cargoRoot": "native/windows-agent-hook"
+      "cargoRoot": "native/windows-agent-hook",
+      "toolchain": {
+        "cargo": "1.100.1",
+        "rustc": "1.100.1"
+      }
     },
     {
       "id": "plugin-schemas",
@@ -204,7 +212,11 @@
         "native/unity-sidecar/Cargo.toml",
         "native/unity-sidecar/.cargo/**"
       ],
-      "cargoRoot": "native/unity-sidecar"
+      "cargoRoot": "native/unity-sidecar",
+      "toolchain": {
+        "cargo": "1.100.1",
+        "rustc": "1.100.1"
+      }
     },
     {
       "id": "cargo-unity-terminal-host",
@@ -214,7 +226,11 @@
         "native/unity-terminal-host/**/Cargo.toml",
         "native/unity-terminal-host/.cargo/**"
       ],
-      "cargoRoot": "native/unity-terminal-host"
+      "cargoRoot": "native/unity-terminal-host",
+      "toolchain": {
+        "cargo": "1.100.1",
+        "rustc": "1.100.1"
+      }
     }
   ],
   "exclusions": [

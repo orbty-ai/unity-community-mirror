@@ -8,7 +8,7 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 export const key=(e,fp)=>hash(JSON.stringify([e.id,e.release.version,e.release.contentHash,fp]));
 export async function fingerprint(root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')){
  const files=[];async function walk(dir){for(const d of await fs.readdir(path.join(root,dir),{withFileTypes:true})){const n=dir+'/'+d.name;if(d.isDirectory())await walk(n);else if(d.isFile())files.push(n);else throw Error('Vendor symlink');}}
- await walk('vendor');files.push('scripts/verification.mjs','scripts/verify-catalog.mjs','scripts/identity.mjs','mirror-identity.json');
+ await walk('vendor');files.push('scripts/verification.mjs','scripts/verify-catalog.mjs','scripts/identity.mjs','mirror-identity.json','mirror-identity.schema.json');
  const h=createHash('sha256');for(const n of files.sort())h.update(n+'\0'+hash(await fs.readFile(path.join(root,n)))+'\0');return h.digest('hex');
 }
 export function entries(catalog,locks){
