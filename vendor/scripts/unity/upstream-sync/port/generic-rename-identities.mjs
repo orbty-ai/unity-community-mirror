@@ -47,6 +47,9 @@ const SPECIFIER_RE =
 const packageName = (specifier) =>
   specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
 export function externalCandidates(mapper, path, text, workspaceNames) {
+  if (mapper.externalCandidates) {
+    return mapper.externalCandidates(path, text, workspaceNames)
+  }
   const reviewed = mapper.spec.externalReviewed
   const TOKEN = mapper.tokenPattern
   const found = []
@@ -120,6 +123,9 @@ function urlKey(url) {
   }
 }
 export function producedNames(mapper, path, before, after) {
+  if (mapper.producedNames) {
+    return mapper.producedNames(path, before, after)
+  }
   const seen = new Set(before.match(URL_RE) ?? [])
   const reviewed = Object.keys(mapper.spec.producedReviewed?.prefixes ?? {}).map((k) =>
     k.toLowerCase()

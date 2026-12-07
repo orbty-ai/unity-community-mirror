@@ -661,6 +661,38 @@ export {
   residualScan
 } from './generic-rename-tree.mjs'
 
+export function runGenericCommand(mapper, command, request) {
+  let out
+  if (command === 'normalize') {
+    out = normalize(mapper, request.repo, request.commits, request.selectors ?? [], {
+      write: request.write !== false,
+      store: request.store,
+      prefix: request.prefix ?? ''
+    })
+  } else if (command === 'map') {
+    out = {
+      version: mapper.version,
+      files: request.files.map((f) => ({
+        path: mapper.mapPath(f.path),
+        bytes: mapper.mapBytes(f.path, Buffer.from(f.bytes, 'base64')).bytes.toString('base64')
+      }))
+    }
+  } else if (command === 'apply') {
+    out = applyToCommit(mapper, request.repo, request.commit)
+  } else if (command === 'refresh-derived') {
+    out = refreshDerivedOutputs(request.repo, request.commit)
+  } else if (command === 'inventory') {
+    out = inventory(mapper, request.repo, request.commit)
+  } else if (command === 'residual') {
+    out = residualScan(mapper, request.repo, request.commit, { store: request.store })
+  } else {
+    throw new Error(
+      'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
+    )
+  }
+  return out
+}
+
 if (
   process.argv[1] &&
   new URL(import.meta.url).pathname === new URL(`file://${process.argv[1]}`).pathname
@@ -668,35 +700,8 @@ if (
   try {
     const command = process.argv[2]
     const request = JSON.parse(readFileSync(0, 'utf8'))
-    const mapper = loadGenericRename()
-    let out
-    if (command === 'normalize') {
-      out = normalize(mapper, request.repo, request.commits, request.selectors ?? [], {
-        write: request.write !== false,
-        store: request.store,
-        prefix: request.prefix ?? ''
-      })
-    } else if (command === 'map') {
-      out = {
-        version: mapper.version,
-        files: request.files.map((f) => ({
-          path: mapper.mapPath(f.path),
-          bytes: mapper.mapBytes(f.path, Buffer.from(f.bytes, 'base64')).bytes.toString('base64')
-        }))
-      }
-    } else if (command === 'apply') {
-      out = applyToCommit(mapper, request.repo, request.commit)
-    } else if (command === 'refresh-derived') {
-      out = refreshDerivedOutputs(request.repo, request.commit)
-    } else if (command === 'inventory') {
-      out = inventory(mapper, request.repo, request.commit)
-    } else if (command === 'residual') {
-      out = residualScan(mapper, request.repo, request.commit, { store: request.store })
-    } else {
-      throw new Error(
-        'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
-      )
-    }
+    const mapper = loadGenericRename(request.mapping)
+    const out = runGenericCommand(mapper, command, request)
     process.stdout.write(JSON.stringify(out))
     if (out.status === 'refused') {
       process.exitCode = 3
