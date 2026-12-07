@@ -1,5 +1,4 @@
 {
-  "about": "Identities of this mirror, in the rename core's inputs contract (orbty-ai/unity scripts/unity/rename-core/INPUTS/inputs.schema.json, schemaVersion 3, executionMode SYNC): community plugins are published in the destination identity's format; the origin identity's format is refused, not converted. scripts/identity.mjs derives every product-specific name the scripts use from this file; no script names a product. bindings: the repositories identities do not give.",
   "schemaVersion": 3,
   "executionMode": "SYNC",
   "originIdentities": [
@@ -9,25 +8,6 @@
       "visibleName": "Orca",
       "identifierRoot": "orca",
       "internalName": "orca",
-      "domainIds": [
-        "UPSTREAM_DOMAIN"
-      ],
-      "forms": [
-        {
-          "id": "VISIBLE_NAME",
-          "kind": "VISIBLE",
-          "value": "Orca",
-          "context": "TEXT",
-          "match": "TOKEN"
-        },
-        {
-          "id": "IDENTIFIER_ROOT",
-          "kind": "IDENTIFIER",
-          "value": "orca",
-          "context": "CODE",
-          "match": "TOKEN"
-        }
-      ],
       "productIdentity": {
         "name": "Orca",
         "stateDirectory": ".orca"
@@ -40,25 +20,6 @@
     "visibleName": "Unity",
     "identifierRoot": "unity",
     "internalName": "weunity",
-    "domainIds": [
-      "CURRENT_DOMAIN"
-    ],
-    "forms": [
-      {
-        "id": "VISIBLE_NAME",
-        "kind": "VISIBLE",
-        "value": "Unity",
-        "context": "TEXT",
-        "match": "TOKEN"
-      },
-      {
-        "id": "IDENTIFIER_ROOT",
-        "kind": "IDENTIFIER",
-        "value": "unity",
-        "context": "CODE",
-        "match": "TOKEN"
-      }
-    ],
     "productIdentity": {
       "name": "Unity",
       "stateDirectory": ".weunity"

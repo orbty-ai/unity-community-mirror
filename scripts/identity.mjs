@@ -1,9 +1,30 @@
 // Every product-specific name the mirror scripts use is derived here from mirror-identity.json.
-// The document follows the rename core's inputs contract (schemaVersion 3, executionMode SYNC):
+// Declared projection: mirror-identity.schema.json, not the full core inputs document.
+// Shared fields: schemaVersion, SYNC mode, identity names/roles and product name/stateDirectory.
+// Domains, decisions, assets, migration, external and execution are outside mirror scope.
 // originIdentities are the identities the mirror converts from (the first is the primary origin),
 // destinationIdentity is the product it converts to, and bindings hold the repositories and
 // attributions the identities alone cannot give. This module names no product.
 import fs from "node:fs";
+
+const projectionSchema = JSON.parse(fs.readFileSync(new URL("../mirror-identity.schema.json", import.meta.url), "utf8"));
+export function validateProjection(value, schema, where = "mirror identity") {
+  if (schema.const !== undefined && value !== schema.const) throw Error(where + ": expected " + schema.const);
+  if (schema.enum && !schema.enum.includes(value)) throw Error(where + ": invalid role");
+  if (schema.type === "object") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw Error(where + ": object required");
+    for (const key of schema.required ?? []) if (!(key in value)) throw Error(where + "." + key + " required");
+    for (const key of Object.keys(value)) {
+      if (!schema.properties[key]) throw Error(where + "." + key + " not accepted");
+      validateProjection(value[key], schema.properties[key], where + "." + key);
+    }
+  }
+  if (schema.type === "array") {
+    if (!Array.isArray(value) || value.length < (schema.minItems ?? 0)) throw Error(where + ": array too short");
+    value.forEach((v, i) => validateProjection(v, schema.items, where + "[" + i + "]"));
+  }
+  if (schema.type === "string" && (typeof value !== "string" || value.length < (schema.minLength ?? 0) || (schema.pattern && !new RegExp(schema.pattern).test(value)))) throw Error(where + ": malformed string");
+}
 
 const PATTERNS = {
   id: /^[A-Z][A-Z0-9_]*$/,
@@ -21,9 +42,6 @@ function identity(value, where, product = true) {
   for (const [key, pattern] of Object.entries(PATTERNS))
     if (typeof value[key] !== "string" || !pattern.test(value[key])) throw Error(`${where}.${key} is missing or malformed`);
   if (!ROLES.has(value.role)) throw Error(where + ".role is not a role of the inputs contract");
-  if (!Array.isArray(value.domainIds) || value.domainIds.some((id) => !PATTERNS.id.test(id)))
-    throw Error(where + ".domainIds must list domain ids");
-  if (!Array.isArray(value.forms) || !value.forms.length) throw Error(where + ".forms must list at least one form");
   // As in the inputs contract, the identities the names are taken from carry their productIdentity.
   const document = value.productIdentity;
   if (!product && document === undefined) return value;
@@ -43,6 +61,7 @@ function binding(bindings, key, pattern) {
 
 // Derive the names; throws on a malformed document or two identities sharing a name.
 export function mirrorNames(document) {
+  validateProjection(document, projectionSchema); 
   if (document?.schemaVersion !== 3 || document.executionMode !== "SYNC")
     throw Error("mirror identity: schemaVersion 3 and executionMode SYNC required");
   if (!Array.isArray(document.originIdentities) || !document.originIdentities.length)
@@ -51,6 +70,7 @@ export function mirrorNames(document) {
   const destination = identity(document.destinationIdentity, "destinationIdentity");
   if (destination.role !== "DESTINATION" || origins.some(i => i.role === "DESTINATION") || !origins.some(i => i.role === "UPSTREAM"))
     throw Error("mirror identity: SYNC requires UPSTREAM origins and a DESTINATION destination");
+  if (origins.filter(i => i.role === "CURRENT_PRODUCT").length > 1) throw Error("Multiple CURRENT_PRODUCT origins");
   for (const key of ["id", "visibleName", "identifierRoot", "internalName"]) {
     const seen = new Set();
     for (const value of [...origins, destination]) {

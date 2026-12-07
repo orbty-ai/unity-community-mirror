@@ -1,5 +1,4 @@
 {
-  "about": "Fictitious identities of the rename core (set-b: scripts/unity/rename-core/INPUTS/examples/set-b/inputs.json of orbty-ai/unity), restated as a mirror SYNC: the first origin is the primary origin, the destination the product. Test data only.",
   "schemaVersion": 3,
   "executionMode": "SYNC",
   "originIdentities": [
@@ -9,39 +8,6 @@
       "visibleName": "Cedro",
       "identifierRoot": "cedro",
       "internalName": "wcedro",
-      "domainIds": [
-        "CEDRO_DOMAIN"
-      ],
-      "forms": [
-        {
-          "id": "VISIBLE_NAME",
-          "kind": "VISIBLE",
-          "value": "Cedro",
-          "context": "TEXT",
-          "match": "TOKEN"
-        },
-        {
-          "id": "IDENTIFIER_ROOT",
-          "kind": "IDENTIFIER",
-          "value": "cedro",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "INTERNAL_NAME",
-          "kind": "INTERNAL",
-          "value": "wcedro",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "ENV_PREFIX",
-          "kind": "ENV",
-          "value": "CEDRO_",
-          "context": "ENV",
-          "match": "COMPOUND"
-        }
-      ],
       "productIdentity": {
         "name": "Cedro",
         "stateDirectory": ".wcedro"
@@ -52,40 +18,7 @@
       "role": "HISTORICAL",
       "visibleName": "Coral",
       "identifierRoot": "coral",
-      "internalName": "wcoral",
-      "domainIds": [
-        "CORAL_DOMAIN"
-      ],
-      "forms": [
-        {
-          "id": "VISIBLE_NAME",
-          "kind": "VISIBLE",
-          "value": "Coral",
-          "context": "TEXT",
-          "match": "TOKEN"
-        },
-        {
-          "id": "IDENTIFIER_ROOT",
-          "kind": "IDENTIFIER",
-          "value": "coral",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "INTERNAL_NAME",
-          "kind": "INTERNAL",
-          "value": "wcoral",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "ENV_PREFIX",
-          "kind": "ENV",
-          "value": "CORAL_",
-          "context": "ENV",
-          "match": "COMPOUND"
-        }
-      ]
+      "internalName": "wcoral"
     }
   ],
   "destinationIdentity": {
@@ -94,39 +27,6 @@
     "visibleName": "Citrino",
     "identifierRoot": "citrino",
     "internalName": "wcitrino",
-    "domainIds": [
-      "CITRINO_DOMAIN"
-    ],
-    "forms": [
-      {
-        "id": "VISIBLE_NAME",
-        "kind": "VISIBLE",
-        "value": "Citrino",
-        "context": "TEXT",
-        "match": "TOKEN"
-      },
-      {
-        "id": "IDENTIFIER_ROOT",
-        "kind": "IDENTIFIER",
-        "value": "citrino",
-        "context": "CODE",
-        "match": "TOKEN"
-      },
-      {
-        "id": "INTERNAL_NAME",
-        "kind": "INTERNAL",
-        "value": "wcitrino",
-        "context": "CODE",
-        "match": "TOKEN"
-      },
-      {
-        "id": "ENV_PREFIX",
-        "kind": "ENV",
-        "value": "CITRINO_",
-        "context": "ENV",
-        "match": "COMPOUND"
-      }
-    ],
     "productIdentity": {
       "name": "Citrino",
       "stateDirectory": ".wcitrino"

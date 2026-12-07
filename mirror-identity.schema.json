@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Mirror projection of core identity names and roles, schemaVersion and SYNC mode; not a full core execution document. Domains, decisions, assets, migration, external and execution are outside mirror scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "executionMode",
+    "originIdentities",
+    "destinationIdentity",
+    "bindings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 3
+    },
+    "executionMode": {
+      "const": "SYNC"
+    },
+    "originIdentities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "visibleName",
+          "identifierRoot",
+          "internalName"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "role": {
+            "description": "CURRENT_PRODUCT: the identity the tree carries now (its productIdentity must match the tree). UPSTREAM: a source the tree is translated from. HISTORICAL: an earlier identity that may remain in data or text.",
+            "enum": [
+              "CURRENT_PRODUCT",
+              "UPSTREAM",
+              "HISTORICAL",
+              "DESTINATION"
+            ]
+          },
+          "visibleName": {
+            "type": "string",
+            "pattern": "^[A-Z][a-z]+$"
+          },
+          "identifierRoot": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$"
+          },
+          "internalName": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "productIdentity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "stateDirectory"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "stateDirectory": {
+                "type": "string",
+                "pattern": "^\\.[a-z][a-z0-9-]*$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "destinationIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "visibleName",
+        "identifierRoot",
+        "internalName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "role": {
+          "description": "CURRENT_PRODUCT: the identity the tree carries now (its productIdentity must match the tree). UPSTREAM: a source the tree is translated from. HISTORICAL: an earlier identity that may remain in data or text.",
+          "enum": [
+            "CURRENT_PRODUCT",
+            "UPSTREAM",
+            "HISTORICAL",
+            "DESTINATION"
+          ]
+        },
+        "visibleName": {
+          "type": "string",
+          "pattern": "^[A-Z][a-z]+$"
+        },
+        "identifierRoot": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "internalName": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "productIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "stateDirectory"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "stateDirectory": {
+              "type": "string",
+              "pattern": "^\\.[a-z][a-z0-9-]*$"
+            }
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "repository",
+        "catalogRepository",
+        "appRepository"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogRepository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appRepository": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

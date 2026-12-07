@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { names as naming, upstreamHashSource } from "./identity.mjs";
 const root = path.resolve(process.argv[2] || naming.appCheckoutDefault);
 const out = path.resolve("vendor");
+execFileSync(process.execPath, ["--test", "scripts/projection.test.mjs"], {stdio: "inherit", env: {...process.env, APP_CORE_SCHEMA: path.join(root, naming.appSyncDirectory.replace("upstream-sync/", "rename-core/INPUTS/inputs.schema.json"))}});
 const check = process.argv.includes("--check");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const records = {};
@@ -79,6 +80,7 @@ if (check) {
 } else fs.writeFileSync(path.join(out, "contracts.cjs"), bundle);
 const hashSource = upstreamHashSource(fs.readFileSync(path.join(root, modules.hash), "utf8"), naming);
 const upstreamHash = esbuild.buildSync({
+  absWorkingDir: root,
   stdin: {
     contents: hashSource,
     resolveDir: path.join(root, path.dirname(modules.hash)),

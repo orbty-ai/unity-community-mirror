@@ -1,5 +1,4 @@
 {
-  "about": "Fictitious identities of the rename core (set-a: scripts/unity/rename-core/INPUTS/examples/set-a/inputs.json of orbty-ai/unity), restated as a mirror SYNC: the first origin is the primary origin, the destination the product. Test data only.",
   "schemaVersion": 3,
   "executionMode": "SYNC",
   "originIdentities": [
@@ -9,39 +8,6 @@
       "visibleName": "Aurora",
       "identifierRoot": "aurora",
       "internalName": "waurora",
-      "domainIds": [
-        "AURORA_DOMAIN"
-      ],
-      "forms": [
-        {
-          "id": "VISIBLE_NAME",
-          "kind": "VISIBLE",
-          "value": "Aurora",
-          "context": "TEXT",
-          "match": "TOKEN"
-        },
-        {
-          "id": "IDENTIFIER_ROOT",
-          "kind": "IDENTIFIER",
-          "value": "aurora",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "INTERNAL_NAME",
-          "kind": "INTERNAL",
-          "value": "waurora",
-          "context": "CODE",
-          "match": "TOKEN"
-        },
-        {
-          "id": "ENV_PREFIX",
-          "kind": "ENV",
-          "value": "AURORA_",
-          "context": "ENV",
-          "match": "COMPOUND"
-        }
-      ],
       "productIdentity": {
         "name": "Aurora",
         "stateDirectory": ".waurora"
@@ -54,39 +20,6 @@
     "visibleName": "Boreal",
     "identifierRoot": "boreal",
     "internalName": "wboreal",
-    "domainIds": [
-      "BOREAL_DOMAIN"
-    ],
-    "forms": [
-      {
-        "id": "VISIBLE_NAME",
-        "kind": "VISIBLE",
-        "value": "Boreal",
-        "context": "TEXT",
-        "match": "TOKEN"
-      },
-      {
-        "id": "IDENTIFIER_ROOT",
-        "kind": "IDENTIFIER",
-        "value": "boreal",
-        "context": "CODE",
-        "match": "TOKEN"
-      },
-      {
-        "id": "INTERNAL_NAME",
-        "kind": "INTERNAL",
-        "value": "wboreal",
-        "context": "CODE",
-        "match": "TOKEN"
-      },
-      {
-        "id": "ENV_PREFIX",
-        "kind": "ENV",
-        "value": "BOREAL_",
-        "context": "ENV",
-        "match": "COMPOUND"
-      }
-    ],
     "productIdentity": {
       "name": "Boreal",
       "stateDirectory": ".wboreal"
