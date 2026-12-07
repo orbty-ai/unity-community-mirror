@@ -2,12 +2,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {names as naming} from './identity.mjs';
 export const LIMITS={shards:4,perShard:8,bytes:25*1024*1024,time:600000,releaseTime:120000};
 const hash=x=>createHash('sha256').update(x).digest('hex');
 export const key=(e,fp)=>hash(JSON.stringify([e.id,e.release.version,e.release.contentHash,fp]));
 export async function fingerprint(root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')){
  const files=[];async function walk(dir){for(const d of await fs.readdir(path.join(root,dir),{withFileTypes:true})){const n=dir+'/'+d.name;if(d.isDirectory())await walk(n);else if(d.isFile())files.push(n);else throw Error('Vendor symlink');}}
- await walk('vendor');files.push('scripts/verification.mjs','scripts/verify-catalog.mjs');
+ await walk('vendor');files.push('scripts/verification.mjs','scripts/verify-catalog.mjs','scripts/identity.mjs','mirror-identity.json');
  const h=createHash('sha256');for(const n of files.sort())h.update(n+'\0'+hash(await fs.readFile(path.join(root,n)))+'\0');return h.digest('hex');
 }
 export function entries(catalog,locks){
@@ -40,7 +41,7 @@ export function merge(catalog,locks,state,p,proofs){
 }
 async function read(n,fallback){try{return JSON.parse(await fs.readFile(n,'utf8'));}catch(e){if(fallback!==undefined&&(e.code==='ENOENT'||e instanceof SyntaxError))return fallback;throw e;}}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const catalog=await read('unity-catalog.json'),locks=await read('releases.lock.json'),state=await read('verification-records.json',null),fp=await fingerprint();
+ const catalog=await read(naming.catalog),locks=await read('releases.lock.json'),state=await read('verification-records.json',null),fp=await fingerprint();
  if(process.argv[2]==='merge'){
   const p=await read('/tmp/verification-plan.json');if(p.fingerprint!==fp)throw Error('Fingerprint changed');
   const proofs=[];for(const n of await fs.readdir('/tmp/proofs'))if(/^proof-\d+\.json$/.test(n))proofs.push(...await read('/tmp/proofs/'+n));

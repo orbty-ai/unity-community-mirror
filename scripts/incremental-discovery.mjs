@@ -1,7 +1,8 @@
+import {names as naming} from './identity.mjs';
 export const CALL_LIMIT=400;
 export async function recent(api,control,now){
  const until=control.windowEnd||now,since=control.checkpoint||now-86400000;
- const q=encodeURIComponent('topic:weunity-plugin is:public fork:true pushed:'+new Date(since-3600000).toISOString()+'..'+new Date(until).toISOString());
+ const q=encodeURIComponent('topic:'+naming.destination.internalName+'-plugin is:public fork:true pushed:'+new Date(since-3600000).toISOString()+'..'+new Date(until).toISOString());
  const found=[];let page=control.page||1,complete=false;
  for(let n=0;n<5;n++,page++){
   const data=await api('/search/repositories?q='+q+'&sort=updated&order=desc&per_page=100&page='+page);

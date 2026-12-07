@@ -1,6 +1,8 @@
 export const LIMITS=Object.freeze({repos:100, releases:64, bytes:100*1024*1024, milliseconds:600000, repoBytes:50*1024*1024, repoMilliseconds:120000, mirrorBytes:1024*1024*1024, discovery:5000});
+import {names as naming} from './identity.mjs';
+const official=naming.owner.toLowerCase().replace(/[^a-z0-9]/g,'');
 export function resemblesOfficial(login){
- const a=login.toLowerCase().replace(/[^a-z0-9]/g,''),b='orbtyai';
+ const a=login.toLowerCase().replace(/[^a-z0-9]/g,''),b=official;
  if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
  let previous=Array.from({length:b.length+1},(_,i)=>i);
  for(let i=1;i<=a.length;i++){const row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));previous=row;}

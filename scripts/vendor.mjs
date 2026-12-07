@@ -3,7 +3,8 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-const root = path.resolve(process.argv[2] || "../unity-plugin-sync");
+import { names as naming, upstreamHashSource } from "./identity.mjs";
+const root = path.resolve(process.argv[2] || naming.appCheckoutDefault);
 const out = path.resolve("vendor");
 const check = process.argv.includes("--check");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -19,7 +20,7 @@ function copy(rel) {
     fs.writeFileSync(dest, b);
   }
 }
-const port = "scripts/unity/upstream-sync/port/";
+const port = naming.appSyncDirectory + "port/";
 for (const name of [
   "generic-rename.mjs",
   "generic-rename.json",
@@ -33,8 +34,8 @@ for (const name of [
   "lockfile-content-hashes.mjs",
 ])
   copy(port + name);
-copy("scripts/unity/upstream-sync/rules.json");
-copy("src/shared/unity/branding/product-identity.json");
+copy(naming.appSyncDirectory + "rules.json");
+copy(naming.appProductIdentity);
 copy("LICENSE");
 const require = createRequire(path.join(root, "package.json"));
 const esbuild = require("esbuild");
@@ -76,10 +77,7 @@ if (check) {
   if (sha(fs.readFileSync(path.join(out, "contracts.cjs"))) !== sha(bundle))
     throw Error("Contract bundle drift");
 } else fs.writeFileSync(path.join(out, "contracts.cjs"), bundle);
-const hashSource = fs
-  .readFileSync(path.join(root, modules.hash), "utf8")
-  .replaceAll("unity-plugin-tree-v1", "orca-plugin-tree-v1")
-  .replaceAll("'.weunity'", "'.orca'");
+const hashSource = upstreamHashSource(fs.readFileSync(path.join(root, modules.hash), "utf8"), naming);
 const upstreamHash = esbuild.buildSync({
   stdin: {
     contents: hashSource,
@@ -101,7 +99,7 @@ if (!check)
     path.join(out, "sources.json"),
     JSON.stringify(
       {
-        repository: "orbty-ai/unity",
+        repository: naming.appRepository,
         commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
         hostVersion: JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version,
         files: records,

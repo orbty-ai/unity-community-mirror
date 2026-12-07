@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {names as naming} from './identity.mjs';
 // Run in the private app's CI, with its source checkout as argv[2]. No private token in public CI.
 const root=process.argv[2];if(!root)throw Error('Usage: node check-vendor-drift.mjs APP_CHECKOUT');
 const spec=JSON.parse(await fs.readFile(new URL('../vendor/sources.json',import.meta.url)));
@@ -11,6 +12,6 @@ const differences=[];await Promise.all(Object.entries(spec.files).map(async([nam
 }));
 console.log(JSON.stringify({commit:execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),files:Object.keys(spec.files).length,differences},null,2));
 if(differences.length){
- console.error('Vendor drift blocks this app revision. In the unity-community-mirror checkout run: node scripts/vendor.mjs /absolute/path/to/app-checkout-at-this-head ; then node scripts/check-vendor-drift.mjs /absolute/path/to/app-checkout-at-this-head. Use an isolated CI runner with app dependencies, validate mirror tests on a branch, publish vendor, and update the pinned mirror SHA in .github/workflows/community-contracts.yml before merging the app change.');
+ console.error('Vendor drift blocks this app revision. In the '+naming.repository.split('/')[1]+' checkout run: node scripts/vendor.mjs /absolute/path/to/app-checkout-at-this-head ; then node scripts/check-vendor-drift.mjs /absolute/path/to/app-checkout-at-this-head. Use an isolated CI runner with app dependencies, validate mirror tests on a branch, publish vendor, and update the pinned mirror SHA in .github/workflows/community-contracts.yml before merging the app change.');
  process.exitCode=1;
 }

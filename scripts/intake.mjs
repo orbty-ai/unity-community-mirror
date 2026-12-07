@@ -6,9 +6,11 @@ import c from '../vendor/contracts.cjs';
 import {incrementalCandidates,CALL_LIMIT} from './incremental-discovery.mjs';
 import {checkPolicy} from './policy.mjs';
 import {LIMITS,budget,fairOrder,resemblesOfficial} from './budgets.mjs';
-export const MIRROR='https://github.com/orbty-ai/unity-community-mirror.git';
-export const CATALOG='https://github.com/orbty-ai/unity-community-plugins.git';
-export const TOPIC='weunity-plugin';
+import {names as naming} from './identity.mjs';
+const product=naming.destination.visibleName, upstream=naming.origin.visibleName;
+export const MIRROR=`https://github.com/${naming.repository}.git`;
+export const CATALOG=`https://github.com/${naming.bindings.catalogRepository}.git`;
+export const TOPIC=naming.destination.internalName+'-plugin';
 const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:10000}).trim();
 const objectBytes=root=>{const counts=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));return (Number(counts.size)+Number(counts['size-pack']))*1024;};
 const json=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(p,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}};
@@ -96,7 +98,7 @@ export async function materialize(api,repo,commit,dir){
 }
 export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=false,control={}}={}){
  const quota=budget(limits);api??=apiClient(process.env.GH_TOKEN,quota,control.etags??=( {} ),control.metrics={});
- const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
+ const state=await json(path.join(root,'snapshot.json'),{catalog:{catalogVersion:2,name:product+' Community Plugins',owner:naming.owner,plugins:[]},identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}});
  const confirmations=await json(path.join(root,'identity-confirmations.json'),{});
  const found=incremental?await incrementalCandidates(api,state,control,discover):state.discoveryPending?.length?state.discoveryPending:await discover(api,{pendingRanges:state.discoveryRanges||[]});
  if(!incremental&&found.pendingRanges)state.discoveryRanges=found.pendingRanges;
@@ -109,7 +111,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
  for(const id of state.active||[])if(!selectedIds.has(state.identities[id]?.repoId))active.add(id);
  const objects=Object.fromEntries(git(root,'count-objects','-v').split('\n').map(line=>line.split(': ')));
  let growth=0;let mirrorBytes=(Number(objects.size)+Number(objects['size-pack']))*1024;
- const temp=await fs.mkdtemp(path.join(os.tmpdir(),'unity-intake-'));
+ const temp=await fs.mkdtemp(path.join(os.tmpdir(),naming.temp('intake')));
  try{
   for(const hit of selected){
    const name=hit.full_name;
@@ -121,7 +123,7 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
     if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(name))throw Error('Invalid repository name');
     quota.check();
     const repo=await repoApi('/repos/'+name);
-    if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with weunity-plugin topic required'};continue;}
+    if(repo.private||!repo.topics?.includes(TOPIC)){state.status[name]={state:'rejected',reason:'Public repository with '+TOPIC+' topic required'};continue;}
     if(Object.values(state.identities).some(x=>x.repository===name&&x.repoId!==repo.id))throw Error('Deleted-and-recreated repository refused');
     if(repo.full_name!==name||repo.id!==hit.id)throw Error('Repository changed during discovery');
     for(const [boundId,bound] of Object.entries(state.identities))if(bound.repoId===repo.id&&(bound.repository!==name||bound.ownerId!==repo.owner.id)){
@@ -157,19 +159,19 @@ export async function intake({root=process.cwd(),api,limits=LIMITS,incremental=f
       const blobs=await materialize(boundedApi,name,tag.commit.sha,dir);
       const size=blobs.reduce((n,b)=>n+b.size,0);if(growth+size>limits.bytes)throw Error('Mirror per-run growth budget exceeded');growth+=size;
       await checkPolicy(dir,blobs);
-      const raw=await json(path.join(dir,'unity-plugin.json'),null);
-      if(!raw)throw Error('Unity manifest missing: supply unity-plugin.json; Orca plugins are not converted');
-      if(!raw.engines?.weunity||raw.engines?.orca)throw Error('Unity engines.weunity required; Orca format is not converted');
+      const raw=await json(path.join(dir,naming.manifest),null);
+      if(!raw)throw Error(product+' manifest missing: supply '+naming.manifest+'; '+upstream+' plugins are not converted');
+      if(!raw.engines?.[naming.destination.internalName]||raw.engines?.[naming.origin.internalName])throw Error(product+' engines.'+naming.destination.internalName+' required; '+upstream+' format is not converted');
       const manifest=c.manifest.pluginManifestSchema.parse(raw);
       id=manifest.publisher+'.'+manifest.id;
       if(manifest.publisher&&manifest.publisher.toLowerCase()!==repo.owner.login.toLowerCase())throw Error('Publisher must equal GitHub repository owner');
       id=repo.owner.login.toLowerCase()+'.'+manifest.id;
-      if(repo.owner.login.toLowerCase()!=='orbty-ai'&&resemblesOfficial(repo.owner.login))throw Error('Publisher resembles reserved official identity; maintainer review required');
+      if(repo.owner.login.toLowerCase()!==naming.owner&&resemblesOfficial(repo.owner.login))throw Error('Publisher resembles reserved official identity; maintainer review required');
       if(manifest.version!==tag.name.slice(1))throw Error('Tag does not match manifest version');
       if(!manifest.license||!(await fs.stat(path.join(dir,'LICENSE')).catch(()=>null))?.isFile())throw Error('license field and LICENSE file required');
       if(manifest.repository&&manifest.repository.replace(/\.git$/,'')!=='https://github.com/'+name)throw Error('Declared manifest repository must equal the public GitHub source');
       const source={kind:'git',url:MIRROR,ref:repo.owner.login+'/'+repo.name+'/'+manifest.version};
-      c.provenance.validateMarketplaceProvenance({source:{url:CATALOG}},{marketplace:{owner:'orbty-ai',plugins:[{id,source}]}});
+      c.provenance.validateMarketplaceProvenance({source:{url:CATALOG}},{marketplace:{owner:naming.owner,plugins:[{id,source}]}});
       const previous=state.identities[id];
       if(previous){
        if(previous.repoId!==repo.id)throw Error('Identity already bound to another numeric repository id; recreated repository refused');
