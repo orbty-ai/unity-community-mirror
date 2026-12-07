@@ -1,0 +1,9 @@
+{
+  "maxRequestBytes": 1073741824,
+  "maxContextBytes": 33554432,
+  "maxTreeBytes": 1073741824,
+  "maxSideBytes": 16777216,
+  "maxAggregateSideBytes": 1073741824,
+  "maxDeferredBytes": 16777216,
+  "maxCachedOriginalBytes": 67108864
+}

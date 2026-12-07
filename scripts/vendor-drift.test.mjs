@@ -7,8 +7,8 @@ import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 test('all recorded sources and bundle match; vocabulary mutation fails with repair command',async()=>{
  const vendor=new URL('../vendor/',import.meta.url),spec=JSON.parse(await fs.readFile(new URL('sources.json',vendor)));
- assert.equal(Object.keys(spec.files).length,133);
- assert.ok(spec.files["scripts/unity/upstream-sync/port/generic-rename-path-plan.mjs"]);
+ assert.equal(Object.keys(spec.files).length,138);
+ for (const name of ["generic-rename-path-plan.mjs", "generic-rename-identities.mjs", "generic-rename-scan.mjs", "tree-store.mjs", "tree-entries.mjs", "merge-limits.json"]) assert.ok(spec.files["scripts/unity/upstream-sync/port/"+name]);
  assert.ok(spec.files["src/shared/plugins/catalog/plugin-mirror-revision.ts"]);
  assert.equal(createHash('sha256').update(await fs.readFile(new URL('contracts.cjs',vendor))).digest('hex'),spec.bundleHash);
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vendor-drift-proof-'));

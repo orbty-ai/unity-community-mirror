@@ -1,9 +1,15 @@
 import { createRequire } from 'node:module'
 import { posix } from 'node:path'
+import { entriesOf, entryOf } from './tree-entries.mjs'
 
 export function refreshLockfileContentHashes(tree, read) {
   const outputs = []
-  const locks = Object.keys(tree).filter((path) => /(^|\/)pnpm-lock\.yaml$/.test(path))
+  const locks = []
+  for (const [path] of entriesOf(tree)) {
+    if (/(^|\/)pnpm-lock\.yaml$/.test(path)) {
+      locks.push(path)
+    }
+  }
   if (!locks.length) {
     return outputs
   }
@@ -15,11 +21,11 @@ export function refreshLockfileContentHashes(tree, read) {
   for (const path of locks) {
     const root = posix.dirname(path)
     const policyPath = posix.join(root, 'pnpm-workspace.yaml')
-    if (!tree[policyPath]) {
+    if (!entryOf(tree, policyPath)) {
       continue
     }
-    const policy = parse(read(tree[policyPath][2]).toString()) ?? {}
-    const original = read(tree[path][2]).toString()
+    const policy = parse(read(entryOf(tree, policyPath)[2]).toString()) ?? {}
+    const original = read(entryOf(tree, path)[2]).toString()
     const documents = parseAllDocuments(original)
     if (documents.some((document) => document.errors.length)) {
       throw new Error(`generic-rename: invalid lockfile ${path}`)
@@ -33,10 +39,10 @@ export function refreshLockfileContentHashes(tree, read) {
           continue
         }
         const source = posix.normalize(posix.join(root, patch))
-        if (!tree[source] || tree[source][0] !== '100644') {
+        if (!entryOf(tree, source) || entryOf(tree, source)[0] !== '100644') {
           throw new Error(`generic-rename: missing patch ${source}`)
         }
-        const digest = sha256(read(tree[source][2]))
+        const digest = sha256(read(entryOf(tree, source)[2]))
         if (replacements.has(old) && replacements.get(old) !== digest) {
           throw new Error(`generic-rename: ambiguous patch digest ${path}`)
         }
@@ -44,12 +50,12 @@ export function refreshLockfileContentHashes(tree, read) {
       }
       if (policy.pnpmfile && typeof lock?.pnpmfileChecksum === 'string') {
         const source = posix.normalize(posix.join(root, policy.pnpmfile))
-        if (!tree[source] || !['100644', '100755'].includes(tree[source][0])) {
+        if (!entryOf(tree, source) || !['100644', '100755'].includes(entryOf(tree, source)[0])) {
           throw new Error(`generic-rename: missing pnpmfile ${source}`)
         }
         replacements.set(
           lock.pnpmfileChecksum,
-          `sha256-${Buffer.from(sha256(read(tree[source][2])), 'hex').toString('base64')}`
+          `sha256-${Buffer.from(sha256(read(entryOf(tree, source)[2])), 'hex').toString('base64')}`
         )
       }
     }
