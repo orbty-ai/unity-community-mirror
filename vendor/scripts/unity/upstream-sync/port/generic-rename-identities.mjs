@@ -1,17 +1,33 @@
 import { readFileSync } from 'node:fs'
 const HERE = new URL('.', import.meta.url)
 
-/** Reviewed identity values of the upstream company's apps, from the sync rules (see the spec's key pattern). */
+/**
+ * Reviewed identity values of the upstream company's apps (see the spec's key pattern): from the sync
+ * rules file the spec names, or already resolved by the caller from its own rules input (`keys` and
+ * `values`, as appIdentitiesOf returns them).
+ */
 export function serviceAppIdentities(spec) {
   const config = spec.serviceAppIdentities
   if (!config) {
     return { keys: [], values: [], bytes: Buffer.alloc(0) }
   }
+  if (Array.isArray(config.keys) && Array.isArray(config.values)) {
+    const resolved = { keys: [...config.keys].sort(), values: ordered(config.values) }
+    return { ...resolved, bytes: Buffer.from(JSON.stringify(resolved)) }
+  }
   const bytes = readFileSync(new URL(config.rules, HERE))
-  const files = JSON.parse(bytes).files
+  return { ...appIdentitiesOf(JSON.parse(bytes).files, config.roles), bytes }
+}
+
+// Longest first, so a value never loses to a shorter one it contains.
+const ordered = (values) =>
+  [...new Set(values)].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))
+
+/** App keys and their reviewed values in the rules' files, for the given source-identity roles. */
+export function appIdentitiesOf(files, roleList) {
   // App keys: those whose reviewed source identity has an app role (E-connector); their values in
   // every locale stay as written, whatever key namespace account wording shares with them.
-  const roles = new Set(config.roles)
+  const roles = new Set(roleList)
   const keys = new Set()
   for (const file of files) {
     for (const entry of file.sourceIdentities ?? []) {
@@ -28,12 +44,7 @@ export function serviceAppIdentities(spec) {
       }
     }
   }
-  // Longest first, so a value never loses to a shorter one it contains.
-  return {
-    keys: [...keys].sort(),
-    values: [...values].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)),
-    bytes
-  }
+  return { keys: [...keys].sort(), values: ordered(values) }
 }
 
 // External-shaped names carrying the token: a URL host, a GitHub owner/repo, a dependency or a bare module
