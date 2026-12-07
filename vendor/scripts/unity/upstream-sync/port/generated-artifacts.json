@@ -205,6 +205,16 @@
         "native/unity-sidecar/.cargo/**"
       ],
       "cargoRoot": "native/unity-sidecar"
+    },
+    {
+      "id": "cargo-unity-terminal-host",
+      "outputs": ["native/unity-terminal-host/Cargo.lock"],
+      "inputs": [
+        "native/unity-terminal-host/Cargo.toml",
+        "native/unity-terminal-host/**/Cargo.toml",
+        "native/unity-terminal-host/.cargo/**"
+      ],
+      "cargoRoot": "native/unity-terminal-host"
     }
   ],
   "exclusions": [
