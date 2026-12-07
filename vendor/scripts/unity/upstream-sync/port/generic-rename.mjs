@@ -562,35 +562,38 @@ export function loadGenericRename({
     return { found, kept }
   }
 
-  const version = sha(
-    JSON.stringify({
-      schema: spec.schema,
-      config: sha(configBytes),
-      identity: sha(identityBytes),
-      serviceAppIdentities: sha(appIdentities.values.join('\0')),
-      productNameContext: sha(JSON.stringify(spec.productNameContext ?? null)),
-      engine: sha(
-        Buffer.concat(
-          [
-            'generic-rename.mjs',
-            'generic-rename-lexer.mjs',
-            'generic-rename-tree.mjs',
-            'generic-rename-identities.mjs',
-            'generic-rename-path-plan.mjs',
-            'generated-artifacts.mjs',
-            'generated-artifacts.json',
-            'bundled-plugin-hashes.mjs',
-            'bundled-skill-hashes.mjs',
-            'lockfile-content-hashes.mjs',
-            'generic-rename-scan.mjs',
-            'tree-store.mjs',
-            'merge-limits.json',
-            'tree-entries.mjs'
-          ].map((f) => readFileSync(new URL(f, HERE)))
-        )
+  // The configuration and the engine digests are kept apart (resolution records pin each one), and
+  // `version` combines them exactly as before.
+  const versionParts = {
+    schema: spec.schema,
+    config: sha(configBytes),
+    identity: sha(identityBytes),
+    serviceAppIdentities: sha(appIdentities.values.join('\0')),
+    productNameContext: sha(JSON.stringify(spec.productNameContext ?? null)),
+    engine: sha(
+      Buffer.concat(
+        [
+          'generic-rename.mjs',
+          'generic-rename-lexer.mjs',
+          'generic-rename-tree.mjs',
+          'generic-rename-identities.mjs',
+          'generic-rename-path-plan.mjs',
+          'generated-artifacts.mjs',
+          'generated-artifacts.json',
+          'bundled-plugin-hashes.mjs',
+          'bundled-skill-hashes.mjs',
+          'lockfile-content-hashes.mjs',
+          'generic-rename-scan.mjs',
+          'tree-store.mjs',
+          'merge-limits.json',
+          'tree-entries.mjs'
+        ].map((f) => readFileSync(new URL(f, HERE)))
       )
-    })
-  )
+    )
+  }
+  const version = sha(JSON.stringify(versionParts))
+  const { engine: engineHash, ...configParts } = versionParts
+  const configHash = sha(JSON.stringify(configParts))
   // Every string literal of `text` that looks like a fixed-width identifier and that the mapping
   // renames must keep its shape (fixedWidthShapeError); each one that does not is returned. A
   // converter fails on any: a reviewed formatAdaptations entry with fixedWidth gives the right name.
@@ -629,6 +632,8 @@ export function loadGenericRename({
 
   return {
     version,
+    configHash,
+    engineHash,
     old,
     // The origin token as an identifier word in its three case forms (residual and external checks).
     tokenPattern: new RegExp(
@@ -669,6 +674,9 @@ export function runGenericCommand(mapper, command, request) {
       store: request.store,
       prefix: request.prefix ?? ''
     })
+  } else if (command === 'version') {
+    // The mapper's digests: configuration and engine apart (resolution records pin each one).
+    out = { version: mapper.version, configHash: mapper.configHash, engineHash: mapper.engineHash }
   } else if (command === 'map') {
     out = {
       version: mapper.version,
@@ -687,7 +695,7 @@ export function runGenericCommand(mapper, command, request) {
     out = residualScan(mapper, request.repo, request.commit, { store: request.store })
   } else {
     throw new Error(
-      'usage: generic-rename.mjs normalize|map|apply|refresh-derived|inventory|residual < request.json'
+      'usage: generic-rename.mjs normalize|version|map|apply|refresh-derived|inventory|residual < request.json'
     )
   }
   return out
