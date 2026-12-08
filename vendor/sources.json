@@ -1,14 +1,14 @@
 {
   "repository": "orbty-ai/unity",
-  "commit": "baad13f4eea08fba400d933aeeed101657a1b4ee",
-  "hostVersion": "1.5.4",
+  "commit": "5dae35b28a768f65fbe83542bde4c55a4c25c324",
+  "hostVersion": "1.5.5",
   "files": {
     "scripts/unity/upstream-sync/port/generic-rename.mjs": "db8ce45db396c4fb5d25ab406d36ec5485d80ba033aef6b481ff883b48f1bd7f",
-    "scripts/unity/upstream-sync/port/generic-rename.json": "60205618052a8b9fc645d37e149e6b50a500118173f3d0c4a8f956f1e1f227ea",
+    "scripts/unity/upstream-sync/port/generic-rename.json": "913ee615336e26dcfab00bdab5c42e3b97edb92f5c7312d659341d91574ac5b0",
     "scripts/unity/upstream-sync/port/generic-rename-lexer.mjs": "754a7c2514c9334a090a5a12c005e912f4ced7727a0a41f98780d6e9a55d0122",
     "scripts/unity/upstream-sync/port/generic-rename-tree.mjs": "7cef207e68e22f73dadf7a78ac1938c86843a274282a9a9094cfbbb5984e20b5",
     "scripts/unity/upstream-sync/port/generic-rename-path-plan.mjs": "97546fee67ce0461b29b4edac5fb34a52024e904c58ee65a01330eac6bab1661",
-    "scripts/unity/upstream-sync/port/generic-rename-identities.mjs": "8dc928da713e17c3a11f12f9f27f2f7b116673aee024d3adf20a9ef2c40c1a7d",
+    "scripts/unity/upstream-sync/port/generic-rename-identities.mjs": "496172797e5052a13d66ffd9d4dc39ddef5ded5bf34261334f1424a39307c15f",
     "scripts/unity/upstream-sync/port/generic-rename-scan.mjs": "6dd20732fc1524244d36b7cac810c604d7d08fae6f7e83ae69299147271419f7",
     "scripts/unity/upstream-sync/port/tree-store.mjs": "0a2a1ece47a8959834c18f385085bafef49b8c8ca789763a292090395844c9ca",
     "scripts/unity/upstream-sync/port/tree-entries.mjs": "43a83b33733831263a140a48b0fbf00491633baa46bf16a805dc3bfc48a50b64",
@@ -142,6 +142,6 @@
     "src/shared/copy-path.ts": "fc1c8497a2a553bde7f8ed60f868f371d9b94abc711d55d7711dd6692d614daf",
     "src/main/plugins/installation/plugin-install-staging.ts": "5b24e0a64bd5254e238a49206154d43e3072a35f260647761869dd3dd12fa07e"
   },
-  "bundleHash": "7f7904b54fd72aafebc914e9ef3aca05daee29244dffc486b7ff3da401ade780",
+  "bundleHash": "e3efa6f225b6492f760673a9687398272b9e8226806af956c57b4a5ffe5a54fd",
   "upstreamHash": "a03ea399f2de35764d79c9e6a6ca26076001856944dcc10cf78726da5ff2b6b2"
 }
