@@ -18,7 +18,7 @@ export { planPaths } from './generic-rename-path-plan.mjs'
 // Git tree operations of the generic rename (see generic-rename.mjs): normalize, apply, inventory,
 // residual scan and the fail-closed gate for external-shaped names.
 import { closeSync, openSync, writeFileSync, writeSync, mkdtempSync, rmSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { spawnSync } from './git-process.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { segments, textOf } from './generic-rename-lexer.mjs'
