@@ -70,6 +70,16 @@
       "id": "frozen-external-fixtures",
       "pattern": "^(?:src/main/codex/trust/hooks/codex-hook-event-hash\\.test\\.ts|config/scripts/ci/configuration/compare-workflows\\.test\\.mjs)$",
       "reason": "Tests whose inputs are frozen bytes from elsewhere and must keep the upstream text they were taken with: real codex-cli hooks/list hashes of an upstream command, and workflow scenarios replayed over a frozen historical CI snapshot (frozen-ci-blobs.mjs). Renaming the inputs would make the pinned values meaningless."
+    },
+    {
+      "id": "upstream-owner-match-pattern-fixture",
+      "pattern": "^src/shared/browser/extensions/browser-extension-match-pattern\\.test\\.ts$",
+      "reason": "Upstream test of extension match patterns that uses the upstream GitHub owner as sample data: kept byte-identical, because mapping the bare owner would produce a name (the destination owner alone) that no narrower reviewed prefix can cover."
+    },
+    {
+      "id": "length-bound-link-fixture",
+      "pattern": "^src/main/google/google-docs-markdown-link-parentheses\\.test\\.ts$",
+      "reason": "Upstream test whose expected character offsets are the length of the word in its sample link text: kept byte-identical (with its real Wikipedia URL), since renaming the word would change the offsets without a reviewed rewrite."
     }
   ],
   "tokenExceptions": [
@@ -107,6 +117,16 @@
       "id": "orca-app-migration-references",
       "pattern": "migrate-from-orca",
       "reason": "References to the owner-kept migration tool (path exception orca-app-migration): its directory and file names are not renamed, so neither are the paths that point at them"
+    },
+    {
+      "id": "external-encyclopedia-links",
+      "pattern": "https://en\\.wikipedia\\.org/wiki/Orca_\\(disambiguation\\)",
+      "reason": "A real external page (the word's disambiguation article) cited by upstream tests: the URL keeps its bytes; only the link text follows the rename."
+    },
+    {
+      "id": "third-party-plugin-tools-repository",
+      "pattern": "github\\.com/brennanb2025/orca-plugins(?![A-Za-z0-9_.-])",
+      "reason": "A third-party account's real repository that upstream plugin READMEs cite for their build tools (stablyai/orca-plugins catppuccin-theme, material-icons): a sync or rename never renames it; the URL keeps its bytes (DC_03)."
     }
   ],
   "serviceAppIdentities": {
@@ -136,7 +156,10 @@
     "hosts": {
       "orca.example": "rename: fictitious test fixture",
       "orca.atlassian.net": "rename: fictitious test fixture",
-      "console.orca.dev.evil.test": "rename: host-spoofing test of this product's own domain"
+      "console.orca.dev.evil.test": "rename: host-spoofing test of this product's own domain",
+      "orca.test": "rename: fictitious test host (reserved .test TLD)",
+      "orca.example.test": "rename: fictitious test origin (reserved .test TLD)",
+      "orca-pairing-server": "rename: this product's own Docker network alias in the headless pairing check (the ws address and the alias map together)"
     },
     "githubRepos": {
       "acme/orca": "rename: fictitious test fixture",
@@ -148,11 +171,17 @@
       "someone/orca": "rename: fictitious test fixture",
       "mallory/orca-catalog": "rename: fictitious test fixture",
       "orca-bench/bench-gh-repo-": "rename: fictitious test fixture",
-      "OrcaWin/5e39ef4c8975d13bda6a2c79a6c904a7": "keep: a real external gist (third-party account)"
+      "OrcaWin/5e39ef4c8975d13bda6a2c79a6c904a7": "keep: a real external gist (third-party account)",
+      "alice/orca": "rename: fictitious test fixture",
+      "fork-owner/orca": "rename: fictitious test fixture",
+      "Fork-Owner/orca": "rename: fictitious test fixture",
+      "someone-else/orca": "rename: fictitious test fixture"
     },
     "packages": {
       "orca": "rename: this product's plugin SDK module",
-      "orca-benchmark-fs": "rename: virtual module inside this product's benchmark tool"
+      "orca-benchmark-fs": "rename: virtual module inside this product's benchmark tool",
+      "@orca/test-host": "rename: this product's own test-only path alias (mobile tsconfig and vitest) for the desktop sources",
+      "@orca/test-mobile": "rename: this product's own test-only path alias (mobile tsconfig and vitest) for the mobile sources"
     }
   },
   "internalNameCompounds": {
@@ -309,7 +338,12 @@
       "github.com/orbty-ai/unity-next": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
       "github.com/orbty-ai/unity-old": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
       "github.com/orbty-ai/unity-new": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
-      "kagi.com/search": "external: a third-party search page in a test fixture; only its query word follows the rename"
+      "kagi.com/search": "external: a third-party search page in a test fixture; only its query word follows the rename",
+      "github.com/orbty-ai/unity-fork": "test fixture: an upstream test names variants of its own repository (remote-url-probe)",
+      "github.com/alice/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/fork-owner/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "github.com/someone-else/weunity": "fixture: sample data in tests, fixtures or docs; never fetched",
+      "gitlab.com/someone/weunity": "fixture: sample data in tests, fixtures or docs; never fetched"
     }
   },
   "contextualOverrides": {

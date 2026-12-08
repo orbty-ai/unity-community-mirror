@@ -51,7 +51,10 @@ export function appIdentitiesOf(files, roleList) {
 // specifier. Each must be in the reviewed inventory (generic-rename.json externalReviewed) with its
 // decision; a new one fails closed instead of being renamed silently (an upstream dependency, a third-party
 // host or protocol endpoint must byte-match the real external system).
-const HOST_RE = /\bhttps?:\/\/([A-Za-z0-9.-]+)/g
+// Any URL scheme that names a network host (web, socket, git, ssh, file transfer), with or without
+// credentials before the host: an ssh or git remote is as external as a web page.
+const HOST_RE =
+  /\b(?:https?|wss?|ssh|git|s?ftp):\/\/(?:[A-Za-z0-9._~%!$&'()*+,;=:-]*@)?([A-Za-z0-9.-]+)/g
 const GITHUB_RE = /\bgithub\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/g
 const SPECIFIER_RE =
   /(?:\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]([^'"./][^'"]*)['"]/gm
