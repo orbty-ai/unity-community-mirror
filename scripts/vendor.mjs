@@ -4,9 +4,13 @@ import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { names as naming, upstreamHashSource } from "./identity.mjs";
+import { appLayout } from "./app-layout.mjs";
 const root = path.resolve(process.argv[2] || naming.appCheckoutDefault);
 const out = path.resolve("vendor");
-execFileSync(process.execPath, ["--test", "scripts/projection.test.mjs"], {stdio: "inherit", env: {...process.env, APP_CORE_SCHEMA: path.join(root, naming.appSyncDirectory.replace("upstream-sync/", "rename-core/INPUTS/inputs.schema.json"))}});
+const layout = appLayout(root);
+// Run as its own test root: inside another node --test run a nested failure would still exit 0.
+const { NODE_TEST_CONTEXT, ...parentEnv } = process.env;
+execFileSync(process.execPath, ["--test", "scripts/projection.test.mjs"], {stdio: "inherit", env: {...parentEnv, APP_CORE_SCHEMA: path.join(root, layout.coreSchema)}});
 const check = process.argv.includes("--check");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const records = {};
@@ -21,7 +25,7 @@ function copy(rel) {
     fs.writeFileSync(dest, b);
   }
 }
-const port = naming.appSyncDirectory + "port/";
+const port = layout.syncDirectory + "port/";
 for (const name of [
   "generic-rename.mjs",
   "generic-rename.json",
@@ -41,8 +45,8 @@ for (const name of [
   "lockfile-content-hashes.mjs",
 ])
   copy(port + name);
-copy(naming.appSyncDirectory + "rules.json");
-copy(naming.appProductIdentity);
+copy(layout.syncDirectory + "rules.json");
+copy(layout.productIdentity);
 copy("LICENSE");
 const require = createRequire(path.join(root, "package.json"));
 const esbuild = require("esbuild");
