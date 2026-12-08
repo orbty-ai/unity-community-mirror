@@ -31,6 +31,7 @@ for (const name of [
   "generic-rename-identities.mjs",
   "generic-rename-scan.mjs",
   "tree-store.mjs",
+  "git-process.mjs",
   "tree-entries.mjs",
   "merge-limits.json",
   "generated-artifacts.mjs",

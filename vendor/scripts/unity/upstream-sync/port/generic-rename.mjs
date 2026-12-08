@@ -585,6 +585,7 @@ export function loadGenericRename({
           'lockfile-content-hashes.mjs',
           'generic-rename-scan.mjs',
           'tree-store.mjs',
+          'git-process.mjs',
           'merge-limits.json',
           'tree-entries.mjs'
         ].map((f) => readFileSync(new URL(f, HERE)))

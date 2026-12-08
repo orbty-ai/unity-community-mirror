@@ -11,7 +11,7 @@ import {
   writeSync,
   readFileSync
 } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { spawnSync } from './git-process.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
