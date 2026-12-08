@@ -14,8 +14,10 @@ test('all recorded sources and bundle match; vocabulary mutation fails with repa
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vendor-drift-proof-'));
  try{
   await Promise.all(Object.entries(spec.files).map(async([p,hash])=>{const bytes=await fs.readFile(new URL(p,vendor));assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,p);await fs.mkdir(path.dirname(path.join(root,p)),{recursive:true});await fs.writeFile(path.join(root,p),bytes);}));
-  const coreSchema=process.env.APP_CORE_SCHEMA;
-  if(coreSchema){const target=path.join(root,"scripts/unity/rename-core/INPUTS/inputs.schema.json");await fs.mkdir(path.dirname(target),{recursive:true});await fs.copyFile(coreSchema,target);}
+  // The checker finds the core schema in the app checkout; without the real one, the frozen projection stands in.
+  const target=path.join(root,"scripts/unity/rename-core/INPUTS/inputs.schema.json");await fs.mkdir(path.dirname(target),{recursive:true});
+  if(process.env.APP_CORE_SCHEMA)await fs.copyFile(process.env.APP_CORE_SCHEMA,target);
+  else await fs.writeFile(target,JSON.stringify({$defs:{identity:{properties:JSON.parse(await fs.readFile(new URL('./core-identity-contract.json',import.meta.url),'utf8'))}}}));
   execFileSync('git',['init',root]);execFileSync('git',['-C',root,'-c','user.name=Test','-c','user.email=test@example.invalid','commit','--allow-empty','-m','fixture']);
   const checker=new URL('./check-vendor-drift.mjs',import.meta.url).pathname;
   assert.equal(spawnSync(process.execPath,[checker,root]).status,0);
