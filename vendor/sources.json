@@ -1,6 +1,6 @@
 {
   "repository": "orbty-ai/unity",
-  "commit": "3de01a1b2a7d633334942b0bdad6c9760b12d2ac",
+  "commit": "2efec07ab7cb3f13baebfa17f83dd8a6a2a44f56",
   "hostVersion": "1.5.5",
   "files": {
     "scripts/unity/upstream-sync/port/generic-rename.mjs": "f5241d2615d82d0244a1391ad56a3f155164c0bc39b6df08a2bc73318e2ae2bd",
