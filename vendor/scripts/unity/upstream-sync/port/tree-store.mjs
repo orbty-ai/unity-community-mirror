@@ -16,7 +16,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-const PAGE_CACHE_KIB = 4096
+// SQLite page cache of the tree store, per schema (main and temp): a cache fills with the pages a run
+// touches, so up to its cap it holds memory in proportion to the files. At 4 MiB per schema the two
+// caches filled only between 20,000 and 200,000 files and made the normalization's peak RSS grow by
+// 14-17 MB for 10x the files (SY_06 proof, 16 MiB bound). At 1 MiB both are full well below 20,000
+// files, so the peak no longer depends on the tree size; the store's tables stay on disk either way.
+const PAGE_CACHE_KIB = 1024
 const READ_BYTES = 1 << 16
 const BATCH = 2000
 export const SLICE_BYTES = 32 << 20
