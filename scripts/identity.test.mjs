@@ -55,6 +55,7 @@ test('PRESET: the current identities give exactly the names the scripts used as 
  assert.equal(n.appSyncDirectory,'scripts/unity/upstream-sync/');
  assert.equal(n.appProductIdentity,'src/shared/unity/branding/product-identity.json');
  assert.equal(n.appRepository,'orbty-ai/unity');
+ assert.equal(n.sourceCondition,'unity-source');
  for(const login of ['orbty-ai','OrbtyAI','orbtyal','orbty_ai'])assert.equal(resemblesOfficial(login),true,login);
  for(const login of ['someone','orbit-ai-labs'])assert.equal(resemblesOfficial(login),false,login);
  const files=generate({catalog:{catalogVersion:2,name:'Unity Community Plugins',owner:'orbty-ai',plugins:[]},active:[],identities:{},locks:{},status:{},directory:{directoryVersion:1,plugins:[]}},{version:1,generatedAt:'2026-01-01T00:00:00.000Z',plugins:[]});

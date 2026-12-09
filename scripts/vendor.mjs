@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { names as naming, upstreamHashSource } from "./identity.mjs";
 import { appLayout } from "./app-layout.mjs";
+import { missingAtCommit } from "./vendor-closure.mjs";
 const root = path.resolve(process.argv[2] || naming.appCheckoutDefault);
 const out = path.resolve("vendor");
 const layout = appLayout(root);
@@ -75,12 +76,20 @@ const result = esbuild.buildSync({
   write: false,
   metafile: true,
   logLevel: "error",
+  // Workspace packages by their tracked sources, never their untracked build output.
+  conditions: [naming.sourceCondition],
 });
 for (const file of Object.keys(result.metafile.inputs)) {
   const abs = path.resolve(root, file);
   if (abs.startsWith(root + "/") && !file.includes("node_modules") && file != "<stdin>")
     records[path.relative(root, abs)] = sha(fs.readFileSync(abs));
 }
+// Every recorded first-party source must be a file of the app commit sources.json names: a build
+// output or any other file outside that commit would make the closure unverifiable against it, so
+// the vendor refuses it (it never filters the closure).
+const commit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const missing = missingAtCommit(root, commit, Object.keys(records));
+if (missing.length) throw Error("Vendor closure has files the app commit " + commit + " does not hold: " + missing.join(", "));
 const bundle = result.outputFiles[0].contents;
 // Keep every recorded first-party source reviewable, not only the rename modules.
 for (const rel of Object.keys(records)) copy(rel);
@@ -101,6 +110,8 @@ const upstreamHash = esbuild.buildSync({
   format: "cjs",
   write: false,
   logLevel: "error",
+  // Workspace packages by their tracked sources, never their untracked build output.
+  conditions: [naming.sourceCondition],
 }).outputFiles[0].contents;
 if (check) {
   if (sha(fs.readFileSync(path.join(out, "upstream-hash.cjs"))) !== sha(upstreamHash))
@@ -112,7 +123,7 @@ if (!check)
     JSON.stringify(
       {
         repository: naming.appRepository,
-        commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+        commit,
         hostVersion: JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version,
         files: records,
         bundleHash: sha(bundle),

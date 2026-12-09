@@ -129,6 +129,9 @@ export function mirrorNames(document) {
     appProductIdentity: `src/shared/${d}/branding/product-identity.json`,
     appCheckoutDefault: `../${d}-plugin-sync`,
     vendorRename: `vendor/scripts/${d}/upstream-sync/port/generic-rename.mjs`,
+    // Export condition under which the app's workspace packages expose their tracked sources (their
+    // default export is untracked build output); the vendor resolves with it.
+    sourceCondition: `${d}-source`,
   });
 }
 
