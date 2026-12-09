@@ -75,12 +75,21 @@ const result = esbuild.buildSync({
   write: false,
   metafile: true,
   logLevel: "error",
+  // Workspace packages by their tracked sources, never their untracked build output.
+  conditions: [naming.sourceCondition],
 });
 for (const file of Object.keys(result.metafile.inputs)) {
   const abs = path.resolve(root, file);
   if (abs.startsWith(root + "/") && !file.includes("node_modules") && file != "<stdin>")
     records[path.relative(root, abs)] = sha(fs.readFileSync(abs));
 }
+// Every recorded first-party source must be a file of the app commit: a build output or any other
+// untracked input would make the closure unverifiable against the commit, so the vendor refuses it.
+const tracked = new Set(
+  execFileSync("git", ["-C", root, "ls-files", "-z"], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\0"),
+);
+const untracked = Object.keys(records).filter((rel) => !tracked.has(rel));
+if (untracked.length) throw Error("Vendor closure has files the app commit does not track: " + untracked.join(", "));
 const bundle = result.outputFiles[0].contents;
 // Keep every recorded first-party source reviewable, not only the rename modules.
 for (const rel of Object.keys(records)) copy(rel);
@@ -101,6 +110,8 @@ const upstreamHash = esbuild.buildSync({
   format: "cjs",
   write: false,
   logLevel: "error",
+  // Workspace packages by their tracked sources, never their untracked build output.
+  conditions: [naming.sourceCondition],
 }).outputFiles[0].contents;
 if (check) {
   if (sha(fs.readFileSync(path.join(out, "upstream-hash.cjs"))) !== sha(upstreamHash))
